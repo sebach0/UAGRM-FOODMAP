@@ -50,6 +50,14 @@ erDiagram
 | Sendero | LineString | 4326 |
 | Categoria, Fotografia, Horario | — | — |
 
+**Cambios propuestos (tarea 3.2, a revisar en la tarea 5.1):**
+
+- `Ambiente` (nueva): tipo de ambiente (cocina, atención, mesas, depósito, sanitarios, otro) y dimensiones por establecimiento, para la clasificación de ambientes y la tabla de infraestructura.
+- `PrecioReferencial` (nueva): producto, precio en Bs y fecha de consulta por establecimiento.
+- `Establecimiento`: atributos adicionales de la ficha (referencia de ubicación, precisión GPS, cobertura, número de mesas, capacidad, tipo de oferta, atención en vacaciones, estado de validación).
+- Categorías preliminares: comedor, cafetería, kiosco, restaurante, puesto.
+- La ubicación puntual se toma en el acceso principal; el centroide puede calcularse desde el polígono en PostGIS.
+
 ## 4. Sistemas de referencia de coordenadas
 
 | EPSG | Uso | Justificación |

@@ -203,3 +203,23 @@ Node 26.13.0 cumple todos los requisitos.
 - **No validado:** sintaxis YAML, construcción de imágenes y arranque de servicios. Se validará con `docker compose config` y `docker compose up --build` en las tareas 2.7–2.9 (PC de escritorio, Windows + Docker Desktop).
 - Riesgo a observar en 2.7–2.9: con Docker Desktop en Windows, Vite podría no detectar cambios en archivos montados (solución prevista: `server.watch.usePolling`).
 - Aprobación del usuario: sí. Commit y push a `origin/main` autorizados.
+
+---
+
+## Tarea 3.2 — Preparar ficha de levantamiento ✅
+
+**Fecha:** 2026-11-30 · **Equipo:** laptop del trabajo. Adelantada con autorización del usuario (2.7–2.9 esperan la PC con Docker).
+
+- Decisiones aprobadas:
+  - Categorías preliminares: comedor, cafetería, kiosco, restaurante, puesto.
+  - Registrar **ambientes** por establecimiento (clasificación de ambientes y tabla de infraestructura) → entidad `Ambiente` propuesta para 5.1.
+  - Captura con ficha (impresa o en celular) + app GPS del celular; transcripción a CSV. QField descartado (no está en el stack).
+  - Coordenada tomada en el **acceso principal** del establecimiento.
+- Implementado:
+  - `docs/planning/ficha_levantamiento.md`: instructivo (alcance, materiales, códigos `ZONA-NNN`, coordenadas EPSG:4326 con 6 decimales y orden latitud/longitud, medidas de control, ambientes, categorías, horarios, precios, fotografías, ética y privacidad, formato CSV, validación), ficha imprimible (secciones A–H) y correspondencia con el modelo de datos.
+  - `gis/raw/plantillas/`: `establecimientos.csv`, `horarios.csv`, `precios.csv`, `fotografias.csv`, `ambientes.csv` (solo encabezados).
+  - `docs/ARCHITECTURE.md`: cambios propuestos al modelo (`Ambiente`, `PrecioReferencial`, atributos adicionales de `Establecimiento`).
+- Probado: cada CSV tiene una única línea (encabezados); sin datos reales ni ficticios.
+- Aprobación del usuario: sí. Commit y push a `origin/main` autorizados.
+- Abierto para 5.1: entidad `PrecioReferencial` (propuesta surgida al diseñar la ficha, aún no aprobada).
+- Uso real de la ficha en las tareas 3.3–3.6.

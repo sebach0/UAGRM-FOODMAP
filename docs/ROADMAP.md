@@ -28,12 +28,14 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 2.8 Configurar y probar GeoDjango | ⏳ 🐳 | Django conectado a PostGIS; migraciones iniciales aplicadas. |
 | 2.9 Verificar comunicación entre servicios | ⏳ 🐳 | Frontend consume un endpoint de prueba del backend. |
 
-## Fase 3 — Levantamiento de información geográfica ⏳
+## Fase 3 — Levantamiento de información geográfica 🔄
+
+> La tarea 3.2 se adelantó con autorización del usuario mientras 2.7–2.9 esperan la PC con Docker.
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
 | 3.1 Delimitar los tres predios universitarios | ⏳ | Límites de Módulos, Campo Universitario y Vallecitos con fuente documentada. |
-| 3.2 Preparar ficha de levantamiento | ⏳ | Ficha con atributos del modelo de datos. |
+| 3.2 Preparar ficha de levantamiento | ✅ | Ficha con instructivo, reglas de privacidad y secciones A–H; plantillas CSV solo con encabezados; correspondencia con el modelo de datos. |
 | 3.3 Identificar establecimientos reales | ⏳ | Lista de establecimientos verificada en campo. |
 | 3.4 Recolectar coordenadas y atributos | ⏳ | Coordenadas EPSG:4326 y atributos por establecimiento. |
 | 3.5 Recolectar fotografías | ⏳ | Fotografías reducidas asociadas a cada establecimiento. |
