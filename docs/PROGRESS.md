@@ -75,3 +75,41 @@ Registro cronológico del avance **real**. Cada entrada distingue lo **implement
   - Búsqueda de credenciales: solo valores de ejemplo (`cambiar_esto`).
   - `frontend/` no existe (se crea en 2.3).
 - Aprobación del usuario: sí. Commit y push a `origin/main` autorizados.
+
+---
+
+## Tarea 2.3 — Inicializar React + TypeScript ✅
+
+**Fecha:** 2026-11-30 · **Equipo:** laptop del trabajo.
+
+### Versiones verificadas (registro npm) e instaladas (`npm ls --depth=0`)
+
+| Paquete | Versión | Requisito Node |
+|---|---|---|
+| vite | 8.4.0 | ^20.19 \|\| >=22.12 |
+| react / react-dom | 19.3.1 | — |
+| typescript | 7.0.2 | >=16.20 |
+| @vitejs/plugin-react | 6.3.0 | ^20.19 \|\| >=22.12 |
+| tailwindcss / @tailwindcss/vite | 4.3.5 | — |
+| oxlint | 1.96.0 | — |
+| @types/react / @types/react-dom / @types/node | 19.3.3 / 19.3.0 / 26.6.11 | — |
+
+Node 26.13.0 cumple todos los requisitos.
+
+- Implementado:
+  - Pasos 1–3 (realizados por el usuario): `npm create vite frontend -- --template react-ts` (create-vite 9.4.0), `npm install` e instalación de `tailwindcss` y `@tailwindcss/vite`.
+  - `vite.config.ts`: plugin `tailwindcss()` agregado.
+  - `src/index.css`: reemplazado por `@import "tailwindcss";`.
+  - `src/App.tsx`: pantalla provisional "UAGRM FoodMap — En construcción" con clases de Tailwind.
+  - `index.html`: `lang="es"` y título "UAGRM FoodMap".
+  - Eliminados archivos de demostración: `src/App.css`, `src/assets/*`, `public/icons.svg`.
+- Probado:
+  - `npm run build` (tsc -b + vite build): exit 0, 16 módulos, CSS 7.60 kB, JS 219.49 kB.
+  - `npm run lint` (oxlint): exit 0.
+  - `npm audit`: 0 vulnerabilidades.
+  - CSS generado contiene `text-emerald-700`, `bg-slate-50`, `min-h-svh`, `rounded-full`, `bg-amber-100`.
+  - `npm run dev` (Vite 8.4.0): `http://localhost:5173/` → HTTP 200, `lang="es"`, título correcto; `/src/index.css` → HTTP 200. Servidor detenido luego.
+  - `git check-ignore`: `frontend/node_modules` y `frontend/dist` ignorados.
+  - Verificación visual en navegador: confirmada por el usuario (estilos de Tailwind visibles).
+- Eliminado `frontend/README.md` de la plantilla (instrucciones centralizadas en el README principal).
+- Aprobación del usuario: sí. Commit y push a `origin/main` autorizados.

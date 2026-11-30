@@ -91,3 +91,7 @@ Sincronización exclusivamente mediante GitHub.
 | ADR-05 | GeoDjango se ejecuta solo en la PC con Docker | La laptop no dispone de GDAL/GEOS/PROJ ni de Docker. | 2026-11-30 |
 | ADR-06 | Versionar datos livianos y fotos reducidas; excluir originales y videos | Disponibilidad en ambos equipos sin inflar el repositorio. | 2026-11-30 |
 | ADR-07 | Sin licencia por ahora | Trabajo académico; se reevaluará antes de la entrega. | 2026-11-30 |
+| ADR-08 | Frontend desde la plantilla oficial `react-ts` de create-vite 9.4.0 | Configuración estándar y mantenida (Vite 8, React 19, TypeScript 7). | 2026-11-30 |
+| ADR-09 | oxlint como linter (sin ESLint) | Es el linter incluido en la plantilla actual; evita duplicar herramientas. | 2026-11-30 |
+| ADR-10 | Tailwind CSS v4 mediante `@tailwindcss/vite` | Integración oficial; sin `postcss.config` ni `tailwind.config`. | 2026-11-30 |
+| ADR-11 | Versionar `package-lock.json` | Instalaciones idénticas en ambos equipos y en Docker. | 2026-11-30 |

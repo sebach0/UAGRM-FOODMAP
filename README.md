@@ -28,7 +28,7 @@ Sistemas de coordenadas: EPSG:4326 (almacenamiento), EPSG:32720 (cálculos métr
 ```
 UAGRM-FOODMAP/
 ├── backend/     Backend Django + GeoDjango (en preparación)
-├── frontend/    Frontend React + Vite (en preparación)
+├── frontend/    Frontend React + Vite + TypeScript + Tailwind
 ├── gis/         Datos geográficos: raw, processed, geojson, qgis, maps
 ├── docs/        Documentación: requisitos, diagramas, planificación, pruebas
 ├── .env.example Variables de entorno de referencia
@@ -47,7 +47,17 @@ UAGRM-FOODMAP/
 
 Configuración de variables de entorno: copiar `.env.example` a `.env` y completar los valores. El archivo `.env` no se versiona.
 
-> Las instrucciones de instalación y ejecución se añadirán a medida que se implementen el frontend, el backend y los contenedores.
+### Frontend (React + Vite)
+
+```bash
+cd frontend
+npm install        # instala las dependencias según package-lock.json
+npm run dev        # servidor de desarrollo en http://localhost:5173
+npm run build      # verificación de tipos + build de producción en frontend/dist
+npm run lint       # análisis estático con oxlint
+```
+
+> Las instrucciones del backend y de los contenedores se añadirán en sus tareas correspondientes.
 
 ## Estado del proyecto
 

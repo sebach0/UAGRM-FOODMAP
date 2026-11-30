@@ -20,7 +20,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 |---|---|---|
 | 2.1 Crear y verificar repositorio GitHub | ✅ | Repositorio, rama, remoto y herramientas verificados; diagnóstico aprobado. |
 | 2.2 Crear estructura de carpetas y documentación | ✅ | Carpetas base, `.gitignore`, `.gitattributes`, `.env.example`, `CLAUDE.md`, `README.md` y `docs/*.md` creados y verificados; sin credenciales ni datos inventados. |
-| 2.3 Inicializar React + TypeScript | ⏳ | Proyecto Vite + React + TS + Tailwind en `frontend/`; `npm run dev` y `npm run build` funcionan. |
+| 2.3 Inicializar React + TypeScript | ✅ | Proyecto Vite + React + TS + Tailwind en `frontend/`; `npm run dev` y `npm run build` funcionan. |
 | 2.4 Inicializar mapa interactivo con Leaflet | ⏳ | Mapa OSM visible con React Leaflet; capa GeoJSON local de prueba (ficticia) renderizada. |
 | 2.5 Preparar estructura de Django | ⏳ | Proyecto `config/` y apps `zones`, `establishments`, `spatial` en `backend/`; `requirements.txt` con versiones verificadas. |
 | 2.6 Preparar Dockerfiles y Docker Compose | ⏳ | Dockerfiles de backend/frontend y `docker-compose.yml` escritos (no ejecutados en la laptop). |
