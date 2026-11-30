@@ -1,0 +1,58 @@
+# ==========================================================
+# UAGRM FoodMap — Archivos excluidos del control de versiones
+# ==========================================================
+
+# --- Variables de entorno y secretos ---
+.env
+.env.*
+!.env.example
+
+# --- Python / Django ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+media/
+staticfiles/
+*.sqlite3
+
+# --- Node / Frontend ---
+node_modules/
+dist/
+build/
+.vite/
+npm-debug.log*
+*.tsbuildinfo
+
+# --- Registros ---
+*.log
+
+# --- Editores y sistema operativo ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- QGIS y datos geográficos temporales ---
+*.qgs~
+*.qgz~
+*.gpkg-wal
+*.gpkg-shm
+*.gpkg-journal
+*.aux.xml
+
+# --- Datos del levantamiento demasiado pesados ---
+# Se versionan fotos reducidas y datos livianos; se excluyen originales y videos.
+gis/raw/fotos_originales/
+*.mp4
+*.mov
+*.avi

@@ -1,0 +1,93 @@
+# Arquitectura — UAGRM FoodMap
+
+## 1. Visión general
+
+Aplicación web SIG con arquitectura **cliente-servidor** en un **único repositorio** (frontend, backend, datos geográficos y documentación).
+
+```mermaid
+flowchart LR
+    U[Visitante<br/>navegador] -->|HTTP| FE[Frontend<br/>React + Vite + TS<br/>Leaflet / React Leaflet]
+    FE -->|Teselas EPSG:3857| OSM[(OpenStreetMap)]
+    FE -->|REST / GeoJSON| BE[Backend<br/>Django + DRF + GeoDjango]
+    A[Administrador] -->|Django Admin| BE
+    BE -->|SQL espacial| DB[(PostgreSQL + PostGIS<br/>EPSG:4326)]
+    Q[QGIS<br/>digitalización] -->|GeoJSON / GeoPackage| BE
+```
+
+- **Frontend:** interfaz responsiva, mapa interactivo, búsqueda, filtros y geolocalización.
+- **Backend:** API REST que entrega GeoJSON y ejecuta operaciones espaciales; Django Admin para la gestión.
+- **Base de datos:** almacenamiento vectorial y consultas espaciales con PostGIS.
+- **QGIS:** herramienta auxiliar para digitalizar y validar datos antes de importarlos.
+
+## 2. Módulos
+
+| Código | Módulo | Responsabilidad |
+|---|---|---|
+| M01 | Mapa interactivo | Mapa base, capas vectoriales, simbología y leyenda. |
+| M02 | Establecimientos | Información, fotografías, horarios y precios referenciales. |
+| M03 | Zonas universitarias | Predios (Módulos, Campo Universitario, Vallecitos) y selector de zonas. |
+| M04 | Consultas, búsquedas y filtros | Buscador y filtros por categoría y zona. |
+| M05 | Análisis espacial | Distancias, más cercano, búsqueda por radio, superficies. |
+| M06 | Administración | Gestión mediante Django Admin. |
+
+## 3. Modelo de datos preliminar
+
+> Preliminar: se revisará y aprobará antes de implementar las migraciones (tarea 5.1).
+
+```mermaid
+erDiagram
+    ZonaUniversitaria ||--o{ Establecimiento : contiene
+    ZonaUniversitaria ||--o{ Sendero : contiene
+    Categoria ||--o{ Establecimiento : clasifica
+    Establecimiento ||--o{ Fotografia : tiene
+    Establecimiento ||--o{ Horario : tiene
+```
+
+| Entidad | Geometría | SRID almacenamiento |
+|---|---|---|
+| ZonaUniversitaria | MultiPolygon | 4326 |
+| Establecimiento | Point (ubicación) + MultiPolygon (superficie física) | 4326 |
+| Sendero | LineString | 4326 |
+| Categoria, Fotografia, Horario | — | — |
+
+## 4. Sistemas de referencia de coordenadas
+
+| EPSG | Uso | Justificación |
+|---|---|---|
+| 4326 | Almacenamiento e intercambio | Estándar de GeoJSON (RFC 7946) y de los receptores GPS. |
+| 32720 | Cálculos métricos | UTM zona 20S corresponde a Santa Cruz de la Sierra; unidades en metros, distorsión mínima a escala local. |
+| 3857 | Visualización | Proyección de las teselas de OpenStreetMap usada por Leaflet. |
+
+## 5. Operaciones espaciales previstas
+
+| Operación | Finalidad | CRS |
+|---|---|---|
+| ST_Transform | Convertir de 4326 a 32720 antes de medir. | 4326 → 32720 |
+| ST_Area | Superficie de zonas y establecimientos (m²). | 32720 |
+| ST_Length | Longitud de senderos (m). | 32720 |
+| ST_Distance | Distancia usuario–establecimiento (m). | 32720 |
+| ST_DWithin | Establecimientos dentro de un radio (m). | 32720 |
+| ST_Covers | Verificar que un establecimiento está dentro de su zona. | 4326 |
+| ST_IsValid | Validar geometrías importadas. | 4326 |
+| ST_AsGeoJSON | Serializar geometrías para la API. | 4326 |
+
+## 6. Entornos
+
+| Equipo | Uso | Limitaciones |
+|---|---|---|
+| Laptop (Windows) | Frontend, código backend, documentación, Dockerfiles (sin ejecutar). | Sin Docker/WSL; Python 3.12 fuera del PATH; sin GDAL/GEOS/PROJ. |
+| PC de escritorio | PostGIS, GeoDjango, migraciones, pruebas de integración (Docker Compose). | — |
+
+Sincronización exclusivamente mediante GitHub.
+
+## 7. Registro de decisiones técnicas
+
+| ID | Decisión | Motivo | Fecha |
+|---|---|---|---|
+| ADR-01 | Monorepositorio | Sincronización simple entre dos equipos y entrega académica unificada. | 2026-11-30 |
+| ADR-02 | Almacenar en EPSG:4326 y medir en EPSG:32720 | Interoperabilidad (GeoJSON/GPS) y precisión métrica local. | 2026-11-30 |
+| ADR-03 | `.gitattributes` con LF | Evitar errores en Dockerfiles y scripts entre Windows y Linux. | 2026-11-30 |
+| ADR-04 | Python 3.12 mediante entorno virtual creado con ruta completa | Python no está en el PATH de la laptop; no se modifica la configuración del sistema. | 2026-11-30 |
+| ADR-05 | GeoDjango se ejecuta solo en la PC con Docker | La laptop no dispone de GDAL/GEOS/PROJ ni de Docker. | 2026-11-30 |
+| ADR-06 | Versionar datos livianos y fotos reducidas; excluir originales y videos | Disponibilidad en ambos equipos sin inflar el repositorio. | 2026-11-30 |
+| ADR-07 | Sin licencia por ahora | Trabajo académico; se reevaluará antes de la entrega. | 2026-11-30 |

@@ -1,2 +1,67 @@
 # UAGRM-FOODMAP
 Sistema de Información Geográfica para la localización de lugares de comida y comedores de la UAGRM.
+
+## Objetivo
+
+Aplicación web interactiva para localizar, visualizar, consultar y analizar espacialmente los lugares de comida y comedores de la Universidad Autónoma Gabriel René Moreno, mediante datos vectoriales (puntos, líneas y polígonos), sistemas de referencia de coordenadas y operaciones espaciales.
+
+## Alcance geográfico
+
+1. Módulos universitarios de la UAGRM.
+2. Campo Universitario de la UAGRM.
+3. Vallecitos (sector cercano al aeropuerto Viru Viru).
+
+## Stack tecnológico
+
+| Capa | Tecnologías |
+|---|---|
+| Frontend | React, Vite, TypeScript, Tailwind CSS, Leaflet, React Leaflet, OpenStreetMap |
+| Backend | Python 3.12, Django, Django REST Framework, GeoDjango |
+| Base de datos | PostgreSQL + PostGIS |
+| Infraestructura | Docker, Docker Compose, Git, GitHub |
+| Herramientas SIG | QGIS, GeoJSON, GeoPackage |
+
+Sistemas de coordenadas: EPSG:4326 (almacenamiento), EPSG:32720 (cálculos métricos), EPSG:3857 (visualización).
+
+## Estructura del repositorio
+
+```
+UAGRM-FOODMAP/
+├── backend/     Backend Django + GeoDjango (en preparación)
+├── frontend/    Frontend React + Vite (en preparación)
+├── gis/         Datos geográficos: raw, processed, geojson, qgis, maps
+├── docs/        Documentación: requisitos, diagramas, planificación, pruebas
+├── .env.example Variables de entorno de referencia
+├── CLAUDE.md    Contexto y reglas de trabajo
+└── README.md
+```
+
+## Requisitos de desarrollo
+
+| Herramienta | Versión de referencia |
+|---|---|
+| Git | 2.56 |
+| Node.js / npm | 26.13 / 12.2 |
+| Python | 3.12 |
+| Docker + Docker Compose | Necesario para PostgreSQL/PostGIS y GeoDjango |
+
+Configuración de variables de entorno: copiar `.env.example` a `.env` y completar los valores. El archivo `.env` no se versiona.
+
+> Las instrucciones de instalación y ejecución se añadirán a medida que se implementen el frontend, el backend y los contenedores.
+
+## Estado del proyecto
+
+Fase 2 — Inicialización del proyecto (en curso). Ver [docs/PROGRESS.md](docs/PROGRESS.md) y [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Documentación
+
+- [docs/ROADMAP.md](docs/ROADMAP.md) — Fases, tareas y criterios de aceptación.
+- [docs/PROGRESS.md](docs/PROGRESS.md) — Registro del progreso real.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Arquitectura y decisiones técnicas.
+
+## Información académica
+
+- Universidad Autónoma Gabriel René Moreno (UAGRM) — Facultad de Ingeniería en Ciencias de la Computación y Telecomunicaciones (FICCT).
+- Materia: Sistemas de Información Geográfica (INF442-SA) — Gestión 2026-2.
+- Tema: Punto 19 — Lugares de comida y comedores.
+- Proyecto individual.
