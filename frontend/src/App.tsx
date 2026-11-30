@@ -1,16 +1,19 @@
-// Pantalla provisional: confirma que React, TypeScript y Tailwind funcionan.
-// El mapa interactivo se incorpora en la tarea 2.4.
+import MapView from './features/map/MapView'
+
 function App() {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 bg-slate-50 p-6 text-center">
-      <h1 className="text-4xl font-bold text-emerald-700">UAGRM FoodMap</h1>
-      <p className="max-w-md text-slate-600">
-        Sistema de Información Geográfica de lugares de comida y comedores de la UAGRM.
-      </p>
-      <span className="rounded-full bg-amber-100 px-4 py-1 text-sm font-medium text-amber-800">
-        En construcción
-      </span>
-    </main>
+    <div className="flex h-svh flex-col">
+      <header className="flex items-center justify-between gap-4 bg-emerald-700 px-4 py-2 text-white">
+        <h1 className="text-lg font-bold">UAGRM FoodMap</h1>
+        <span className="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-800">
+          Datos de prueba ficticios
+        </span>
+      </header>
+      {/* Leaflet necesita una altura explícita: flex-1 ocupa el resto de la pantalla. */}
+      <main className="flex-1">
+        <MapView />
+      </main>
+    </div>
   )
 }
 

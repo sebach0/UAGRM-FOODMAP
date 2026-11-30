@@ -113,3 +113,33 @@ Node 26.13.0 cumple todos los requisitos.
   - Verificación visual en navegador: confirmada por el usuario (estilos de Tailwind visibles).
 - Eliminado `frontend/README.md` de la plantilla (instrucciones centralizadas en el README principal).
 - Aprobación del usuario: sí. Commit y push a `origin/main` autorizados.
+
+---
+
+## Tarea 2.4 — Inicializar mapa interactivo con Leaflet ✅
+
+**Fecha:** 2026-11-30 · **Equipo:** laptop del trabajo.
+
+### Versiones instaladas (`npm ls`)
+
+| Paquete | Versión | Compatibilidad |
+|---|---|---|
+| leaflet | 1.9.4 | Última estable (2.x en alfa/beta, descartada). |
+| react-leaflet | 5.0.0 | Peers: react ^19, react-dom ^19, leaflet ^1.9 ✅ |
+| @react-leaflet/core | 3.0.0 | Dependencia de react-leaflet. |
+| @types/leaflet | 1.9.23 | Publicado para TypeScript 7.0. Incluye `@types/geojson` 7946.0.16. |
+
+- Implementado:
+  - `src/features/map/mapConfig.ts`: centro inicial (coordenadas generales públicas de Santa Cruz de la Sierra, zoom 13), mosaicos OSM y atribución.
+  - `src/features/map/fixLeafletIcons.ts`: ícono por defecto del marcador con imágenes importadas por Vite.
+  - `src/features/map/MapView.tsx`: `MapContainer`, `TileLayer` OSM, capa `GeoJSON` cargada con `fetch`, simbología por tipo de geometría y popups (texto seguro con `textContent`).
+  - `public/data/prueba_ficticio.geojson`: 1 Point, 1 LineString, 1 Polygon, todos `[FICTICIO]` y `ficticio: true`. No representan predios ni establecimientos reales.
+  - `src/main.tsx`: importa `leaflet/dist/leaflet.css`. `src/App.tsx`: encabezado con aviso "Datos de prueba ficticios" y mapa a pantalla completa.
+- Probado:
+  - `npm install`: 0 vulnerabilidades; `npm ls` sin conflictos de peers.
+  - `npm run build`: exit 0, 64 módulos (CSS 25.05 kB, JS 379.84 kB); los 3 íconos del marcador embebidos en el JS; `dist/data/prueba_ficticio.geojson` copiado.
+  - `npm run lint` (oxlint): exit 0. `npm audit`: 0 vulnerabilidades.
+  - Validación del GeoJSON (script Node): FeatureCollection; geometrías Point/LineString/Polygon; todas `ficticio=true` y nombre `[FICTICIO]`; orden [lon, lat] dentro de Santa Cruz; anillo del polígono cerrado.
+  - Servidor de desarrollo (ya en ejecución por el usuario en el puerto 5173): `/` → 200; `/data/prueba_ficticio.geojson` → 200 `application/geo+json`; `MapView.tsx` → 200; mosaico OSM de prueba → 200 `image/png`.
+  - Verificación visual en navegador: confirmada por el usuario (mapa OSM, 3 geometrías, ícono del marcador, popups, zoom y desplazamiento).
+- Aprobación del usuario: sí. Commit y push a `origin/main` autorizados.

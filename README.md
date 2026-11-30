@@ -57,6 +57,8 @@ npm run build      # verificación de tipos + build de producción en frontend/d
 npm run lint       # análisis estático con oxlint
 ```
 
+> El mapa muestra temporalmente una capa de **datos de prueba ficticios** (`frontend/public/data/prueba_ficticio.geojson`). No representa predios ni establecimientos reales.
+
 > Las instrucciones del backend y de los contenedores se añadirán en sus tareas correspondientes.
 
 ## Estado del proyecto

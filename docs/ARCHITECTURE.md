@@ -95,3 +95,7 @@ Sincronización exclusivamente mediante GitHub.
 | ADR-09 | oxlint como linter (sin ESLint) | Es el linter incluido en la plantilla actual; evita duplicar herramientas. | 2026-11-30 |
 | ADR-10 | Tailwind CSS v4 mediante `@tailwindcss/vite` | Integración oficial; sin `postcss.config` ni `tailwind.config`. | 2026-11-30 |
 | ADR-11 | Versionar `package-lock.json` | Instalaciones idénticas en ambos equipos y en Docker. | 2026-11-30 |
+| ADR-12 | Leaflet 1.9.4 + React Leaflet 5.0.0 | Últimas versiones estables compatibles con React 19 (Leaflet 2 aún en beta). | 2026-11-30 |
+| ADR-13 | GeoJSON de prueba en `frontend/public/data/` cargado con `fetch` | Vite no lee fuera de `frontend/`, el contenedor del frontend no incluye `gis/`, y `fetch` anticipa el consumo de la API. `gis/geojson/` se reserva para datos reales. | 2026-11-30 |
+| ADR-14 | Ícono del marcador definido explícitamente | Las rutas automáticas de Leaflet se rompen al empaquetar con Vite. | 2026-11-30 |
+| ADR-15 | Popups construidos con `textContent` | Evita inyección de HTML cuando los atributos provengan de la API. | 2026-11-30 |
