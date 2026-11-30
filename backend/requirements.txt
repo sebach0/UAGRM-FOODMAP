@@ -1,0 +1,6 @@
+# UAGRM FoodMap — Dependencias del backend (Python 3.12)
+# Versiones fijas para instalaciones reproducibles en ambos equipos y en Docker.
+
+Django==5.2.19                 # Framework web (LTS, soporte hasta abril de 2028); incluye GeoDjango
+djangorestframework==3.18.3    # API REST
+psycopg[binary]==3.3.9         # Conector PostgreSQL/PostGIS (incluye libpq)

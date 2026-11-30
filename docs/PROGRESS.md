@@ -143,3 +143,34 @@ Node 26.13.0 cumple todos los requisitos.
   - Servidor de desarrollo (ya en ejecución por el usuario en el puerto 5173): `/` → 200; `/data/prueba_ficticio.geojson` → 200 `application/geo+json`; `MapView.tsx` → 200; mosaico OSM de prueba → 200 `image/png`.
   - Verificación visual en navegador: confirmada por el usuario (mapa OSM, 3 geometrías, ícono del marcador, popups, zoom y desplazamiento).
 - Aprobación del usuario: sí. Commit y push a `origin/main` autorizados.
+
+---
+
+## Tarea 2.5 — Preparar estructura de Django ✅
+
+**Fecha:** 2026-11-30 · **Equipo:** laptop del trabajo.
+
+### Versiones (verificadas en PyPI e instaladas en `backend/.venv`)
+
+| Paquete | Versión | Compatibilidad |
+|---|---|---|
+| Django | 5.2.19 (LTS) | Python 3.10–3.13 |
+| djangorestframework | 3.18.3 | Django 5.2/6.0/6.1, Python 3.12 |
+| psycopg[binary] | 3.3.9 | Python ≥3.10; incluye libpq |
+| Dependencias transitivas | asgiref 3.13.0, sqlparse 0.6.1, typing_extensions 4.16.0, tzdata 2026.6 | — |
+
+- Implementado:
+  - `backend/.venv` creado con la ruta completa de Python 3.12 (ignorado por Git).
+  - `backend/requirements.txt` con versiones fijas.
+  - Proyecto `config/` (`django-admin startproject`) y apps `apps/zones`, `apps/establishments`, `apps/spatial` (`startapp`), con `name = "apps.<app>"` en cada `apps.py`.
+  - `config/settings.py`: variables de entorno (`DJANGO_SECRET_KEY` y `POSTGRES_*` obligatorias; `DEBUG` falso por defecto), `django.contrib.gis`, `rest_framework`, motor PostGIS, `es` / `America/La_Paz`, `STATIC_ROOT` y `MEDIA_ROOT`. Eliminada la `SECRET_KEY` generada por `startproject`.
+  - Eliminado `backend/.gitkeep`.
+- Probado:
+  - `python --version` en el venv: 3.12.10.
+  - `pip install -r requirements.txt`: correcto. `pip check`: "No broken requirements found."
+  - `python -m compileall config apps manage.py`: exit 0.
+  - `manage.py check` sin variables de entorno: falla con `ImproperlyConfigured: Falta la variable de entorno obligatoria: DJANGO_SECRET_KEY` (comportamiento esperado).
+  - `manage.py check` con variables de prueba: **falla** con `ImproperlyConfigured: Could not find the GDAL library`. Es una limitación conocida de la laptop (sin GDAL/GEOS/PROJ), no un error del código. **Validación completa de GeoDjango pendiente para la tarea 2.8 (PC con Docker).**
+  - Búsqueda de `django-insecure` en el código: sin resultados. `git check-ignore`: `.venv/` y `__pycache__/` ignorados.
+- Aprobación del usuario: sí. Commit y push a `origin/main` autorizados.
+- Pendiente para la tarea 2.8: `manage.py check` completo con GDAL/GEOS/PROJ y PostGIS disponibles.

@@ -1,0 +1,160 @@
+"""
+Configuración de Django para UAGRM FoodMap.
+
+Toda la configuración sensible o dependiente del entorno se lee de variables
+de entorno (ver .env.example en la raíz del repositorio). No se almacenan
+credenciales en el código.
+
+Referencia: https://docs.djangoproject.com/en/5.2/ref/settings/
+"""
+
+import os
+from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+
+# Raíz del backend: backend/
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+# ---------------------------------------------------------------------------
+# Lectura de variables de entorno
+# ---------------------------------------------------------------------------
+
+def env_required(name: str) -> str:
+    """Devuelve una variable obligatoria o detiene el arranque con un error claro."""
+    value = os.environ.get(name)
+    if not value:
+        raise ImproperlyConfigured(f"Falta la variable de entorno obligatoria: {name}")
+    return value
+
+
+def env_bool(name: str, default: bool = False) -> bool:
+    """Interpreta 'true', '1', 'yes' u 'on' (sin distinguir mayúsculas) como True."""
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"true", "1", "yes", "on"}
+
+
+def env_list(name: str, default: str = "") -> list[str]:
+    """Convierte una lista separada por comas en una lista de Python."""
+    return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
+
+
+# ---------------------------------------------------------------------------
+# Seguridad
+# ---------------------------------------------------------------------------
+
+SECRET_KEY = env_required("DJANGO_SECRET_KEY")
+
+# Por defecto False: el modo depuración debe activarse explícitamente.
+DEBUG = env_bool("DJANGO_DEBUG", default=False)
+
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", default="localhost,127.0.0.1")
+
+
+# ---------------------------------------------------------------------------
+# Aplicaciones
+# ---------------------------------------------------------------------------
+
+INSTALLED_APPS = [
+    # Django
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    # GeoDjango: campos geométricos, consultas espaciales y mapas en Django Admin
+    "django.contrib.gis",
+    # Terceros
+    "rest_framework",
+    # Proyecto
+    "apps.zones",           # M03 — Zonas universitarias y senderos
+    "apps.establishments",  # M02 — Establecimientos, categorías, fotografías y horarios
+    "apps.spatial",         # M05 — Operaciones de análisis espacial
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "config.wsgi.application"
+
+
+# ---------------------------------------------------------------------------
+# Base de datos: PostgreSQL + PostGIS (motor espacial de GeoDjango)
+# Las geometrías se almacenan en EPSG:4326; los cálculos métricos se hacen
+# transformando a EPSG:32720 (UTM 20S).
+# ---------------------------------------------------------------------------
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.contrib.gis.db.backends.postgis",
+        "NAME": env_required("POSTGRES_DB"),
+        "USER": env_required("POSTGRES_USER"),
+        "PASSWORD": env_required("POSTGRES_PASSWORD"),
+        "HOST": env_required("POSTGRES_HOST"),
+        "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+    }
+}
+
+
+# ---------------------------------------------------------------------------
+# Validación de contraseñas (usuarios administradores)
+# ---------------------------------------------------------------------------
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+
+# ---------------------------------------------------------------------------
+# Internacionalización
+# ---------------------------------------------------------------------------
+
+LANGUAGE_CODE = "es"
+TIME_ZONE = "America/La_Paz"
+USE_I18N = True
+USE_TZ = True
+
+
+# ---------------------------------------------------------------------------
+# Archivos estáticos y subidos (fotografías de establecimientos)
+# ---------------------------------------------------------------------------
+
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

@@ -27,7 +27,7 @@ Sistemas de coordenadas: EPSG:4326 (almacenamiento), EPSG:32720 (cálculos métr
 
 ```
 UAGRM-FOODMAP/
-├── backend/     Backend Django + GeoDjango (en preparación)
+├── backend/     Backend Django + DRF + GeoDjango
 ├── frontend/    Frontend React + Vite + TypeScript + Tailwind
 ├── gis/         Datos geográficos: raw, processed, geojson, qgis, maps
 ├── docs/        Documentación: requisitos, diagramas, planificación, pruebas
@@ -59,7 +59,22 @@ npm run lint       # análisis estático con oxlint
 
 > El mapa muestra temporalmente una capa de **datos de prueba ficticios** (`frontend/public/data/prueba_ficticio.geojson`). No representa predios ni establecimientos reales.
 
-> Las instrucciones del backend y de los contenedores se añadirán en sus tareas correspondientes.
+### Backend (Django + GeoDjango)
+
+```powershell
+# Crear el entorno virtual con Python 3.12 (en la laptop, Python no está en el PATH: usar la ruta completa)
+& "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -m venv backend\.venv
+
+# Instalar dependencias
+backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+
+# Opcional: activar el entorno (si la política de ejecución de PowerShell lo permite)
+backend\.venv\Scripts\Activate.ps1
+```
+
+Django necesita las variables de entorno de `.env.example` (`DJANGO_SECRET_KEY` y `POSTGRES_*` son obligatorias). GeoDjango requiere las librerías GDAL, GEOS y PROJ, por lo que el backend se ejecuta mediante Docker (PC de escritorio).
+
+> Las instrucciones de los contenedores se añadirán en sus tareas correspondientes.
 
 ## Estado del proyecto
 

@@ -99,3 +99,8 @@ Sincronización exclusivamente mediante GitHub.
 | ADR-13 | GeoJSON de prueba en `frontend/public/data/` cargado con `fetch` | Vite no lee fuera de `frontend/`, el contenedor del frontend no incluye `gis/`, y `fetch` anticipa el consumo de la API. `gis/geojson/` se reserva para datos reales. | 2026-11-30 |
 | ADR-14 | Ícono del marcador definido explícitamente | Las rutas automáticas de Leaflet se rompen al empaquetar con Vite. | 2026-11-30 |
 | ADR-15 | Popups construidos con `textContent` | Evita inyección de HTML cuando los atributos provengan de la API. | 2026-11-30 |
+| ADR-16 | Django 5.2 LTS (no 6.1) | Soporte extendido hasta 2028 y compatibilidad declarada por todo el ecosistema (DRF, django-cors-headers). | 2026-11-30 |
+| ADR-17 | Configuración por variables de entorno con `os.environ` | Sin dependencias extra; variables críticas obligatorias y `DEBUG` falso por defecto. Docker Compose inyectará `.env`. | 2026-11-30 |
+| ADR-18 | Apps dentro de `backend/apps/` con nombre `apps.<app>` | Separa la configuración (`config/`) de los módulos del dominio. | 2026-11-30 |
+| ADR-19 | Configuración PostGIS definitiva, sin modo alternativo para la laptop | Evita probar una configuración distinta de la real; la validación de GeoDjango se hace en la PC con Docker. | 2026-11-30 |
+| ADR-20 | `django-cors-headers`, `gunicorn` y `djangorestframework-gis` diferidos | Se instalan solo cuando su tarea lo requiera (2.9, 2.6 y Fase 5 respectivamente, previa aprobación). | 2026-11-30 |
