@@ -1,0 +1,14 @@
+# Archivos excluidos de la imagen del backend
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+media/
+staticfiles/
+*.sqlite3
+*.log
+.env
+.env.*
+Dockerfile
+.dockerignore

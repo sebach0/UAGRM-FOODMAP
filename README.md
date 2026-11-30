@@ -74,7 +74,22 @@ backend\.venv\Scripts\Activate.ps1
 
 Django necesita las variables de entorno de `.env.example` (`DJANGO_SECRET_KEY` y `POSTGRES_*` son obligatorias). GeoDjango requiere las librerías GDAL, GEOS y PROJ, por lo que el backend se ejecuta mediante Docker (PC de escritorio).
 
-> Las instrucciones de los contenedores se añadirán en sus tareas correspondientes.
+### Entorno completo con Docker (PC con Docker Desktop)
+
+```bash
+cp .env.example .env          # completar valores reales (no se versiona)
+docker compose config         # validar la configuración
+docker compose up --build     # construir imágenes y levantar db, backend y frontend
+docker compose down           # detener (los datos persisten en el volumen postgres_data)
+```
+
+| Servicio | Imagen / base | URL |
+|---|---|---|
+| db | `postgis/postgis:17-3.4` | `localhost:5432` (también para QGIS) |
+| backend | `python:3.12-slim-trixie` + GDAL/GEOS/PROJ | http://localhost:8000 |
+| frontend | `node:24-trixie-slim` | http://localhost:5173 |
+
+> Configuración preparada en la tarea 2.6; su ejecución y validación se realizan en las tareas 2.7–2.9.
 
 ## Estado del proyecto
 

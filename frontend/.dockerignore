@@ -1,0 +1,8 @@
+# Archivos excluidos de la imagen del frontend
+node_modules/
+dist/
+*.log
+.env
+.env.*
+Dockerfile
+.dockerignore

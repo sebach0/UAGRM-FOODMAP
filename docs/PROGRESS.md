@@ -174,3 +174,32 @@ Node 26.13.0 cumple todos los requisitos.
   - Búsqueda de `django-insecure` en el código: sin resultados. `git check-ignore`: `.venv/` y `__pycache__/` ignorados.
 - Aprobación del usuario: sí. Commit y push a `origin/main` autorizados.
 - Pendiente para la tarea 2.8: `manage.py check` completo con GDAL/GEOS/PROJ y PostGIS disponibles.
+
+---
+
+## Tarea 2.6 — Preparar Dockerfiles y Docker Compose ✅ (validación pendiente en 2.7–2.9)
+
+**Fecha:** 2026-11-30 · **Equipo:** laptop del trabajo (sin Docker). **Estado: implementado, NO ejecutado.**
+
+### Versiones verificadas (Docker Hub y documentación oficial de Django 5.2)
+
+| Componente | Imagen | Justificación |
+|---|---|---|
+| Base de datos | `postgis/postgis:17-3.4` | Django 5.2 soporta PostGIS 3.1–3.4 y PostgreSQL ≥14. Imagen solo x86-64 (PC de escritorio: x86-64 ✅). |
+| Backend | `python:3.12-slim-trixie` | Debian trixie: GDAL 3.10, GEOS 3.13, PROJ 9 (soportados por Django 5.2: GDAL 3.1–3.10, GEOS 3.8–3.13, PROJ 6–9). |
+| Frontend | `node:24-trixie-slim` | Node 24 LTS cumple Vite 8 (^20.19 \|\| >=22.12). |
+
+- Implementado:
+  - `backend/Dockerfile`: instala `gdal-bin`, `libproj-dev`, `binutils`; `requirements.txt`; usuario sin privilegios; `runserver 0.0.0.0:8000`.
+  - `frontend/Dockerfile`: `npm ci`; `npm run dev -- --host 0.0.0.0`.
+  - `backend/.dockerignore` y `frontend/.dockerignore`.
+  - `docker-compose.yml`: servicios `db` (volumen `postgres_data`, puerto 5432, healthcheck `pg_isready`), `backend` (`env_file: .env`, espera a `db` sano, código montado, puerto 8000) y `frontend` (código montado, volumen anónimo para `node_modules`, puerto 5173).
+  - Decisión: gunicorn se difiere a la tarea 8.6 (despliegue).
+- Probado (verificación estática, sin Docker):
+  - Rutas referenciadas existen: `requirements.txt`, `manage.py`, `config/wsgi.py`, `package.json`, `package-lock.json`.
+  - Variables `${...}` de Compose y variables obligatorias de `settings.py` presentes en `.env.example`.
+  - Imágenes fijadas por versión (sin `latest`); sin credenciales literales.
+  - Fin de línea LF en los 5 archivos (`git ls-files --eol`).
+- **No validado:** sintaxis YAML, construcción de imágenes y arranque de servicios. Se validará con `docker compose config` y `docker compose up --build` en las tareas 2.7–2.9 (PC de escritorio, Windows + Docker Desktop).
+- Riesgo a observar en 2.7–2.9: con Docker Desktop en Windows, Vite podría no detectar cambios en archivos montados (solución prevista: `server.watch.usePolling`).
+- Aprobación del usuario: sí. Commit y push a `origin/main` autorizados.

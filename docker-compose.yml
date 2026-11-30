@@ -1,0 +1,57 @@
+# UAGRM FoodMap — Entorno de DESARROLLO con Docker Compose.
+# Uso (en la PC con Docker): copiar .env.example a .env, completar valores y ejecutar
+#   docker compose up --build
+# Las variables ${...} se leen del archivo .env de esta carpeta.
+
+name: uagrm-foodmap
+
+services:
+  db:
+    # PostgreSQL 17 + PostGIS 3.4 (última versión de PostGIS soportada por Django 5.2).
+    image: postgis/postgis:17-3.4
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      # Volumen persistente: los datos sobreviven a reinicios y reconstrucciones.
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      # Expuesto para conectar QGIS u otros clientes desde el equipo anfitrión.
+      - "5432:5432"
+    healthcheck:
+      # El servicio se considera sano cuando PostgreSQL acepta conexiones.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    # Inyecta DJANGO_* y POSTGRES_* (POSTGRES_HOST=db: nombre del servicio en la red de Compose).
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      # Código montado para que runserver recargue los cambios al guardar.
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_URL: ${VITE_API_URL}
+    volumes:
+      - ./frontend:/app
+      # Volumen anónimo: evita que el node_modules del anfitrión (Windows)
+      # reemplace al instalado en el contenedor (Linux).
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

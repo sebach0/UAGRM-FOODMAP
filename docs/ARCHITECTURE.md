@@ -103,4 +103,9 @@ Sincronización exclusivamente mediante GitHub.
 | ADR-17 | Configuración por variables de entorno con `os.environ` | Sin dependencias extra; variables críticas obligatorias y `DEBUG` falso por defecto. Docker Compose inyectará `.env`. | 2026-11-30 |
 | ADR-18 | Apps dentro de `backend/apps/` con nombre `apps.<app>` | Separa la configuración (`config/`) de los módulos del dominio. | 2026-11-30 |
 | ADR-19 | Configuración PostGIS definitiva, sin modo alternativo para la laptop | Evita probar una configuración distinta de la real; la validación de GeoDjango se hace en la PC con Docker. | 2026-11-30 |
-| ADR-20 | `django-cors-headers`, `gunicorn` y `djangorestframework-gis` diferidos | Se instalan solo cuando su tarea lo requiera (2.9, 2.6 y Fase 5 respectivamente, previa aprobación). | 2026-11-30 |
+| ADR-20 | `django-cors-headers`, `gunicorn` y `djangorestframework-gis` diferidos | Se instalan solo cuando su tarea lo requiera (2.9, 8.6 y Fase 5 respectivamente, previa aprobación). | 2026-11-30 |
+| ADR-21 | `postgis/postgis:17-3.4` | Última combinación PostgreSQL/PostGIS soportada oficialmente por Django 5.2. | 2026-11-30 |
+| ADR-22 | Backend sobre `python:3.12-slim-trixie` con GDAL/GEOS/PROJ de Debian | Versiones de librerías dentro del rango soportado por Django 5.2; resuelve la limitación de GeoDjango en Windows. | 2026-11-30 |
+| ADR-23 | Docker Compose orientado a desarrollo (`runserver`, Vite dev, código montado) | Recarga automática; la configuración de producción (gunicorn, build estático) se define en la tarea 8.6. | 2026-11-30 |
+| ADR-24 | Volumen anónimo para `/app/node_modules` | Los binarios nativos instalados en Windows no funcionan en el contenedor Linux. | 2026-11-30 |
+| ADR-25 | Migraciones manuales (no automáticas al arrancar) | Control y comprensión explícita de cada paso (tarea 2.8). | 2026-11-30 |
