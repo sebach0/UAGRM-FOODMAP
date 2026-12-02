@@ -1,0 +1,25 @@
+// UAGRM FoodMap — Tarea 3.1: límites preliminares de los predios universitarios.
+// Fuente: OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL 1.0).
+// Servicio: Overpass API — https://overpass-api.de/api/interpreter
+// Fecha de descarga: 2026-12-02 (ver "osm3s.timestamp_osm_base" en overpass_respuesta.json).
+//
+// Reproducir (Git Bash):
+//   curl -s -A "uagrm-foodmap/0.1" https://overpass-api.de/api/interpreter \
+//        --data-urlencode "data@gis/raw/predios/overpass_consulta.txt" \
+//        -o gis/raw/predios/overpass_respuesta.json
+//
+// Vías (ways) cerradas seleccionadas y zona asignada por el autor:
+//   326801503  Ciudadela Universitaria UAGRM                     -> MOD (Módulos universitarios, parte 1)
+//   411738469  Facultad de Ciencias del Hábitat, Diseño y Arte   -> MOD (Módulos universitarios, parte 2)
+//   165843591  Campus Universitario UAGRM                        -> CAM (Campo Universitario)
+//   352339564  UAGRM El Vallecito                                -> VAL (Vallecitos)
+//
+// Consulta de búsqueda usada para encontrarlas (referencia, no se ejecuta aquí):
+//   nwr["name"~"UAGRM|Gabriel Ren[eé] Moreno|Vallecito|Ciudad Universitaria",i](-17.95,-63.35,-17.55,-63.00);
+//
+// "out geom meta": geometría (lat/lon de cada nodo) + metadatos (versión, fecha,
+// conjunto de cambios y usuario OSM que editó por última vez, información pública
+// de atribución publicada por OSM).
+[out:json][timeout:60];
+way(id:326801503,411738469,165843591,352339564);
+out geom meta;

@@ -51,7 +51,7 @@ No agregar tecnologías ni cambiar el stack sin aprobación. Verificar compatibi
 UAGRM-FOODMAP/
 ├── backend/     Django + GeoDjango (desde tarea 2.5)
 ├── frontend/    React + Vite (se crea en tarea 2.3)
-├── gis/         raw/ processed/ geojson/ qgis/ maps/
+├── gis/         raw/ processed/ geojson/ qgis/ maps/ scripts/
 ├── docs/        requirements/ diagrams/ planning/ tests/ + ROADMAP, PROGRESS, ARCHITECTURE
 ├── .env.example .gitignore .gitattributes
 ├── CLAUDE.md

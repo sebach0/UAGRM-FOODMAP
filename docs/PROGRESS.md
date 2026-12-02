@@ -336,5 +336,51 @@ Node 26.13.0 cumple todos los requisitos.
     - Después (`WATCH_POLLING=true`): Vite sirvió el cambio en menos de 3 s. El archivo de prueba se restauró (sin cambios residuales).
     - Consumo del contenedor del frontend con sondeo: ~2 % CPU, ~106 MiB.
   - Backend: `runserver` usa `StatReloader` (sondeo propio de Django); no le afecta el montaje 9p.
-- Aprobación del usuario: plan, opción A de CORS y corrección del sondeo aprobados. Commit pendiente de autorización.
+- Aprobación del usuario: plan, opción A de CORS y corrección del sondeo aprobados. Commit y push a `origin/main` autorizados (`2aac294`).
 - **Fase 2 completada.**
+
+---
+
+## Tarea 3.1 — Delimitar los tres predios universitarios ✅
+
+**Fecha:** 2026-12-02 · **Equipo:** PC de escritorio (Docker + QGIS). Detalle completo en `docs/planning/delimitacion_predios.md`.
+
+### Decisiones aprobadas por el usuario
+
+- Correspondencia de predios:
+  - **MOD** = Ciudadela Universitaria (way 326801503) **+ Facultad de Ciencias del Hábitat** (way 411738469), como MultiPolygon de 2 partes. Se respeta el alcance de tres predios (ADR-32).
+  - **CAM** = Campus Universitario, cercano al primer anillo (way 165843591).
+  - **VAL** = UAGRM El Vallecito (way 352339564).
+- Fuente: OpenStreetMap con licencia ODbL 1.0, con atribución, y la capa de predios publicada bajo ODbL (ADR-30).
+- Alcance: la 3.1 produce los límites con su fuente documentada y validados; la 4.3 los integra a la capa definitiva y los refina si hace falta.
+
+- Implementado:
+  - `gis/raw/predios/overpass_consulta.txt`: consulta Overpass QL de 4 vías por ID (`out geom meta`) y comando de reproducción.
+  - `gis/raw/predios/overpass_respuesta.json`: respuesta original sin modificar (`timestamp_osm_base` 2026-12-02T05:35:33Z).
+  - `gis/scripts/osm_a_geojson.py`: conversión a GeoJSON RFC 7946 (solo librería estándar, ADR-31). Agrupa las vías por zona y genera una Feature `MultiPolygon` por zona, con la trazabilidad de cada parte en `fuentes_osm`.
+  - `gis/processed/predios_osm.geojson`: 3 zonas (CAM, MOD con 2 partes, VAL).
+  - `docs/planning/delimitacion_predios.md`; ADR-30, ADR-31 y ADR-32 y nota de zonas en ARCHITECTURE; README (fuentes y licencias; carpeta `gis/scripts/`); CLAUDE.md (estructura).
+- Probado:
+  - Búsqueda inicial en Overpass por nombre: 33 elementos UAGRM; 3 vías cerradas candidatas a predio.
+  - Reproducción con el comando documentado:
+    - Primer intento: **HTTP 406**, porque Overpass rechaza el User-Agent por defecto de curl. Se agregó `-A "uagrm-foodmap/0.1"` al comando documentado.
+    - Durante el análisis de las discrepancias, Overpass respondió **502/504** (saturado) en 4 intentos con espera creciente. Las 2 geometrías de análisis se obtuvieron de la API oficial de OSM (`/api/0.6/way/{id}/full.json`).
+    - Descarga final de 4 vías: HTTP 200. Las 3 vías originales conservan sus versiones (v21, v15, v2); el Hábitat es la v6.
+  - Script ejecutado con Python 3.12.16 (imagen del backend): exit 0. CAM 1 parte (42 vértices); MOD 2 partes (70 + 15); VAL 1 parte (32).
+  - PostGIS, leyendo el GeoJSON generado: las 3 zonas `ST_MultiPolygon`, SRID 4326, `ST_IsValid` = Valid Geometry y `ST_IsPolygonCCW` = true; `ST_NumGeometries` MOD 2, CAM 1, VAL 1.
+  - Superficies en EPSG:32720 (con `ST_Dump` por parte):
+    - CAM 11,99 ha.
+    - MOD 34,74 ha (Ciudadela 33,53 + Hábitat 1,21).
+    - VAL 34,86 ha.
+  - Perímetros: CAM 1441 m, MOD 3402 m, VAL 2427 m.
+  - Distancias: partes de MOD 369,4 m; CAM–MOD 50 m; CAM–VAL 9423 m; MOD–VAL 8812 m. Sin superposiciones.
+  - Comparación con la respuesta de OSM: vértices idénticos. 3 anillos invertidos de horario a antihorario; el del Hábitat ya era antihorario. Coordenadas en rango (orden `[lon, lat]` correcto).
+  - Discrepancias:
+    - **D1** (Módulo de Servicio #4 "13 m fuera"): falsa. El punto usado era el `center` de Overpass (centro del rectángulo envolvente). Con la geometría del edificio, `ST_Intersection` da **100 %** dentro de MOD.
+    - **D2** (Facultad del Hábitat fuera): recinto UAGRM de 1,21 ha a 369 m; incorporado a MOD.
+  - Errores propios detectados y corregidos durante el análisis:
+    - Un `CASE` sobre un `LEFT JOIN` clasificaba los puntos sin polígono como "Vallecito".
+    - El método del punto `center` generó la falsa discrepancia D1.
+  - **Validación visual del usuario en QGIS** (sobre Esri World Imagery): límites de MOD (incluidas la muesca noreste y los entrantes del borde sur), CAM y VAL confirmados como correctos.
+  - Fin de línea LF en los archivos nuevos.
+- Aprobación del usuario: plan, correspondencia de predios, fuente OSM/ODbL e incorporación del Hábitat a MOD aprobados. Commit pendiente de autorización.

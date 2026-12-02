@@ -58,6 +58,8 @@ erDiagram
 - Categorías preliminares: comedor, cafetería, kiosco, restaurante, puesto.
 - La ubicación puntual se toma en el acceso principal; el centroide puede calcularse desde el polígono en PostGIS.
 
+**Zonas (tarea 3.1):** `MOD` es un MultiPolygon de 2 partes (Ciudadela Universitaria + Facultad de Ciencias del Hábitat); `CAM` y `VAL` son de una parte. Límites preliminares en `gis/processed/predios_osm.geojson` (ver `docs/planning/delimitacion_predios.md`).
+
 ## 4. Sistemas de referencia de coordenadas
 
 | EPSG | Uso | Justificación |
@@ -121,3 +123,6 @@ Sincronización exclusivamente mediante GitHub.
 | ADR-27 | CORS con `django-cors-headers` 4.9.0 y lista blanca `CORS_ALLOWED_ORIGINS` | Sirve igual en desarrollo y en producción (frontend compilado en otro origen); se descartó el proxy de Vite porque solo funciona en desarrollo. Nunca `CORS_ALLOW_ALL_ORIGINS`. | 2026-12-02 |
 | ADR-28 | Endpoint `GET /api/health/` en `config/` que consulta PostGIS en cada petición | Verifica toda la cadena cliente → Django → PostGIS. Es infraestructura, no pertenece a un módulo M01–M06. Ante un fallo responde 503 sin exponer el error. | 2026-12-02 |
 | ADR-29 | Vigilancia de archivos por sondeo en Vite solo dentro de Docker (`WATCH_POLLING=true`) | Docker Desktop monta el código de Windows por 9p, que no emite eventos `inotify`: sin sondeo, Vite no detecta cambios. Django no lo necesita (`StatReloader` ya sondea). | 2026-12-02 |
+| ADR-30 | Límites de los predios tomados de OpenStreetMap (ODbL 1.0) | Fuente verificable, con historial de versiones y reproducible mediante Overpass. Se registran ID, versión y fecha. Atribución "© colaboradores de OpenStreetMap"; la capa de predios derivada se publica bajo ODbL. Los límites se validan antes de usarse. | 2026-12-02 |
+| ADR-31 | Conversión OSM → GeoJSON con script propio (`gis/scripts/`, solo librería estándar) | Reproducible y sin dependencias nuevas. Se ejecuta con el Python 3.12 de la imagen del backend. Orienta los anillos según RFC 7946 sin alterar los vértices. | 2026-12-02 |
+| ADR-32 | Zonas como `MultiPolygon`; MOD discontinuo (Ciudadela + Facultad del Hábitat) | Respeta el alcance de tres predios e incorpora el recinto del Hábitat (369 m de la Ciudadela) en la misma zona. Una capa con un único tipo de geometría, coherente con `ZonaUniversitaria`. | 2026-12-02 |

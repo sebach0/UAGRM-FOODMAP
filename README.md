@@ -29,7 +29,7 @@ Sistemas de coordenadas: EPSG:4326 (almacenamiento), EPSG:32720 (cálculos métr
 UAGRM-FOODMAP/
 ├── backend/     Backend Django + DRF + GeoDjango
 ├── frontend/    Frontend React + Vite + TypeScript + Tailwind
-├── gis/         Datos geográficos: raw, processed, geojson, qgis, maps
+├── gis/         Datos geográficos: raw, processed, geojson, qgis, maps, scripts
 ├── docs/        Documentación: requisitos, diagramas, planificación, pruebas
 ├── .env.example Variables de entorno de referencia
 ├── CLAUDE.md    Contexto y reglas de trabajo
@@ -100,6 +100,11 @@ docker compose down           # detener (los datos persisten en el volumen postg
 ## Estado del proyecto
 
 Fase 2 — Inicialización del proyecto: completada (los tres servicios validados con Docker). Fase 3 — Levantamiento de información: en curso. Ver [docs/PROGRESS.md](docs/PROGRESS.md) y [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Fuentes de datos y licencias
+
+- **Mapa base y límites de los predios:** © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia [ODbL 1.0](https://opendatacommons.org/licenses/odbl/). La capa derivada `gis/processed/predios_osm.geojson` se distribuye bajo la misma licencia. Detalle en [docs/planning/delimitacion_predios.md](docs/planning/delimitacion_predios.md).
+- **Establecimientos:** datos propios del levantamiento en campo (fase 3); aún no recolectados.
 
 ## Documentación
 

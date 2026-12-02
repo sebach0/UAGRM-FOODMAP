@@ -34,7 +34,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
-| 3.1 Delimitar los tres predios universitarios | ⏳ | Límites de Módulos, Campo Universitario y Vallecitos con fuente documentada. |
+| 3.1 Delimitar los tres predios universitarios | ✅ | Límites de Módulos, Campo Universitario y Vallecitos con fuente documentada. |
 | 3.2 Preparar ficha de levantamiento | ✅ | Ficha con instructivo, reglas de privacidad y secciones A–H; plantillas CSV solo con encabezados; correspondencia con el modelo de datos. |
 | 3.3 Identificar establecimientos reales | ⏳ | Lista de establecimientos verificada en campo. |
 | 3.4 Recolectar coordenadas y atributos | ⏳ | Coordenadas EPSG:4326 y atributos por establecimiento. |
