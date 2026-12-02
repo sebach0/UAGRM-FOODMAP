@@ -40,6 +40,12 @@ ARCHIVOS = ("establecimientos", "horarios", "precios", "fotografias", "ambientes
 
 SIN_DATO = "s/d"
 ZONAS = {"MOD", "CAM", "VAL"}
+# Sectores del plan de recorrido (docs/planning/plan_recorrido.md, secciones 3 y 4).
+SECTORES = {
+    "MOD": {"MOD-NO", "MOD-NE", "MOD-SO", "MOD-SE", "MOD-HAB"},
+    "CAM": {"CAM-NO", "CAM-NE", "CAM-SO", "CAM-SE"},
+    "VAL": {"VAL-O", "VAL-E"},
+}
 CATEGORIAS = {"comedor", "cafeteria", "kiosco", "restaurante", "puesto"}
 METODOS = {"cinta", "pasos"}
 COBERTURAS = {"techado", "parcialmente techado", "abierto"}
@@ -182,6 +188,9 @@ class Validador:
             if zona and coincidencia and coincidencia.group(1) != zona:
                 self.error(f"el código empieza con {coincidencia.group(1)} pero la zona es {zona}")
 
+            permitidos = SECTORES.get(zona, set().union(*SECTORES.values()))
+            sector = self.en_lista(fila, "sector", permitidos, admite_sd=False)
+
             self.fecha(fila, "fecha_levantamiento")
             self.requerido(fila, "responsable")
             self.requerido(fila, "nombre")
@@ -189,7 +198,7 @@ class Validador:
                 self.aviso("categoría 'puesto': se decidió no registrar ambulantes (ver plan de recorrido, sección 1)")
             self.requerido(fila, "referencia_ubicacion")
 
-            self._validar_ubicacion(fila, zona)
+            self._validar_ubicacion(fila, zona, sector)
 
             for campo in ("largo_m", "ancho_m"):
                 medida = self.numero(fila, campo)
@@ -216,7 +225,7 @@ class Validador:
                 self.error(f"faltan códigos en la numeración correlativa: {lista}")
         return codigos
 
-    def _validar_ubicacion(self, fila: dict, zona: str | None) -> None:
+    def _validar_ubicacion(self, fila: dict, zona: str | None, sector: str | None) -> None:
         lat = self.numero(fila, "latitud", admite_sd=False)
         lon = self.numero(fila, "longitud", admite_sd=False)
         if lat is not None and lon is not None:
@@ -233,8 +242,13 @@ class Validador:
                     decimales = len(valor.strip().split(".")[1]) if "." in valor else 0
                     if decimales < 6:
                         self.aviso(f"'{campo}' tiene {decimales} decimales (la ficha pide 6)")
-                if zona in self.predios:
-                    self._validar_dentro_del_predio(lon, lat, zona)
+                if zona in self.predios and self._validar_dentro_del_predio(lon, lat, zona) and sector:
+                    calculado = sector_por_coordenadas(zona, lon, lat, self.predios[zona])
+                    if calculado and calculado != sector:
+                        self.aviso(
+                            f"se anotó el sector {sector}, pero las coordenadas caen en {calculado} "
+                            "(normal si está junto al límite entre sectores; si no, revisar)"
+                        )
 
         precision = self.numero(fila, "precision_gps_m")
         if precision is None and (fila.get("precision_gps_m") or "").strip() == SIN_DATO:
@@ -244,13 +258,14 @@ class Validador:
         elif precision is not None and precision > PRECISION_MAX_M:
             self.aviso(f"precisión GPS de {precision:g} m (máximo recomendado: {PRECISION_MAX_M} m)")
 
-    def _validar_dentro_del_predio(self, lon: float, lat: float, zona: str) -> None:
+    def _validar_dentro_del_predio(self, lon: float, lat: float, zona: str) -> bool:
         if punto_en_multipoligono(lon, lat, self.predios[zona]):
-            return
+            return True
         distancia = distancia_aprox_m(lon, lat, self.predios[zona])
         otra = next((z for z, mp in self.predios.items() if z != zona and punto_en_multipoligono(lon, lat, mp)), None)
         detalle = f"; está dentro de {otra} (¿zona equivocada?)" if otra else ""
         self.error(f"el punto cae fuera del predio {zona} (a unos {distancia:.0f} m del límite){detalle}")
+        return False
 
     def _validar_oferta(self, fila: dict) -> None:
         valor = self.requerido(fila, "tipo_oferta")
@@ -400,6 +415,23 @@ def distancia_aprox_m(lon: float, lat: float, multipoligono: list) -> float:
                 t = 0.0 if largo2 == 0 else max(0.0, min(1.0, -(ax * dx + ay * dy) / largo2))
                 minima = min(minima, math.hypot(ax + t * dx, ay + t * dy))
     return minima
+
+
+def sector_por_coordenadas(zona: str, lon: float, lat: float, multipoligono: list) -> str | None:
+    """Sector según el plan de recorrido: cuadrantes del rectángulo envolvente de la
+    parte principal del predio (VAL solo oeste/este). En MOD, la parte 2 (Facultad del
+    Hábitat) es el sector MOD-HAB. Devuelve None si el punto no está en el predio."""
+    if zona == "MOD" and len(multipoligono) > 1 and punto_en_multipoligono(lon, lat, multipoligono[1:]):
+        return "MOD-HAB"
+    if not punto_en_multipoligono(lon, lat, multipoligono[:1]):
+        return None
+    anillo = multipoligono[0][0]
+    lon_media = (min(p[0] for p in anillo) + max(p[0] for p in anillo)) / 2
+    lat_media = (min(p[1] for p in anillo) + max(p[1] for p in anillo)) / 2
+    este_oeste = "E" if lon > lon_media else "O"
+    if zona == "VAL":
+        return f"VAL-{este_oeste}"
+    return f"{zona}-{'N' if lat > lat_media else 'S'}{este_oeste}"
 
 
 def sin_tildes(texto: str) -> str:

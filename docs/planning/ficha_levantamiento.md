@@ -125,6 +125,7 @@ Valores permitidos en los campos de lista (sin tildes, en minúsculas):
 | Campo | Valores |
 |---|---|
 | `zona` | `MOD`, `CAM`, `VAL` |
+| `sector` | el del [plan de recorrido](plan_recorrido.md): `MOD-NO`, `MOD-NE`, `MOD-SO`, `MOD-SE`, `MOD-HAB`, `CAM-NO`, `CAM-NE`, `CAM-SO`, `CAM-SE`, `VAL-O`, `VAL-E`. Si no coincide con las coordenadas, el validador da un aviso. |
 | `categoria` | `comedor`, `cafeteria`, `kiosco`, `restaurante`, `puesto` |
 | `metodo_medicion` | `cinta`, `pasos` |
 | `cobertura` | `techado`, `parcialmente techado`, `abierto` |
@@ -135,7 +136,7 @@ Valores permitidos en los campos de lista (sin tildes, en minúsculas):
 | `tipo_ambiente` | `cocina`, `atencion`, `mesas`, `deposito`, `sanitarios`, `otro` |
 | `descripcion` (fotografías) | empieza con `fachada`, `interior` u `otro` (p. ej. `interior (con permiso)`) |
 
-Salvo `zona` y `estado_validacion`, todos admiten `s/d`.
+Salvo `zona`, `sector` y `estado_validacion`, todos admiten `s/d`.
 
 ### 1.12 Validación (tarea 3.6)
 
@@ -176,6 +177,7 @@ Pruebas del validador (con datos `_ficticio` en `gis/scripts/pruebas/`):
 | Fecha del levantamiento (AAAA-MM-DD) | |
 | Responsable del levantamiento | |
 | Zona universitaria | ☐ MOD ☐ CAM ☐ VAL |
+| Sector (plan de recorrido, p. ej. MOD-NE) | |
 | Nombre del establecimiento | |
 | Categoría | ☐ comedor ☐ cafeteria ☐ kiosco ☐ restaurante ☐ puesto |
 | Referencia de ubicación (edificio/módulo cercano) | |

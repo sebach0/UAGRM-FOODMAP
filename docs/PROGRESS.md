@@ -427,4 +427,47 @@ Node 26.13.0 cumple todos los requisitos.
   - `python -m unittest discover -s gis/scripts/pruebas -v` → **11 pruebas OK**: datos válidos, cada error esperado, ausencia de falsos positivos, archivo en ANSI (cp1252), BOM de Excel aceptado, columnas distintas a la plantilla, archivo faltante, punto en anillo, punto en hueco, segunda parte de un MultiPolygon y distancia aproximada (≈ 110,6 m para 0,001°).
   - Sin carpeta `gis/raw/levantamiento/`: mensaje explicativo y exit 2.
   - Salida con tildes correcta en PowerShell y al redirigir (se fuerza UTF-8 en stdout).
-- Aprobación del usuario: plan aprobado. Commit pendiente de autorización.
+- Aprobación del usuario: plan aprobado. Commit y push a `origin/main` autorizados (`78e304d`).
+
+---
+
+## Tarea 3.3 — Transcripción del primer levantamiento 🔄
+
+**Fecha:** 2026-12-02 · **Equipo:** laptop del trabajo. Levantamiento realizado por un compañero que ayuda al autor en campo (el proyecto sigue siendo individual).
+
+### Datos recibidos y decisiones del usuario
+
+- 13 establecimientos (secciones A y B de la ficha), con una columna **Sector** agregada en campo.
+- Sectores recorridos: los 11. Sin establecimientos en CAM (4 sectores) ni en VAL-E; en MOD-NO solo uno.
+- Decisiones aprobadas:
+  - Códigos de campo `MODH-001` y `MODH-002` (Facultad del Hábitat) → **MOD-010** y **MOD-011**, porque el Hábitat es parte de MOD (ADR-32).
+  - Columna `sector` incorporada a la plantilla `establecimientos.csv` (después de `zona`) y a la ficha (sección A). El validador comprueba que el sector exista en la zona y que coincida con las coordenadas (aviso si no).
+  - MOD-007 (Módulo 292): anotado en MOD-SO, sus coordenadas caen en **MOD-NO**, a unos 40 m del corte. Se transcribe como MOD-NO, con la observación.
+  - Nombres genéricos puestos en campo ("Puesto-1", "Cafeteria-1", "Comedor 1") → `s/d`, con la etiqueta de campo en observaciones. "Comedor Gabrileños" confirmado tal cual.
+  - Errores de tipeo corregidos en las referencias ("Entreda de la Bush" → "Entrada de la Busch", "Ingeniera" → "Ingeniería", "Rafel" → "Rafael", tildes). "Sin referencia" del Hábitat → nombre del recinto.
+  - Sección C (medidas, mesas, capacidad): **sin datos** (`s/d`); no es posible volver. Consecuencia: los locales dentro de edificios (MOD-007, MOD-008, MOD-009) no tendrán superficie, porque tampoco se ven en la imagen satelital.
+  - Precisión GPS: el valor 4.00 no se leyó de la app → `s/d`. App: Google Maps.
+- Responsable: iniciales (repositorio público), aprobado por el usuario.
+- Fechas: en la tabla recibida estaban autocompletadas (una por día, del 02 al 14 de diciembre). El usuario confirmó que todo el levantamiento se hizo el **2026-12-02**.
+- "Economia" (MOD-009) es el nombre real del local (confirmado).
+
+- Implementado:
+  - `gis/raw/levantamiento/establecimientos.csv` (13 filas) y `cobertura.csv` (11 sectores). `horarios`, `precios`, `fotografias` y `ambientes` copiados de las plantillas, sin filas todavía.
+  - `gis/raw/plantillas/establecimientos.csv`: columna `sector`.
+  - `gis/scripts/validar_levantamiento.py`: validación de `sector` y función `sector_por_coordenadas` (cortes del plan de recorrido).
+  - Pruebas: datos ficticios con la columna nueva y 4 pruebas de sectores (15 en total).
+- Probado:
+  - Comprobación previa con las funciones del validador: los 13 puntos caen dentro de su predio; 12 en el sector anotado y 1 en el límite (MOD-007).
+  - `python -m unittest discover -s gis/scripts/pruebas` → **15 pruebas OK**.
+  - Validador sobre el levantamiento: **0 errores en los datos de establecimientos**; 13 avisos (precisión GPS sin dato) y 13 errores por falta de foto de fachada (tarea 3.5 pendiente).
+- Horarios (3.4): recibidos de los 13 establecimientos y transcritos a `horarios.csv` (73 filas, un día por fila; "Lun–Vie" desplegado). Los días sin atención no llevan fila. Los 13 no atienden en vacaciones. Corrección del usuario: los horarios de MOD-005 y MOD-006 venían cruzados y se intercambiaron (MOD-005 atiende de 18:00 a 23:00). Validador: 0 errores en horarios.
+- Fotografías (3.5): 13 fotos de fachada en `gis/raw/fotos_originales/` (no versionada). Revisión: 900×1600 px (una de 1316×1600), 109–331 KB, **sin EXIF** (sin GPS ni datos del dispositivo), así que no requieren reducción. `MOD_011_01.jpeg` renombrada a `MOD-011_01.jpeg`. `fotografias.csv` con 13 filas. Revisión visual: caras reconocibles en MOD-004, MOD-006, MOD-010 y MOD-011 → el usuario las difumina (opción A, sin dependencias nuevas) antes de copiarlas a `gis/raw/fotos/` (versionada).
+- Nombres según los carteles de las fotos (decisión del usuario): MOD-002 "Chicken Salsa Express", MOD-003 "ABC Burger", MOD-006 "Comedor Gabrieleño" (en campo se anotó "Gabrileños"), MOD-011 "Fit Bar". El nombre anotado en campo queda en observaciones.
+- Precios exhibidos en los carteles (`precios.csv`): MOD-003 "Super combo" Bs 10; MOD-006 "Almuerzo con refresco" Bs 12.
+- Validador: **0 errores**; 13 avisos (precisión GPS sin dato).
+- Pendiente:
+  - Fotos con caras difuminadas (MOD-004, MOD-006, MOD-010, MOD-011) y copia de las 13 a `gis/raw/fotos/`.
+  - Horario del sábado de MOD-008: el usuario confirmó que abre los sábados, pero falta la hora (queda en observaciones). MOD-005 confirmado: no ofrece desayunos; su horario 18:00–23:00 se mantiene.
+  - Oferta y ambientes (3.4): sin datos.
+  - Lista de pistas de OSM (PC) para el control cruzado.
+- Aprobación del usuario: correcciones y columna `sector` aprobadas. Commit pendiente de autorización.

@@ -1,0 +1,12 @@
+sector,fecha,hora_inicio_fin,num_establecimientos,codigos,observaciones
+MOD-NO,2026-12-02,s/d,1,MOD-007,
+MOD-NE,2026-12-02,s/d,5,MOD-001;MOD-002;MOD-003;MOD-004;MOD-005,
+MOD-SO,2026-12-02,s/d,2,MOD-008;MOD-009,
+MOD-SE,2026-12-02,s/d,1,MOD-006,
+MOD-HAB,2026-12-02,s/d,2,MOD-010;MOD-011,
+CAM-NO,2026-12-02,s/d,0,,Recorrido sin establecimientos
+CAM-NE,2026-12-02,s/d,0,,Recorrido sin establecimientos
+CAM-SO,2026-12-02,s/d,0,,Recorrido sin establecimientos
+CAM-SE,2026-12-02,s/d,0,,Recorrido sin establecimientos
+VAL-O,2026-12-02,s/d,2,VAL-001;VAL-002,
+VAL-E,2026-12-02,s/d,0,,Recorrido sin establecimientos

@@ -29,9 +29,11 @@ ERRORES = PRUEBAS / "errores_ficticio"
 ESPERADOS = [
     ("ERROR", "establecimientos.csv", None, "faltan códigos en la numeración correlativa: MOD-002, MOD-006"),
     ("ERROR", "establecimientos.csv", 3, "código repetido"),
+    ("AVISO", "establecimientos.csv", 3, "se anotó el sector MOD-NE, pero las coordenadas caen en MOD-SO"),
     ("ERROR", "establecimientos.csv", 4, "parecen invertidas"),
     ("ERROR", "establecimientos.csv", 5, "fuera del predio MOD"),
     ("ERROR", "establecimientos.csv", 6, "empieza con CAM pero la zona es MOD"),
+    ("ERROR", "establecimientos.csv", 6, "'sector' = 'CAM-NO' no es válido"),
     ("ERROR", "establecimientos.csv", 7, "usa coma decimal"),
     ("ERROR", "establecimientos.csv", 8, "más valores que columnas"),
     ("ERROR", "establecimientos.csv", 9, "'nombre' está vacío"),
@@ -127,6 +129,34 @@ class ProblemasDeArchivo(unittest.TestCase):
         (self.tmp / "ambientes.csv").unlink()
         mensajes = [h.mensaje for h in validar(self.tmp).hallazgos]
         self.assertTrue(any("no existe" in m for m in mensajes), mensajes)
+
+
+class Sectores(unittest.TestCase):
+    """Los cortes de cada predio son los del plan de recorrido (sección 3)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.predios = v.leer_predios(v.PREDIOS_POR_DEFECTO)
+
+    def sector(self, zona, lat, lon):
+        return v.sector_por_coordenadas(zona, lon, lat, self.predios[zona])
+
+    def test_cuadrantes_de_la_ciudadela(self):
+        # Puntos ficticios a ~100 m del cruce de los cortes (lon -63.19573, lat -17.77596).
+        self.assertEqual("MOD-NO", self.sector("MOD", -17.77500, -63.19670))
+        self.assertEqual("MOD-NE", self.sector("MOD", -17.77500, -63.19480))
+        self.assertEqual("MOD-SO", self.sector("MOD", -17.77690, -63.19670))
+        self.assertEqual("MOD-SE", self.sector("MOD", -17.77690, -63.19480))
+
+    def test_recinto_del_habitat(self):
+        self.assertEqual("MOD-HAB", self.sector("MOD", -17.769650, -63.191580))
+
+    def test_vallecitos_solo_oeste_y_este(self):
+        self.assertEqual("VAL-O", self.sector("VAL", -17.697720, -63.146000))
+        self.assertEqual("VAL-E", self.sector("VAL", -17.697720, -63.144000))
+
+    def test_fuera_del_predio(self):
+        self.assertIsNone(self.sector("MOD", -17.777380, -63.191730))
 
 
 class Geometria(unittest.TestCase):
