@@ -4,3 +4,4 @@
 Django==5.2.19                 # Framework web (LTS, soporte hasta abril de 2028); incluye GeoDjango
 djangorestframework==3.18.3    # API REST
 psycopg[binary]==3.3.9         # Conector PostgreSQL/PostGIS (incluye libpq)
+django-cors-headers==4.9.0     # CORS: permite que el frontend (otro origen) consuma la API

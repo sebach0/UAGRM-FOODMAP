@@ -88,16 +88,18 @@ docker compose down           # detener (los datos persisten en el volumen postg
 | Servicio | Imagen / base | URL |
 |---|---|---|
 | db | `postgis/postgis:17-3.4` | `localhost:${POSTGRES_HOST_PORT}` (por defecto 5432; también para QGIS) |
-| backend | `python:3.12-slim-trixie` + GDAL/GEOS/PROJ | http://localhost:8000 |
+| backend | `python:3.12-slim-trixie` + GDAL/GEOS/PROJ | http://localhost:8000 (estado: `/api/health/`; administración: `/admin/`) |
 | frontend | `node:24-trixie-slim` | http://localhost:5173 |
 
 > Si el equipo ya tiene un PostgreSQL nativo en el puerto 5432, definir otro puerto en `.env` (p. ej. `POSTGRES_HOST_PORT=5434`). Dentro de la red de Compose el backend siempre usa `db:5432`.
 >
-> Configuración preparada en la tarea 2.6. Servicio `db` validado en la tarea 2.7 y `backend` (GeoDjango + migraciones) en la 2.8; la comunicación con el frontend se valida en la 2.9.
+> El encabezado del frontend muestra el estado de la API ("API conectada · PostGIS x.y.z"). En Docker, Vite vigila los archivos por sondeo (`WATCH_POLLING`) para detectar los cambios hechos desde Windows.
+>
+> Pruebas del backend: `docker compose exec backend python manage.py test`.
 
 ## Estado del proyecto
 
-Fase 2 — Inicialización del proyecto (en curso). Ver [docs/PROGRESS.md](docs/PROGRESS.md) y [docs/ROADMAP.md](docs/ROADMAP.md).
+Fase 2 — Inicialización del proyecto: completada (los tres servicios validados con Docker). Fase 3 — Levantamiento de información: en curso. Ver [docs/PROGRESS.md](docs/PROGRESS.md) y [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Documentación
 

@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     "django.contrib.gis",
     # Terceros
     "rest_framework",
+    "corsheaders",
     # Proyecto
     "apps.zones",           # M03 — Zonas universitarias y senderos
     "apps.establishments",  # M02 — Establecimientos, categorías, fotografías y horarios
@@ -79,6 +80,9 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    # CORS debe ir antes de CommonMiddleware para agregar sus encabezados
+    # también a las respuestas que CommonMiddleware genera (p. ej. redirecciones).
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -87,6 +91,14 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = "config.urls"
+
+
+# ---------------------------------------------------------------------------
+# CORS: orígenes (esquema + host + puerto) autorizados a consumir la API desde
+# el navegador. Lista blanca explícita; nunca CORS_ALLOW_ALL_ORIGINS.
+# ---------------------------------------------------------------------------
+
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", default="http://localhost:5173")
 
 TEMPLATES = [
     {

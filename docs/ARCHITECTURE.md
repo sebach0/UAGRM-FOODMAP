@@ -84,7 +84,7 @@ erDiagram
 | Equipo | Uso | Limitaciones |
 |---|---|---|
 | Laptop (Windows) | Frontend, código backend, documentación, Dockerfiles (sin ejecutar). | Sin Docker/WSL; Python 3.12 fuera del PATH; sin GDAL/GEOS/PROJ. |
-| PC de escritorio | PostGIS, GeoDjango, migraciones, pruebas de integración (Docker Compose). | — |
+| PC de escritorio | PostGIS, GeoDjango, migraciones, pruebas de integración (Docker Compose). | PostgreSQL nativo en 5432/5433 (PostGIS publicado en 5434, ADR-26); montajes 9p sin eventos de cambio (ADR-29). |
 
 Sincronización exclusivamente mediante GitHub.
 
@@ -117,3 +117,7 @@ Sincronización exclusivamente mediante GitHub.
 | ADR-23 | Docker Compose orientado a desarrollo (`runserver`, Vite dev, código montado) | Recarga automática; la configuración de producción (gunicorn, build estático) se define en la tarea 8.6. | 2026-11-30 |
 | ADR-24 | Volumen anónimo para `/app/node_modules` | Los binarios nativos instalados en Windows no funcionan en el contenedor Linux. | 2026-11-30 |
 | ADR-25 | Migraciones manuales (no automáticas al arrancar) | Control y comprensión explícita de cada paso (tarea 2.8). | 2026-11-30 |
+| ADR-26 | Puerto de PostGIS en el anfitrión configurable (`POSTGRES_HOST_PORT`, por defecto 5432) | La PC de escritorio tiene PostgreSQL nativo en 5432/5433; se usa 5434 sin modificar los servicios de Windows. Dentro de Compose siempre `db:5432`. | 2026-12-02 |
+| ADR-27 | CORS con `django-cors-headers` 4.9.0 y lista blanca `CORS_ALLOWED_ORIGINS` | Sirve igual en desarrollo y en producción (frontend compilado en otro origen); se descartó el proxy de Vite porque solo funciona en desarrollo. Nunca `CORS_ALLOW_ALL_ORIGINS`. | 2026-12-02 |
+| ADR-28 | Endpoint `GET /api/health/` en `config/` que consulta PostGIS en cada petición | Verifica toda la cadena cliente → Django → PostGIS. Es infraestructura, no pertenece a un módulo M01–M06. Ante un fallo responde 503 sin exponer el error. | 2026-12-02 |
+| ADR-29 | Vigilancia de archivos por sondeo en Vite solo dentro de Docker (`WATCH_POLLING=true`) | Docker Desktop monta el código de Windows por 9p, que no emite eventos `inotify`: sin sondeo, Vite no detecta cambios. Django no lo necesita (`StatReloader` ya sondea). | 2026-12-02 |

@@ -14,7 +14,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 1.4 Diseñar modelo de datos preliminar | ✅ | Entidades, geometrías y relaciones definidas. |
 | 1.5 Definir arquitectura y roadmap | ✅ | Arquitectura cliente-servidor y fases 1–8 aprobadas. |
 
-## Fase 2 — Inicialización del proyecto 🔄
+## Fase 2 — Inicialización del proyecto ✅
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
@@ -26,11 +26,11 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 2.6 Preparar Dockerfiles y Docker Compose | ✅ | Dockerfiles de backend/frontend y `docker-compose.yml` escritos (no ejecutados en la laptop). |
 | 2.7 Levantar PostgreSQL + PostGIS | ✅ 🐳 | Contenedor PostGIS en ejecución; `SELECT postgis_full_version();` responde. |
 | 2.8 Configurar y probar GeoDjango | ✅ 🐳 | Django conectado a PostGIS; migraciones iniciales aplicadas. |
-| 2.9 Verificar comunicación entre servicios | ⏳ 🐳 | Frontend consume un endpoint de prueba del backend. |
+| 2.9 Verificar comunicación entre servicios | ✅ 🐳 | Frontend consume un endpoint de prueba del backend. |
 
 ## Fase 3 — Levantamiento de información geográfica 🔄
 
-> La tarea 3.2 se adelantó con autorización del usuario mientras 2.7–2.9 esperan la PC con Docker.
+> La tarea 3.2 se adelantó con autorización del usuario mientras 2.7–2.9 esperaban la PC con Docker (completadas el 2026-12-02).
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|

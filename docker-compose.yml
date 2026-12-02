@@ -45,6 +45,9 @@ services:
     build: ./frontend
     environment:
       VITE_API_URL: ${VITE_API_URL}
+      # Vigilancia por sondeo: el montaje del código desde Windows (9p) no emite
+      # eventos de cambio. Sin prefijo VITE_, por lo que no llega al navegador.
+      WATCH_POLLING: "true"
     volumes:
       - ./frontend:/app
       # Volumen anónimo: evita que el node_modules del anfitrión (Windows)

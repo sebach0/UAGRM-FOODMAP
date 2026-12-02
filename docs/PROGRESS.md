@@ -290,4 +290,51 @@ Node 26.13.0 cumple todos los requisitos.
   - `git status --ignored backend`: los contenedores no crearon archivos en el código montado (`PYTHONDONTWRITEBYTECODE=1`).
 - No realizado: creación del superusuario (paso opcional que ejecuta el usuario con `docker compose exec backend python manage.py createsuperuser`, para que la contraseña no pase por el asistente).
 - Pendiente para 2.9: `CORS_ALLOWED_ORIGINS` existe en `.env.example`, pero `settings.py` no lo usa (`django-cors-headers` no está instalado). Hay que decidir entre esa dependencia y el proxy de Vite.
-- Aprobación del usuario: plan aprobado. Commit pendiente de autorización.
+- Aprobación del usuario: plan aprobado. Commit y push a `origin/main` autorizados (`cc6a78c`).
+
+---
+
+## Tarea 2.9 — Verificar comunicación entre servicios ✅
+
+**Fecha:** 2026-12-02 · **Equipo:** PC de escritorio (Docker Desktop).
+
+### Decisiones aprobadas
+
+- CORS con `django-cors-headers` 4.9.0 (opción A; prevista en ADR-20). Lista blanca leída de `CORS_ALLOWED_ORIGINS`. Se descartó el proxy de Vite porque solo funciona en desarrollo (ADR-27).
+- Endpoint de prueba `GET /api/health/` que consulta PostGIS en cada petición (ADR-28).
+- Vigilancia por sondeo en Vite dentro de Docker (ADR-29), aprobada tras detectar el problema en esta tarea.
+
+- Implementado:
+  - Backend:
+    - `requirements.txt`: `django-cors-headers==4.9.0` (verificado en PyPI: Django 5.2, Python 3.12).
+    - `config/settings.py`: app `corsheaders`, `CorsMiddleware` antes de `CommonMiddleware` y `CORS_ALLOWED_ORIGINS` leído del entorno.
+    - `config/views.py`: vista DRF `health` (solo GET, `AllowAny`). Ejecuta `SELECT postgis_lib_version()`. Si ocurre un `DatabaseError`, responde 503 `{"status":"error","database":"unavailable"}` y registra el detalle solo en los logs.
+    - `config/urls.py`: ruta `api/health/` (nombre `health`); docstring de plantilla reemplazado.
+    - `config/tests.py`: 5 pruebas (`APITestCase`).
+  - Frontend:
+    - `src/vite-env.d.ts`: tipado de `VITE_API_URL`.
+    - `src/lib/api.ts`: `API_URL` (desde `VITE_API_URL`; por defecto `http://localhost:8000/api`) y `fetchHealth()`, con cancelación (`AbortController`) y tiempo máximo de 5 s.
+    - `src/features/health/ApiStatus.tsx`: indicador con estados "Verificando API…", "API conectada · PostGIS x.y.z" y "API sin conexión" (`role="status"`).
+    - `src/App.tsx`: indicador en el encabezado (con `flex-wrap` para pantallas angostas).
+    - `vite.config.ts`: `server.watch.usePolling` controlado por `WATCH_POLLING`, intervalo de 300 ms.
+  - `docker-compose.yml`: `WATCH_POLLING: "true"` en el servicio `frontend`.
+- Probado:
+  - Imagen del backend reconstruida; `pip show django-cors-headers` → 4.9.0; `pip check` → sin dependencias rotas; `manage.py check` → 0 issues; `makemigrations --check` → sin cambios.
+  - `manage.py test -v 2` → **5 pruebas OK** (base temporal `test_foodmap` con PostGIS, eliminada al terminar):
+    `test_responde_ok_con_version_de_postgis`, `test_cors_permite_el_origen_del_frontend`, `test_cors_rechaza_un_origen_no_autorizado`, `test_responde_503_si_la_base_no_responde` (fallo simulado con `mock`; la respuesta no incluye el texto del error) y `test_solo_acepta_get` (POST → 405).
+  - `curl`:
+    - `GET /api/health/` → 200 `application/json` `{"status":"ok","database":"ok","postgis":"3.4.3"}`.
+    - Con `Origin: http://localhost:5173` → `access-control-allow-origin: http://localhost:5173`.
+    - Con `Origin: http://otro-sitio.example` → sin encabezado `Access-Control-Allow-Origin`.
+    - Preflight `OPTIONS` → `access-control-allow-origin`, `-methods` y `-headers` presentes, `max-age 86400`.
+  - Contenedor del frontend (primera ejecución en Docker): imagen `node:24-trixie-slim` construida con `npm ci`; Node 24.23.0, Vite 8.4.0 listo en 1238 ms; `/` → 200; `VITE_API_URL=http://localhost:8000/api` inyectada en el código servido.
+  - En el contenedor: `npm run lint` → 0 advertencias y 0 errores; `tsc -b` + `vite build` (salida en `/tmp/dist`, fuera del repositorio) → 66 módulos, OK.
+  - **Verificación visual (usuario):** http://localhost:5173 muestra el indicador verde "API conectada · PostGIS 3.4.3".
+  - Vigilancia de archivos:
+    - Diagnóstico: `/app` está montado como `9p` (`aname=drvfs`). `fs.watch` recibió 0 eventos en `/app/src` y sí los recibió en `/tmp` (control).
+    - Antes de la corrección: tras modificar `src/lib/api.ts` desde Windows, Vite seguía sirviendo la versión en caché.
+    - Después (`WATCH_POLLING=true`): Vite sirvió el cambio en menos de 3 s. El archivo de prueba se restauró (sin cambios residuales).
+    - Consumo del contenedor del frontend con sondeo: ~2 % CPU, ~106 MiB.
+  - Backend: `runserver` usa `StatReloader` (sondeo propio de Django); no le afecta el montaje 9p.
+- Aprobación del usuario: plan, opción A de CORS y corrección del sondeo aprobados. Commit pendiente de autorización.
+- **Fase 2 completada.**
