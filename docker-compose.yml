@@ -18,7 +18,9 @@ services:
       - postgres_data:/var/lib/postgresql/data
     ports:
       # Expuesto para conectar QGIS u otros clientes desde el equipo anfitrión.
-      - "5432:5432"
+      # Puerto del anfitrión configurable (POSTGRES_HOST_PORT, por defecto 5432) para evitar
+      # conflictos con un PostgreSQL nativo; dentro de la red de Compose siempre es db:5432.
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
     healthcheck:
       # El servicio se considera sano cuando PostgreSQL acepta conexiones.
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]

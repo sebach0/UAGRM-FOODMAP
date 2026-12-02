@@ -223,3 +223,35 @@ Node 26.13.0 cumple todos los requisitos.
 - Aprobación del usuario: sí. Commit y push a `origin/main` autorizados.
 - Abierto para 5.1: entidad `PrecioReferencial` (propuesta surgida al diseñar la ficha, aún no aprobada).
 - Uso real de la ficha en las tareas 3.3–3.6.
+
+---
+
+## Tarea 2.7 — Levantar PostgreSQL + PostGIS ✅
+
+**Fecha:** 2026-12-02 · **Equipo:** PC de escritorio (Windows 10, Docker 29.8.1, Docker Compose v5.5.1, Docker Desktop).
+
+### Problema detectado y decisión
+
+- La PC tiene PostgreSQL nativo de Windows: servicio `postgresql-x64-17` en el puerto **5432** y `postgresql-x64-18` en el **5433**. Publicar el contenedor en `5432:5432` habría fallado, o QGIS se habría conectado a la base equivocada.
+- Decisión aprobada por el usuario: parametrizar el puerto del anfitrión con `POSTGRES_HOST_PORT` (por defecto 5432) y usar **5434** en el `.env` de esta PC. No se modificaron los servicios de Windows. Dentro de la red de Compose, el backend sigue usando `db:5432` (`POSTGRES_PORT`).
+
+- Implementado:
+  - `docker-compose.yml`: puerto de `db` → `"${POSTGRES_HOST_PORT:-5432}:5432"`.
+  - `.env.example`: nueva variable `POSTGRES_HOST_PORT=5432` documentada.
+  - `README.md`: puerto configurable y nota sobre PostgreSQL nativo.
+  - `.env` local (no versionado): contraseña de PostgreSQL y `DJANGO_SECRET_KEY` aleatorias (`openssl rand`), `POSTGRES_HOST_PORT=5434`.
+- Probado:
+  - `git check-ignore -v .env` → ignorado por `.gitignore:6`. `git status` no lo lista.
+  - `docker compose config --services` → `db`, `backend`, `frontend` (la sintaxis de Compose es válida; antes pendiente desde 2.6).
+  - `docker compose up -d db`: imagen `postgis/postgis:17-3.4` descargada; contenedor `uagrm-foodmap-db-1` en estado **`Up (healthy)`**, `0.0.0.0:5434->5432/tcp`.
+  - Logs: el script de inicialización creó las extensiones y el servidor final quedó `ready to accept connections`.
+  - `SELECT version();` → PostgreSQL 17.0 (Debian 17.0-1.pgdg110+1), x86_64.
+  - `SELECT postgis_full_version();` → `POSTGIS="3.4.3" [EXTENSION] PGSQL="170" GEOS="3.9.0" PROJ="7.2.1" … TOPOLOGY`.
+  - `pg_extension`: `postgis` 3.4.3, `postgis_topology` 3.4.3, `postgis_tiger_geocoder` 3.4.3, `fuzzystrmatch` 1.2, `plpgsql` 1.0.
+  - `spatial_ref_sys` contiene los SRID del proyecto: 4326 (WGS 84), 32720 (WGS 84 / UTM zone 20S), 3857 (WGS 84 / Pseudo-Mercator).
+  - Prueba de transformación con un punto **genérico, no real** (lon −63, lat −17): `ST_Transform` 4326→32720 → `POINT(500000 8120444.96)`. X = 500000 es correcto porque −63° es el meridiano central de la zona 20. La distancia entre lat −17 y −17,01 da 1106,25 m (≈ 0,01° de latitud).
+  - `Test-NetConnection localhost -Port 5434` → `TcpTestSucceeded: True` (accesible desde el anfitrión para QGIS).
+- Observaciones:
+  - En el primer arranque, el healthcheck marca `healthy` mientras corre el servidor temporal de inicialización, que luego se reinicia. Una consulta en ese intervalo falló con `the database system is shutting down`; al repetirla tras el reinicio funcionó. Solo ocurre con un volumen vacío y no afecta a 2.8, porque `pg_isready` vuelve a validar.
+  - GEOS 3.9 y PROJ 7.2 son las librerías **internas de PostGIS** (imagen basada en Debian bullseye). GeoDjango usará las del contenedor backend (GDAL 3.10, GEOS 3.13, PROJ 9). Son independientes.
+- Aprobación del usuario: plan aprobado; decisión del puerto aprobada. Commit pendiente de autorización.

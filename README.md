@@ -85,11 +85,13 @@ docker compose down           # detener (los datos persisten en el volumen postg
 
 | Servicio | Imagen / base | URL |
 |---|---|---|
-| db | `postgis/postgis:17-3.4` | `localhost:5432` (también para QGIS) |
+| db | `postgis/postgis:17-3.4` | `localhost:${POSTGRES_HOST_PORT}` (por defecto 5432; también para QGIS) |
 | backend | `python:3.12-slim-trixie` + GDAL/GEOS/PROJ | http://localhost:8000 |
 | frontend | `node:24-trixie-slim` | http://localhost:5173 |
 
-> Configuración preparada en la tarea 2.6; su ejecución y validación se realizan en las tareas 2.7–2.9.
+> Si el equipo ya tiene un PostgreSQL nativo en el puerto 5432, definir otro puerto en `.env` (p. ej. `POSTGRES_HOST_PORT=5434`). Dentro de la red de Compose el backend siempre usa `db:5432`.
+>
+> Configuración preparada en la tarea 2.6. Servicio `db` validado en la tarea 2.7; backend y frontend se validan en 2.8–2.9.
 
 ## Estado del proyecto
 

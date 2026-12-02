@@ -24,7 +24,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 2.4 Inicializar mapa interactivo con Leaflet | ✅ | Mapa OSM visible con React Leaflet; capa GeoJSON local de prueba (ficticia) renderizada. |
 | 2.5 Preparar estructura de Django | ✅ | Proyecto `config/` y apps `zones`, `establishments`, `spatial` en `backend/`; `requirements.txt` con versiones verificadas. |
 | 2.6 Preparar Dockerfiles y Docker Compose | ✅ | Dockerfiles de backend/frontend y `docker-compose.yml` escritos (no ejecutados en la laptop). |
-| 2.7 Levantar PostgreSQL + PostGIS | ⏳ 🐳 | Contenedor PostGIS en ejecución; `SELECT postgis_full_version();` responde. |
+| 2.7 Levantar PostgreSQL + PostGIS | ✅ 🐳 | Contenedor PostGIS en ejecución; `SELECT postgis_full_version();` responde. |
 | 2.8 Configurar y probar GeoDjango | ⏳ 🐳 | Django conectado a PostGIS; migraciones iniciales aplicadas. |
 | 2.9 Verificar comunicación entre servicios | ⏳ 🐳 | Frontend consume un endpoint de prueba del backend. |
 

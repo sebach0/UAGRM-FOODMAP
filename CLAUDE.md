@@ -76,6 +76,8 @@ Dos equipos sincronizados mediante GitHub (`origin` → github.com/sebach0/UAGRM
 ### Equipo 2 — PC de escritorio
 
 - Dispone de Docker. Se usa para PostgreSQL/PostGIS, GeoDjango, migraciones y pruebas de integración.
+- Windows 10, Docker 29.8.1, Docker Compose v5.5.1 (Docker Desktop: abrirlo antes de usar `docker`).
+- Tiene PostgreSQL nativo de Windows en los puertos 5432 y 5433 (no modificarlo). En su `.env` se usa `POSTGRES_HOST_PORT=5434` para el PostGIS del contenedor (conexión desde QGIS: `localhost:5434`).
 
 ### Reglas de entorno
 
