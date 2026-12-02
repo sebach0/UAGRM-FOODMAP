@@ -254,4 +254,40 @@ Node 26.13.0 cumple todos los requisitos.
 - Observaciones:
   - En el primer arranque, el healthcheck marca `healthy` mientras corre el servidor temporal de inicialización, que luego se reinicia. Una consulta en ese intervalo falló con `the database system is shutting down`; al repetirla tras el reinicio funcionó. Solo ocurre con un volumen vacío y no afecta a 2.8, porque `pg_isready` vuelve a validar.
   - GEOS 3.9 y PROJ 7.2 son las librerías **internas de PostGIS** (imagen basada en Debian bullseye). GeoDjango usará las del contenedor backend (GDAL 3.10, GEOS 3.13, PROJ 9). Son independientes.
-- Aprobación del usuario: plan aprobado; decisión del puerto aprobada. Commit pendiente de autorización.
+- Aprobación del usuario: plan aprobado; decisión del puerto aprobada. Commit y push a `origin/main` autorizados (`fd394bb`).
+
+---
+
+## Tarea 2.8 — Configurar y probar GeoDjango ✅
+
+**Fecha:** 2026-12-02 · **Equipo:** PC de escritorio (Docker Desktop).
+
+- Alcance: solo las migraciones propias de Django (`admin`, `auth`, `contenttypes`, `sessions`). Las apps `zones`, `establishments` y `spatial` todavía no tienen modelos; se definen en la fase 5.
+- Implementado: sin cambios de código. La configuración de las tareas 2.5 y 2.6 funcionó sin correcciones.
+
+### Versiones reales en el contenedor backend
+
+| Componente | Versión | Rango soportado por Django 5.2 |
+|---|---|---|
+| Sistema base | Debian 13 (trixie) | — |
+| Python | 3.12.16 | 3.10–3.13 ✅ |
+| Django / DRF / psycopg | 5.2.19 / 3.18.3 / 3.3.9 | — |
+| GDAL (`libgdal36`) | 3.10.3 | 3.1–3.10 ✅ |
+| GEOS (`libgeos-c1t64`) | 3.13.1 | 3.8–3.13 ✅ |
+| PROJ (`libproj25`) | 9.6.0 | 6–9 ✅ |
+
+- Probado:
+  - `docker compose build backend`: imagen `uagrm-foodmap-backend` construida sin errores.
+  - Django carga GDAL y GEOS mediante ctypes: `gdal_full_version()` → GDAL 3.10.3; `geos_version()` → 3.13.1-CAPI-1.19.2.
+  - `python manage.py check --database default` → `System check identified no issues (0 silenced).` Cierra el pendiente de la tarea 2.5 (en la laptop fallaba por falta de GDAL).
+  - Conexión desde Django: motor `django.contrib.gis.db.backends.postgis`, host `db:5432`, BD `foodmap`, usuario `foodmap_user`; `connection.ops.spatial_version` → `(3, 4, 3)`.
+  - Transformación en el backend (GEOS + PROJ de Python) con un punto **genérico, no real** (lon −63, lat −17): 4326→32720 → `POINT (500000 8120444.96)`. Distancia entre lat −17 y −17,01: 1106,25 m. Coincide exactamente con el resultado de PostGIS en la tarea 2.7, es decir, las dos implementaciones de PROJ son consistentes.
+  - `showmigrations` antes: 18 migraciones `[ ]`. `migrate`: 18 migraciones `OK`. `showmigrations` después: todas `[X]`.
+  - `makemigrations --check --dry-run` → `No changes detected` (exit 0).
+  - `\dt public.*`: 10 tablas de Django (`auth_*`, `django_*`) + `spatial_ref_sys`, todas de `foodmap_user`.
+  - `docker compose up -d backend`: contenedor `uagrm-foodmap-backend-1` en ejecución, `0.0.0.0:8000->8000/tcp`, iniciado después de que `db` estuvo `Healthy`.
+  - `GET /admin/login/` → 200, título "Iniciar sesión | Sitio de administración de Django" (`LANGUAGE_CODE = "es"` aplicado). `GET /admin/` → 302 a `/admin/login/?next=/admin/`.
+  - `git status --ignored backend`: los contenedores no crearon archivos en el código montado (`PYTHONDONTWRITEBYTECODE=1`).
+- No realizado: creación del superusuario (paso opcional que ejecuta el usuario con `docker compose exec backend python manage.py createsuperuser`, para que la contraseña no pase por el asistente).
+- Pendiente para 2.9: `CORS_ALLOWED_ORIGINS` existe en `.env.example`, pero `settings.py` no lo usa (`django-cors-headers` no está instalado). Hay que decidir entre esa dependencia y el proxy de Vite.
+- Aprobación del usuario: plan aprobado. Commit pendiente de autorización.

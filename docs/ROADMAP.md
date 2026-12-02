@@ -25,7 +25,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 2.5 Preparar estructura de Django | ✅ | Proyecto `config/` y apps `zones`, `establishments`, `spatial` en `backend/`; `requirements.txt` con versiones verificadas. |
 | 2.6 Preparar Dockerfiles y Docker Compose | ✅ | Dockerfiles de backend/frontend y `docker-compose.yml` escritos (no ejecutados en la laptop). |
 | 2.7 Levantar PostgreSQL + PostGIS | ✅ 🐳 | Contenedor PostGIS en ejecución; `SELECT postgis_full_version();` responde. |
-| 2.8 Configurar y probar GeoDjango | ⏳ 🐳 | Django conectado a PostGIS; migraciones iniciales aplicadas. |
+| 2.8 Configurar y probar GeoDjango | ✅ 🐳 | Django conectado a PostGIS; migraciones iniciales aplicadas. |
 | 2.9 Verificar comunicación entre servicios | ⏳ 🐳 | Frontend consume un endpoint de prueba del backend. |
 
 ## Fase 3 — Levantamiento de información geográfica 🔄

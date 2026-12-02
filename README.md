@@ -80,6 +80,8 @@ Django necesita las variables de entorno de `.env.example` (`DJANGO_SECRET_KEY` 
 cp .env.example .env          # completar valores reales (no se versiona)
 docker compose config         # validar la configuración
 docker compose up --build     # construir imágenes y levantar db, backend y frontend
+docker compose exec backend python manage.py migrate          # aplicar migraciones
+docker compose exec backend python manage.py createsuperuser  # usuario para Django Admin
 docker compose down           # detener (los datos persisten en el volumen postgres_data)
 ```
 
@@ -91,7 +93,7 @@ docker compose down           # detener (los datos persisten en el volumen postg
 
 > Si el equipo ya tiene un PostgreSQL nativo en el puerto 5432, definir otro puerto en `.env` (p. ej. `POSTGRES_HOST_PORT=5434`). Dentro de la red de Compose el backend siempre usa `db:5432`.
 >
-> Configuración preparada en la tarea 2.6. Servicio `db` validado en la tarea 2.7; backend y frontend se validan en 2.8–2.9.
+> Configuración preparada en la tarea 2.6. Servicio `db` validado en la tarea 2.7 y `backend` (GeoDjango + migraciones) en la 2.8; la comunicación con el frontend se valida en la 2.9.
 
 ## Estado del proyecto
 
