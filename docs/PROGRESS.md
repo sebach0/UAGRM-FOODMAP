@@ -383,4 +383,25 @@ Node 26.13.0 cumple todos los requisitos.
     - El método del punto `center` generó la falsa discrepancia D1.
   - **Validación visual del usuario en QGIS** (sobre Esri World Imagery): límites de MOD (incluidas la muesca noreste y los entrantes del borde sur), CAM y VAL confirmados como correctos.
   - Fin de línea LF en los archivos nuevos.
-- Aprobación del usuario: plan, correspondencia de predios, fuente OSM/ODbL e incorporación del Hábitat a MOD aprobados. Commit pendiente de autorización.
+- Aprobación del usuario: plan, correspondencia de predios, fuente OSM/ODbL e incorporación del Hábitat a MOD aprobados. Commit y push a `origin/main` autorizados (`fca4e99`).
+
+---
+
+## Tareas 3.3–3.5 — Preparación del levantamiento en campo 🔄
+
+**Fecha:** 2026-12-02 · **Equipo:** laptop del trabajo.
+
+### Decisiones aprobadas por el usuario
+
+- Una sola salida por predio: en cada visita se completa la ficha entera (3.3, 3.4 y 3.5 juntas). En la documentación cada tarea se cierra por separado.
+- No se registran vendedores ambulantes. Un puesto que ocupa siempre el mismo lugar se anota en observaciones y se decide después.
+- Se usa una lista de pistas de OSM (lugares de comida ya mapeados dentro de los predios) como control cruzado. Las pistas no son datos del proyecto: se confirman o descartan en campo.
+
+- Implementado:
+  - `docs/planning/plan_recorrido.md`: preparación de la salida, método de sectorización, 11 sectores (MOD-NO/NE/SO/SE, MOD-HAB, CAM-NO/NE/SO/SE, VAL-O/E) con referencias de orientación de OSM, formato de la lista de pistas, hoja de cobertura, orden sugerido de salidas y criterios de cierre de 3.3, 3.4 y 3.5.
+- Método de sectorización: cuadrantes del rectángulo envolvente de cada polígono de `predios_osm.geojson` (VAL solo oeste/este; el Hábitat es un solo sector). Las referencias son elementos OSM con nombre cuyo centro cae en el sector (punto en polígono con Python 3.12, librería estándar, sobre una descarga de Overpass guardada solo en el scratchpad, fuera del repositorio). Se usan únicamente para orientarse en campo; a propósito no se listan los lugares de comida, que van a la lista de pistas.
+- Incidencias: Overpass respondió 502 (servidor saturado) en el primer intento; funcionó al reintentar con espera.
+- No realizado todavía:
+  - Lista de pistas de OSM: requiere PostGIS (`ST_Covers` con geometrías completas), se genera en la PC de escritorio.
+  - Recorrido en campo (usuario).
+- Aprobación del usuario: plan de la 3.3, decisiones anteriores y la lista de pistas aprobados. Commit pendiente de autorización.
