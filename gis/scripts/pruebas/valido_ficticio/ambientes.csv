@@ -1,0 +1,5 @@
+codigo_establecimiento,numero,tipo_ambiente,largo_m,ancho_m,observaciones
+MOD-001,1,cocina,6,4,
+MOD-001,2,mesas,14,12,
+MOD-002,1,atencion,s/d,s/d,no accesible
+CAM-001,1,otro,2,2,terraza

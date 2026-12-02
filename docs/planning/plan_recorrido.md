@@ -122,7 +122,7 @@ El orden se puede cambiar. Lo único obligatorio es completar todos los sectores
 ## 8. Al volver de cada salida
 
 - Fotos originales en `gis/raw/fotos_originales/`, que está excluida de Git. Las versiones reducidas se preparan en la tarea 3.5.
-- Fichas y hoja de cobertura: se transcriben a `gis/raw/levantamiento/` (una copia de las plantillas de `gis/raw/plantillas/`, que quedan vacías) y se verifican con un script: códigos únicos, zonas y categorías válidas, coordenadas dentro del rango, UTF-8.
+- Fichas y hoja de cobertura: se transcriben a `gis/raw/levantamiento/` (una copia de las plantillas de `gis/raw/plantillas/`, que quedan vacías) y se verifican con `gis/scripts/validar_levantamiento.py` (formato, coordenadas dentro del predio, numeración correlativa y relaciones entre tablas; ver la sección 1.12 de la ficha).
 
 ## 9. Criterios para cerrar las tareas
 

@@ -1,0 +1,5 @@
+codigo,fecha_levantamiento,responsable,zona,nombre,categoria,referencia_ubicacion,latitud,longitud,precision_gps_m,app_gps,largo_m,ancho_m,metodo_medicion,cobertura,num_mesas,capacidad_personas,tipo_oferta,atiende_vacaciones,estado_validacion,observaciones
+MOD-001,2026-11-30,[FICTICIO],MOD,[FICTICIO] Comedor de prueba,comedor,[FICTICIO] referencia,-17.775960,-63.195730,4,[FICTICIO] app,20,12,cinta,techado,15,60,desayuno;almuerzo,no,pendiente,Dato ficticio para probar el validador
+MOD-002,2026-11-30,[FICTICIO],MOD,[FICTICIO] Kiosco de prueba,kiosco,[FICTICIO] referencia,-17.769650,-63.191580,6,[FICTICIO] app,3,2,pasos,parcialmente techado,0,0,snacks;bebidas,s/d,pendiente,
+CAM-001,2026-11-30,[FICTICIO],CAM,[FICTICIO] Cafetería de prueba,cafeteria,[FICTICIO] referencia,-17.777380,-63.191730,5,[FICTICIO] app,8,5,pasos,abierto,4,16,bebidas;otro: jugos,si,validado,
+VAL-001,2026-11-30,[FICTICIO],VAL,s/d,restaurante,[FICTICIO] referencia,-17.697720,-63.145020,3,[FICTICIO] app,s/d,s/d,s/d,s/d,s/d,s/d,s/d,s/d,con_dudas,"Cerrado al momento de la visita, solo datos visibles"

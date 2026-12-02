@@ -1,0 +1,5 @@
+codigo_establecimiento,numero,tipo_ambiente,largo_m,ancho_m,observaciones
+MOD-001,1,cocina,6,4,
+MOD-001,1,mesas,10,8,
+MOD-003,1,bano,2,2,
+MOD-003,2,otro,2,2,

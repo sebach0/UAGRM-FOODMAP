@@ -118,9 +118,49 @@ Reglas de formato:
 - Valores sí/no como `si` / `no`; datos desconocidos como `s/d`.
 - Al abrir los CSV en Excel con configuración regional en español, usar *Datos → Desde texto/CSV* e indicar separador coma, para no alterar los decimales.
 
+Los CSV transcritos van en `gis/raw/levantamiento/`, con los mismos nombres y columnas que las plantillas. Las plantillas quedan vacías.
+
+Valores permitidos en los campos de lista (sin tildes, en minúsculas):
+
+| Campo | Valores |
+|---|---|
+| `zona` | `MOD`, `CAM`, `VAL` |
+| `categoria` | `comedor`, `cafeteria`, `kiosco`, `restaurante`, `puesto` |
+| `metodo_medicion` | `cinta`, `pasos` |
+| `cobertura` | `techado`, `parcialmente techado`, `abierto` |
+| `tipo_oferta` | `desayuno`, `almuerzo`, `cena`, `snacks`, `bebidas`, `otro: descripción`; varios separados por `;` (p. ej. `desayuno;snacks`) |
+| `atiende_vacaciones` | `si`, `no` |
+| `estado_validacion` | `pendiente`, `validado`, `con_dudas` |
+| `dia` (horarios) | un día por fila: `lunes` … `domingo`. Lo anotado en la ficha como "Lun–Vie" se transcribe en cinco filas. |
+| `tipo_ambiente` | `cocina`, `atencion`, `mesas`, `deposito`, `sanitarios`, `otro` |
+| `descripcion` (fotografías) | empieza con `fachada`, `interior` u `otro` (p. ej. `interior (con permiso)`) |
+
+Salvo `zona` y `estado_validacion`, todos admiten `s/d`.
+
 ### 1.12 Validación (tarea 3.6)
 
 Cada ficha tiene un **estado de validación**: `pendiente` (recién levantada), `validado` (revisada y consistente) o `con_dudas` (requiere nueva visita; detallar en observaciones).
+
+Después de cada transcripción se ejecuta el validador automático (Python 3.12, solo librería estándar), desde la raíz del repositorio:
+
+```powershell
+# Laptop (Python fuera del PATH)
+& "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" gis\scripts\validar_levantamiento.py
+# PC de escritorio: con el Python 3.12 de la imagen del backend, como en la tarea 3.1
+```
+
+Revisa el formato de cada valor, que las coordenadas no estén invertidas y caigan **dentro del predio** de su zona (punto en polígono contra `gis/processed/predios_osm.geojson`), la precisión del GPS, la numeración correlativa de los códigos y que horarios, precios, fotografías y ambientes apunten a un establecimiento existente. Reporta:
+
+- **ERROR:** dato incorrecto; se corrige antes de continuar.
+- **AVISO:** dato posible pero dudoso; se revisa y, si es correcto, se deja.
+
+Código de salida: `0` sin errores, `1` con errores, `2` si no se pudo ejecutar (por ejemplo, falta la carpeta de datos). El script no modifica los datos ni puede saber si un dato es verdadero: eso se comprueba en QGIS sobre imagen satelital (fase 4).
+
+Pruebas del validador (con datos `_ficticio` en `gis/scripts/pruebas/`):
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -m unittest discover -s gis\scripts\pruebas -v
+```
 
 ---
 

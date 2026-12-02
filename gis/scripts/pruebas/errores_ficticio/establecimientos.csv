@@ -1,0 +1,11 @@
+codigo,fecha_levantamiento,responsable,zona,nombre,categoria,referencia_ubicacion,latitud,longitud,precision_gps_m,app_gps,largo_m,ancho_m,metodo_medicion,cobertura,num_mesas,capacidad_personas,tipo_oferta,atiende_vacaciones,estado_validacion,observaciones
+MOD-001,2026-11-30,[FICTICIO],MOD,[FICTICIO] Correcto,comedor,[FICTICIO] ref,-17.775960,-63.195730,4,[FICTICIO] app,20,12,cinta,techado,15,60,almuerzo,no,pendiente,Fila correcta de referencia
+MOD-001,2026-11-30,[FICTICIO],MOD,[FICTICIO] Código repetido,kiosco,[FICTICIO] ref,-17.775960,-63.195730,4,[FICTICIO] app,3,2,pasos,abierto,0,0,snacks,no,pendiente,
+MOD-003,2026-11-30,[FICTICIO],MOD,[FICTICIO] Coordenadas invertidas,kiosco,[FICTICIO] ref,-63.195730,-17.775960,4,[FICTICIO] app,3,2,pasos,abierto,0,0,snacks,no,pendiente,
+MOD-004,2026-11-30,[FICTICIO],MOD,[FICTICIO] Punto en otro predio,kiosco,[FICTICIO] ref,-17.777380,-63.191730,4,[FICTICIO] app,3,2,pasos,abierto,0,0,snacks,no,pendiente,
+CAM-001,2026-11-30,[FICTICIO],MOD,[FICTICIO] Código y zona distintos,kiosco,[FICTICIO] ref,-17.775960,-63.195730,4,[FICTICIO] app,3,2,pasos,abierto,0,0,snacks,no,pendiente,
+MOD-005,2026-11-30,[FICTICIO],MOD,[FICTICIO] Coma decimal entre comillas,kiosco,[FICTICIO] ref,"-17,775960",-63.195730,4,[FICTICIO] app,3,2,pasos,abierto,0,0,snacks,no,pendiente,
+MOD-006,2026-11-30,[FICTICIO],MOD,[FICTICIO] Coma decimal sin comillas,kiosco,[FICTICIO] ref,-17,775960,-63.195730,4,[FICTICIO] app,3,2,pasos,abierto,0,0,snacks,no,pendiente,
+MOD-007,2026-11-30,[FICTICIO],MOD,,cafetería,[FICTICIO] ref,-17.775960,-63.195730,14,[FICTICIO] app,3,2,pasos,abierto,0,0,snacks,no,ok,
+MOD-008,2026-11-30,[FICTICIO],MOD,[FICTICIO] Varios avisos,puesto,[FICTICIO] ref,-17.7760,-63.195730,4,[FICTICIO] app,80,2,pasos,abierto,2.5,10,snacks,no,pendiente,
+VAL-01,2026-13-01,[FICTICIO],VAL,[FICTICIO] Código mal formado,kiosco,[FICTICIO] ref,-17.697720,-63.145020,4,[FICTICIO] app,3,2,pasos,abierto,0,0,snacks,no,pendiente,

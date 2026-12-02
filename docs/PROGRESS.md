@@ -404,4 +404,27 @@ Node 26.13.0 cumple todos los requisitos.
 - No realizado todavía:
   - Lista de pistas de OSM: requiere PostGIS (`ST_Covers` con geometrías completas), se genera en la PC de escritorio.
   - Recorrido en campo (usuario).
-- Aprobación del usuario: plan de la 3.3, decisiones anteriores y la lista de pistas aprobados. Commit pendiente de autorización.
+- Aprobación del usuario: plan de la 3.3, decisiones anteriores y la lista de pistas aprobados. Commit y push a `origin/main` autorizados (`334b2a5`).
+
+---
+
+## Validador del levantamiento (apoyo a las tareas 3.3–3.6) ✅
+
+**Fecha:** 2026-12-02 · **Equipo:** laptop del trabajo (Python 3.12.10, sin Docker).
+
+- Objetivo: detectar errores de campo y de transcripción apenas se pasan las fichas a CSV, antes de que lleguen a QGIS o PostGIS (ADR-33).
+- Implementado:
+  - `gis/scripts/validar_levantamiento.py`: valida los 5 CSV de `gis/raw/levantamiento/` contra las columnas de `gis/raw/plantillas/`. Separa **ERROR** (corregir) de **AVISO** (revisar). Código de salida 0/1/2. No modifica los datos.
+    - Formato: código `ZONA-NNN` coherente con la zona, valores de lista, fechas, horas `HH:MM`, números con punto decimal (detecta la coma decimal), `s/d`, UTF-8 (acepta el BOM de Excel).
+    - Geografía: rango de latitud/longitud, detección de coordenadas invertidas, punto dentro del predio de su zona (*ray casting* contra `predios_osm.geojson`; indica la distancia aproximada al límite y si el punto cae en otro predio), 6 decimales, precisión GPS ≤ 10 m.
+    - Relaciones: códigos únicos y correlativos por zona; horarios, precios, fotos y ambientes apuntan a códigos existentes; apertura anterior al cierre; franjas superpuestas; foto de fachada obligatoria; nombre de foto `CODIGO_NN.jpg` coherente con su código; números de ambiente únicos.
+  - `gis/scripts/pruebas/valido_ficticio/` y `errores_ficticio/`: CSV **ficticios** (nombres con `[FICTICIO]`; coordenadas elegidas dentro o fuera de los polígonos a propósito, no corresponden a establecimientos).
+  - `gis/scripts/pruebas/test_validar_levantamiento.py`: 11 pruebas `unittest`.
+  - `docs/planning/ficha_levantamiento.md`: valores permitidos de cada campo de lista (1.11) y uso del validador (1.12). Referencia en `plan_recorrido.md` (sección 8). ADR-33.
+- Probado:
+  - Datos válidos ficticios (4 establecimientos, uno por predio y uno en el recinto del Hábitat): `0 errores, 0 avisos`, exit 0.
+  - Datos con errores ficticios: los **30 errores y 6 avisos** puestos a propósito se reportan, y nada más (prueba de falsos positivos), exit 1.
+  - `python -m unittest discover -s gis/scripts/pruebas -v` → **11 pruebas OK**: datos válidos, cada error esperado, ausencia de falsos positivos, archivo en ANSI (cp1252), BOM de Excel aceptado, columnas distintas a la plantilla, archivo faltante, punto en anillo, punto en hueco, segunda parte de un MultiPolygon y distancia aproximada (≈ 110,6 m para 0,001°).
+  - Sin carpeta `gis/raw/levantamiento/`: mensaje explicativo y exit 2.
+  - Salida con tildes correcta en PowerShell y al redirigir (se fuerza UTF-8 en stdout).
+- Aprobación del usuario: plan aprobado. Commit pendiente de autorización.
