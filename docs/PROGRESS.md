@@ -644,4 +644,47 @@ En total, **10 de los 13 puntos** se corrigieron sobre la imagen (entre 3 y 21 m
   - El primer cálculo mostró MOD-002 a 005 con un 88–94 % del área fuera del límite de MOD. Se aclaró con el usuario (punto 6 de las decisiones) y quedó documentado como imprecisión del límite de OSM en la franja de la Busch.
   - `Ctrl+J` no funcionó para acercar el mapa a un objeto. Se usó el clic derecho → "Acercar al objeto espacial".
   - Riesgo de pérdida de datos: QGIS mantiene en memoria la versión anterior de la capa. Para que no sobrescriba los atributos actualizados, se recargó el proyecto en lugar de guardar ediciones.
-- Aprobación del usuario: opción A (imagen), decisiones 2–4, opción B para estimados, criterio de pertenencia por entrada, confianzas y reclasificación aprobadas. Commit pendiente de autorización.
+- Aprobación del usuario: opción A (imagen), decisiones 2–4, opción B para estimados, criterio de pertenencia por entrada, confianzas y reclasificación aprobadas. Commit y push a `origin/main` autorizados (`1b1bf07`).
+
+---
+
+## Tarea 4.4 — Digitalizar senderos ✅
+
+**Fecha:** 2026-12-02 · **Equipo:** PC de escritorio (PostGIS en Docker + QGIS 3.44.16).
+
+### Análisis previo
+
+Consulta exploratoria a Overpass (vías `highway` en los rectángulos de los predios) cruzada con los predios en PostGIS: 368 vías intersecan los predios, con **25,9 km** dentro (MOD 15,3 km; CAM 5,9 km; VAL 4,8 km), casi todas `footway` y `service`. Conclusión: OSM ya tiene la red interna y digitalizarla a mano no se justifica.
+
+### Decisiones aprobadas (ADR-37)
+
+1. Fuente: OpenStreetMap (ODbL), como los predios.
+2. Tipos: `footway`, `pedestrian`, `path`, `steps` → `peatonal`; `service` → `vehicular interno`. Sin calles de la ciudad.
+3. Recorte en el límite de cada predio.
+
+- Implementado:
+  - `gis/raw/osm/senderos_consulta.txt` y `senderos_respuesta.json`: 493 vías, `timestamp_osm_base` 2026-12-03T03:26:34Z.
+  - `gis/scripts/senderos_osm.py`, en el contenedor del backend (Python 3.12 + psycopg, credenciales `POSTGRES_*`). Carga las vías y los predios en tablas temporales; luego `ST_Intersects` → `ST_Intersection` → `ST_Dump` → `ST_Length(ST_Transform(…, 32720))` → `ST_AsGeoJSON(…, 7)`. Descarta tramos de menos de 1 m, verifica `ST_IsValid` y hace `rollback`: no deja nada en la base.
+  - `gis/processed/senderos_osm.geojson`: **349 tramos `LineString`** (EPSG:4326), con `zona`, `tipo`, `highway`, `superficie`, `nombre`, `osm_id`, `osm_parte`, `osm_version`, `osm_fecha_edicion`, `longitud_m`, `fuente`, `fecha_descarga`, `licencia` y `atribucion`. Id `ZONA-osm_id-parte`.
+  - QGIS (usuario): capa agregada al proyecto y estilo categorizado por `tipo` (`gis/qgis/estilos/senderos.qml`). El `.qgs` con la capa todavía no se había guardado al hacer el commit de esta tarea; se versiona en el siguiente.
+  - ADR-37; README (cómo regenerar la capa y atribución).
+- Probado:
+  - Ejecución del script: 493 vías leídas; 349 tramos (2 restos de menos de 1 m descartados).
+
+    | Zona | Peatonal | Vehicular interno | Total |
+    |---|---|---|---|
+    | MOD | 166 tramos · 10 379 m | 56 tramos · 4885 m | 15 264 m |
+    | CAM | 88 tramos · 4605 m | 15 tramos · 1247 m | 5852 m |
+    | VAL | 2 tramos · 422 m | 22 tramos · 4381 m | 4804 m |
+    | **Total** | **256 · 15 407 m** | **93 · 10 513 m** | **25 920 m** |
+
+  - Coincide con la exploración previa (25 921 m): la diferencia son los 2 restos descartados y el redondeo.
+  - Validación independiente del archivo en PostGIS: 349 ids únicos, todos `ST_LineString` válidos y simples (`ST_IsSimple`), SRID 4326. Longitudes de 1,1 a 753,8 m; diferencia máxima entre `longitud_m` y el recálculo: 0,05 m.
+  - Dentro de su predio: 348 exactos (`ST_Covers`); 1 sobresale 5 mm por el redondeo a 7 decimales (despreciable).
+  - Revisión visual por muestreo en QGIS (usuario):
+    - la **Facultad del Hábitat** no tiene senderos peatonales (solo 1 tramo vehicular interno de 60 m);
+    - **VAL** tiene solo 2 peatonales (352 m por el borde sur y este, y 70 m cerca de VAL-001).
+
+    El usuario confirmó que **en la realidad no hay caminos peatonales marcados** en esos recintos: se circula por las vías internas (opción a). También confirmó que el camino del borde de VAL existe. La capa refleja la realidad; no hay datos faltantes.
+  - Errores propios corregidos durante el análisis: un archivo SQL generado sin UTF-8 explícito falló por los nombres con tilde ("invalid byte sequence"). Se corrigió escribiendo en UTF-8.
+- Aprobación del usuario: plan y decisiones 1–3 aprobados; revisión visual conforme. Commit pendiente de autorización.

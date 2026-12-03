@@ -1,0 +1,25 @@
+// UAGRM FoodMap — Tarea 4.4: senderos (vías internas) de los predios universitarios.
+// Fuente: OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL 1.0).
+// Servicio: Overpass API — https://overpass-api.de/api/interpreter
+// Fecha de descarga: 2026-12-02 (ver "osm3s.timestamp_osm_base" en senderos_respuesta.json).
+//
+// Reproducir (Git Bash, desde la raíz del repositorio):
+//   curl -s -A "uagrm-foodmap/0.1" https://overpass-api.de/api/interpreter \
+//        --data-urlencode "data@gis/raw/osm/senderos_consulta.txt" \
+//        -o gis/raw/osm/senderos_respuesta.json
+//
+// Tipos de vía (decisión aprobada, tarea 4.4):
+//   peatonales:        highway=footway | pedestrian | path | steps
+//   vehicular interno: highway=service
+// Las calles de la ciudad (residential, etc.) quedan fuera.
+//
+// Rectángulos (sur, oeste, norte, este) = envolvente de los predios + ~150 m:
+//   1) MOD (Ciudadela + Facultad del Hábitat) y CAM   2) VAL
+// Overpass devuelve las vías completas que tocan los rectángulos; el recorte con
+// el límite de cada predio se hace en PostGIS (gis/scripts/senderos_osm.py).
+[out:json][timeout:90];
+(
+  way["highway"~"^(footway|pedestrian|path|steps|service)$"](-17.7813,-63.2005,-17.7674,-63.1886);
+  way["highway"~"^(footway|pedestrian|path|steps|service)$"](-17.7019,-63.1506,-17.6936,-63.1394);
+);
+out geom meta;
