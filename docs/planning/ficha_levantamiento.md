@@ -67,17 +67,17 @@ Registrar cada ambiente del establecimiento con su tipo y medidas aproximadas:
 
 Si un ambiente no es accesible, registrarlo con medidas `s/d` (sin dato).
 
-### 1.7 Categorías de establecimiento (preliminares)
+### 1.7 Categorías de establecimiento (definitivas, tarea 4.6)
 
-| Código | Categoría |
-|---|---|
-| `comedor` | Comedor universitario |
-| `cafeteria` | Cafetería |
-| `kiosco` | Kiosco o snack |
-| `restaurante` | Restaurante o pensión |
-| `puesto` | Puesto de comida sin local fijo |
+| Código | Categoría | Criterio de clasificación |
+|---|---|---|
+| `comedor` | Comedor universitario | Servicio principal de **almuerzo** (menú del día), en horario de **mediodía**, con mesas para comer en el lugar; orientado a la comunidad universitaria. |
+| `cafeteria` | Cafetería | **Bebidas y snacks o repostería**, con horario **extendido** (de mañana a tarde o noche); puede servir comidas ligeras. |
+| `restaurante` | Restaurante o pensión | **Platos preparados de un rubro específico** (pollo, hamburguesas, pizza…) o a la carta; local comercial con nombre propio. |
+| `kiosco` | Kiosco o snack | **Local pequeño**, generalmente sin mesas o con muy pocas; productos envasados o snacks con poca preparación. |
+| `puesto` | Puesto de comida sin local fijo | Sin local fijo. **No se registra** (decisión del plan de recorrido: se excluyen los ambulantes). |
 
-Si un establecimiento no encaja en ninguna, anotarlo en observaciones: la lista se ajustará con lo observado en campo.
+Los criterios se aprobaron en la tarea 4.6 a partir de lo observado en campo; antes la lista era preliminar. Si un establecimiento no encaja en ninguna categoría, se anota en observaciones.
 
 ### 1.8 Horarios y precios
 

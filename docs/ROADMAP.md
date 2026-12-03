@@ -50,7 +50,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 4.3 Digitalizar polígonos | ✅ | Capas de zonas y superficies de establecimientos (MultiPolygon), geometrías válidas. |
 | 4.4 Digitalizar senderos | ✅ | Capa de senderos (LineString). |
 | 4.5 Calcular superficies | ✅ | Superficies en m² calculadas en EPSG:32720. |
-| 4.6 Clasificar establecimientos | ⏳ | Categorías asignadas. |
+| 4.6 Clasificar establecimientos | ✅ | Categorías asignadas. |
 | 4.7 Exportar archivos GeoJSON | ⏳ | GeoJSON en EPSG:4326 en `gis/geojson/`. |
 
 ## Fase 5 — Desarrollo backend ⏳

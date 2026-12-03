@@ -733,4 +733,47 @@ Consulta exploratoria a Overpass (vías `highway` en los rectángulos de los pre
   - **Verificación cruzada QGIS ↔ PostGIS:** el campo virtual de QGIS coincide con el CSV en los 8 polígonos revisados por el usuario (MOD-006 261,8; MOD-007 1740,4; MOD-008 50,2; MOD-009 29,7; MOD-010 198,7; MOD-011 253,5; VAL-001 442,7; VAL-002 40,0 m²). La vista previa de MOD-001 dio 21,3 m².
   - Incidencia: el primer intento del campo virtual tenía tipo `Entero (32 bit)` y longitud 1, lo que habría truncado los decimales; se corrigió a `Decimal (doble)` antes de aceptar.
 - Pendiente para la tarea 8.4: tabla de infraestructura y **clasificación de ambientes** (aún sin datos; hay que decidir cómo cubrirla).
-- Aprobación del usuario: plan y decisiones 1–2 aprobados. Commit pendiente de autorización.
+- Aprobación del usuario: plan y decisiones 1–2 aprobados. Commit y push a `origin/main` autorizados (`a238970`).
+
+---
+
+## Tarea 4.6 — Clasificar establecimientos ✅
+
+**Fecha:** 2026-12-02 · **Equipo:** PC de escritorio.
+
+### Situación inicial
+
+Los 13 establecimientos tenían categoría asignada en campo (restaurante 5, cafetería 4, comedor 4). Pero la lista de la ficha era **preliminar** y solo tenía nombres, sin un criterio para distinguir, por ejemplo, un comedor de un restaurante.
+
+### Decisiones aprobadas (ADR-39)
+
+- **Criterios por categoría** (ficha, sección 1.7, ahora definitiva):
+  - comedor: almuerzo de mediodía con mesas;
+  - cafetería: bebidas, snacks o repostería, con horario extendido;
+  - restaurante: platos de un rubro o a la carta, local con nombre propio;
+  - kiosco: local pequeño con productos envasados;
+  - puesto: sin local fijo, no se registra.
+- Revisión de los 13 con la evidencia disponible (nombre, horario, superficie, foto y precios). 11 encajan. Dos casos dudosos los resolvió el usuario:
+  - **MOD-001**: restaurante → **cafetería** (en campo, "Puesto-1"; 21,3 m²; 11:30–14:00).
+  - **VAL-002**: comedor → **cafetería** (40,0 m²; 07:00–20:00, el mismo horario que las cafeterías MOD-010 y MOD-011).
+
+- Implementado:
+  - `establecimientos.csv`: categoría de MOD-001 y VAL-002 cambiada; en `observaciones` queda la categoría de campo y el motivo.
+  - Regenerados con los scripts: `establecimientos.geojson` (validación con 0 errores) y `superficies_establecimientos.csv` (exit 0; control elipsoide +0,079 %). Solo cambiaron esas 2 filas.
+  - Ficha, sección 1.7: categorías definitivas con su criterio. ADR-39.
+  - QGIS: sin cambios en el estilo (no aparecen categorías nuevas; la simbología por `categoria` ya existía desde la 4.2).
+- Probado:
+  - 22 pruebas OK.
+  - Clasificación final:
+
+    | Zona | Cafetería | Comedor | Restaurante | Total |
+    |---|---|---|---|---|
+    | MOD | 5 | 2 | 4 | 11 |
+    | VAL | 1 | 1 | 0 | 2 |
+    | CAM | 0 | 0 | 0 | 0 |
+    | **Total** | **6** | **3** | **4** | **13** |
+
+  - Superficie por categoría (EPSG:32720): comedor 2444,9 m² (incluye el Comedor Universitario, 1740,4 m²); cafetería 593,4 m²; restaurante 475,4 m².
+  - `kiosco` y `puesto` quedan sin establecimientos.
+- Incidencia: una ejecución de `calcular_superficies.py` terminó con `BrokenPipeError` porque el asistente cortó su salida con `| head -1`. Los CSV ya estaban escritos; se volvió a ejecutar sin cortar la salida (exit 0).
+- Aprobación del usuario: criterios y reclasificaciones aprobados. Commit pendiente de autorización.

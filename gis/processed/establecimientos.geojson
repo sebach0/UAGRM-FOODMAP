@@ -10,7 +10,7 @@
         "zona": "MOD",
         "sector": "MOD-NE",
         "nombre": null,
-        "categoria": "restaurante",
+        "categoria": "cafeteria",
         "referencia_ubicacion": "Entrada de la Busch, segundo anillo",
         "precision_gps_m": null,
         "app_gps": "Google Maps",
@@ -22,7 +22,7 @@
         "tipo_oferta": null,
         "atiende_vacaciones": false,
         "estado_validacion": "pendiente",
-        "observaciones": "Sin nombre visible; en campo se identificó como \"Puesto-1\" Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS: el punto GPS de campo caía en la calzada y el local está sobre la acera, dentro del predio. Coordenada GPS de campo: -17.773933, -63.192696. Corrección tomada en EPSG:32720 (E 479567.02, N 8034817.63) y transformada a EPSG:4326 con PostGIS; desplazamiento 8.3 m."
+        "observaciones": "Sin nombre visible; en campo se identificó como \"Puesto-1\" Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS: el punto GPS de campo caía en la calzada y el local está sobre la acera, dentro del predio. Coordenada GPS de campo: -17.773933, -63.192696. Corrección tomada en EPSG:32720 (E 479567.02, N 8034817.63) y transformada a EPSG:4326 con PostGIS; desplazamiento 8.3 m. Categoría de campo: restaurante; reclasificada a cafeteria en la tarea 4.6 (decisión del autor según los criterios de la ficha, sección 1.7)."
       },
       "geometry": {
         "type": "Point",
@@ -382,7 +382,7 @@
         "zona": "VAL",
         "sector": "VAL-O",
         "nombre": null,
-        "categoria": "comedor",
+        "categoria": "cafeteria",
         "referencia_ubicacion": "Al lado de la Biblioteca Especializada Rafael Peña",
         "precision_gps_m": null,
         "app_gps": "Google Maps",
@@ -394,7 +394,7 @@
         "tipo_oferta": null,
         "atiende_vacaciones": false,
         "estado_validacion": "pendiente",
-        "observaciones": "Sin nombre visible; en campo se identificó como \"Comedor 1\" Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.697996, -63.147976. Corrección tomada en EPSG:32720 (E 484322.64, N 8043222.07) y transformada a EPSG:4326 con PostGIS; desplazamiento 14.3 m."
+        "observaciones": "Sin nombre visible; en campo se identificó como \"Comedor 1\" Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.697996, -63.147976. Corrección tomada en EPSG:32720 (E 484322.64, N 8043222.07) y transformada a EPSG:4326 con PostGIS; desplazamiento 14.3 m. Categoría de campo: comedor; reclasificada a cafeteria en la tarea 4.6 (decisión del autor según los criterios de la ficha, sección 1.7)."
       },
       "geometry": {
         "type": "Point",

@@ -1,5 +1,5 @@
 codigo,nombre,zona,categoria,criterio,confianza,area_m2,perimetro_m
-MOD-001,s/d,MOD,restaurante,estimado según conocimiento del lugar (no visible en la imagen),media,21.3,19.1
+MOD-001,s/d,MOD,cafeteria,estimado según conocimiento del lugar (no visible en la imagen),media,21.3,19.1
 MOD-002,Chicken Salsa Express,MOD,restaurante,contorno de techo visible,alta,186.5,69.6
 MOD-003,ABC Burger,MOD,restaurante,contorno de techo visible,alta,152.3,49.5
 MOD-004,Pollo Ceci-Bel,MOD,restaurante,contorno de techo visible,alta,71.5,34.6
@@ -11,4 +11,4 @@ MOD-009,Economia,MOD,cafeteria,estimado según conocimiento del lugar (no visibl
 MOD-010,s/d,MOD,cafeteria,contorno de techo visible,alta,198.7,57.1
 MOD-011,Fit Bar,MOD,cafeteria,contorno de techo visible,alta,253.5,68.4
 VAL-001,Comedor Facultativo,VAL,comedor,contorno de techo visible,alta,442.7,91.6
-VAL-002,s/d,VAL,comedor,contorno de techo visible,alta,40.0,25.1
+VAL-002,s/d,VAL,cafeteria,contorno de techo visible,alta,40.0,25.1
