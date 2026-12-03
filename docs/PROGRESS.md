@@ -540,4 +540,49 @@ Node 26.13.0 cumple todos los requisitos.
   - **P02** "Snack": excluida por decisión del autor (no se toma en cuenta en el inventario).
   - **P03** "Cafecito": descartada. Según el equipo de campo, el local está fuera del Campus; el punto de OSM está unos 97 m dentro del límite de CAM (validado en la 3.1), lo que indica un error de ubicación en OSM.
   - **OSM conocía 1 de los 13 establecimientos (7,7 %).** El levantamiento en campo es la fuente de los datos.
-- Aprobación del usuario: control cruzado aprobado; decisiones sobre P02 y P03 del usuario. Commit pendiente de autorización.
+- Aprobación del usuario: control cruzado aprobado; decisiones sobre P02 y P03 del usuario. Commit y push a `origin/main` autorizados (`8049a01`).
+
+---
+
+## Tarea 4.2 — Digitalizar puntos (capa de establecimientos) ✅
+
+**Fecha:** 2026-12-02 · **Equipo:** PC de escritorio (Docker + QGIS 3.44.16). Las coordenadas vienen del GPS de campo: "digitalizar" consiste en convertir el CSV validado en una capa vectorial de puntos, cargarla en QGIS y verificarla sobre la imagen satelital.
+
+### Decisiones aprobadas (ADR-35)
+
+1. `s/d` → `null` en la capa (tipos correctos para QGIS y PostGIS). El usuario no lo objetó.
+2. `responsable` no se incluye (dato personal; queda en el CSV de campo). `num_mesas` tampoco (el usuario lo considera irrelevante); en el CSV y en la ficha se mantiene.
+3. Horarios, precios, fotografías y ambientes siguen en sus CSV; se unen por código al importar a PostGIS (5.4).
+4. En principio no se mueve ningún punto. Una corrección solo se hace con evidencia, en el CSV y conservando la coordenada original.
+
+- Implementado:
+  - `gis/scripts/establecimientos_a_geojson.py` (librería estándar). Ejecuta `validar_levantamiento.validar()` y **no genera la capa si hay errores** (exit 1). Genera una FeatureCollection de `Point` en EPSG:4326 (`[lon, lat]`), con `id` = código, ordenada por código, UTF-8 y LF.
+  - `gis/scripts/pruebas/test_establecimientos_a_geojson.py`: 7 pruebas con `valido_ficticio` y `errores_ficticio`. Cubren la cantidad de puntos, el orden lon/lat, los campos excluidos, los tipos y `null`, y que la capa no se genere si hay errores.
+  - `gis/processed/establecimientos.geojson`: 13 puntos (MOD 11, VAL 2; restaurante 5, cafetería 4, comedor 4).
+  - QGIS (realizado por el usuario): capa agregada a `uagrm_foodmap.qgs` (ruta relativa `../processed/establecimientos.geojson`), simbología **categorizada por `categoria`** y etiquetas por `codigo`. Estilo exportado a `gis/qgis/estilos/establecimientos.qml`.
+  - ADR-35; README (estilos y cómo regenerar la capa).
+- Probado:
+  - `python -m unittest discover -s gis/scripts/pruebas` con Python 3.12.16 (imagen del backend): **22 pruebas OK** (15 del validador + 7 del conversor).
+  - Conversión con los datos reales: validación con 0 errores y 13 avisos (precisión GPS sin dato); 13 establecimientos escritos.
+  - PostGIS sobre la capa: 13 puntos y 13 códigos únicos, todos `ST_Point`, SRID 4326 y `ST_IsValid`. **13/13 dentro de su predio** (`ST_Covers`). Vecino más cercano: el par más próximo es MOD-002/MOD-003, a 9,1 m (locales distintos, contiguos): sin duplicados.
+  - **Verificación visual en QGIS (usuario)**, sobre Esri World Imagery: MOD-006 a MOD-011, VAL-001 y VAL-002 correctos. **MOD-001 a MOD-005** (entrada de la Busch) caían en la calzada; los locales están sobre la acera, dentro del predio (confirmado por el usuario).
+- Corrección de ubicación de MOD-001 a MOD-005:
+  - El usuario copió en QGIS la coordenada de la acera frente a cada local, en **EPSG:32720** (el SRC del proyecto). PostGIS la transformó a EPSG:4326 (`ST_Transform`, redondeo a 6 decimales).
+  - En `establecimientos.csv` solo cambiaron esas 5 filas: `latitud`/`longitud` corregidas y, en `observaciones`, la coordenada GPS de campo, la fuente (Esri World Imagery), el SRC de origen (E/N en 32720) y el desplazamiento. Git conserva además la versión anterior.
+
+    | Código | Desplazamiento | Dentro de MOD | Distancia al borde |
+    |---|---|---|---|
+    | MOD-001 | 8,3 m | sí | 2,6 m |
+    | MOD-002 | 3,1 m | sí | 2,5 m |
+    | MOD-003 | 6,5 m | sí | 1,9 m |
+    | MOD-004 | 4,0 m | sí | 1,5 m |
+    | MOD-005 | 11,6 m | sí | 1,5 m |
+
+  - Desplazamientos de 3 a 12 m, coherentes con el error de un GPS de celular. Los 5 siguen en el sector MOD-NE (el validador no da avisos de sector).
+  - Capa regenerada: validación con 0 errores; 22 pruebas OK. El usuario confirmó en QGIS que los puntos ahora están sobre la acera.
+- Observaciones:
+  - Los 5 puntos corregidos quedan a 1,5–2,6 m del límite de MOD. Si en la 4.3 se ajusta ese límite, hay que volver a comprobar que sigan dentro.
+  - La simbología conserva la categoría vacía "todos los demás valores", que agrega QGIS por defecto (oculta en el proyecto, sin elementos). No afecta.
+  - `ProjectGpsSettings` del `.qgs` ahora apunta a la ruta absoluta de `establecimientos.geojson`. Es el mismo comportamiento de QGIS documentado en la 4.1.
+  - Error propio: el asistente indicó al usuario un orden equivocado de los locales sobre la acera (001, 003, 002…). El orden correcto, por latitud, es 001 → 005. Se corrigió antes de aplicar los cambios.
+- Aprobación del usuario: plan y decisiones aprobados; corrección de MOD-001 a MOD-005 aprobada por el usuario con evidencia visual. Commit pendiente de autorización.

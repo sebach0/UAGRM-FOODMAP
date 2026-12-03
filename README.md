@@ -99,7 +99,18 @@ docker compose down           # detener (los datos persisten en el volumen postg
 
 ### Proyecto QGIS
 
-Abrir `gis/qgis/uagrm_foodmap.qgs` con QGIS 3.44 o posterior. SRC del proyecto: EPSG:32720 (metros); las capas se almacenan en EPSG:4326. Usa rutas relativas, así que funciona en cualquier equipo con el repositorio clonado. El archivo `uagrm_foodmap_attachments.zip` debe quedar junto al `.qgs`. Estilo de los predios: `gis/qgis/estilos/predios.qml`.
+Abrir `gis/qgis/uagrm_foodmap.qgs` con QGIS 3.44 o posterior. SRC del proyecto: EPSG:32720 (metros); las capas se almacenan en EPSG:4326. Usa rutas relativas, así que funciona en cualquier equipo con el repositorio clonado. El archivo `uagrm_foodmap_attachments.zip` debe quedar junto al `.qgs`. Estilos: `gis/qgis/estilos/predios.qml` y `gis/qgis/estilos/establecimientos.qml`.
+
+La capa de establecimientos (`gis/processed/establecimientos.geojson`) se **genera** desde `gis/raw/levantamiento/establecimientos.csv`. Los cambios se hacen en el CSV, no en QGIS. Para regenerarla (valida antes de convertir):
+
+```powershell
+# Laptop
+& "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" gis\scripts\establecimientos_a_geojson.py
+```
+```bash
+# PC con Docker (Python 3.12 de la imagen del backend)
+docker compose run --rm --no-deps -v ./gis:/repo/gis -w /repo backend python gis/scripts/establecimientos_a_geojson.py
+```
 
 ## Estado del proyecto
 
