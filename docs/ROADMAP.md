@@ -41,7 +41,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 3.5 Recolectar fotografías | ⏳ | Fotografías reducidas asociadas a cada establecimiento. |
 | 3.6 Validar información | 🔄 | Datos revisados y sin inconsistencias. |
 
-## Fase 4 — Digitalización SIG 🔄
+## Fase 4 — Digitalización SIG ✅
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
@@ -51,7 +51,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 4.4 Digitalizar senderos | ✅ | Capa de senderos (LineString). |
 | 4.5 Calcular superficies | ✅ | Superficies en m² calculadas en EPSG:32720. |
 | 4.6 Clasificar establecimientos | ✅ | Categorías asignadas. |
-| 4.7 Exportar archivos GeoJSON | ⏳ | GeoJSON en EPSG:4326 en `gis/geojson/`. |
+| 4.7 Exportar archivos GeoJSON | ✅ | GeoJSON en EPSG:4326 en `gis/geojson/`. |
 
 ## Fase 5 — Desarrollo backend ⏳
 

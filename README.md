@@ -114,6 +114,12 @@ Superficies en m² (EPSG:32720) de zonas y establecimientos (`gis/processed/supe
 docker compose run --rm -v ./gis:/repo/gis -w /repo backend python gis/scripts/calcular_superficies.py
 ```
 
+**Capas finales** (`gis/geojson/`: zonas, establecimientos, superficies y senderos; ver `gis/geojson/README.md`). Se generan validadas desde `gis/processed/` y no se editan a mano:
+
+```bash
+docker compose run --rm -v ./gis:/repo/gis -w /repo backend python gis/scripts/exportar_geojson.py
+```
+
 Las superficies de los establecimientos (`gis/processed/superficies_establecimientos.geojson`) se digitalizan y editan directamente en QGIS sobre Esri World Imagery. Al exportar, usar la opción `RFC7946=YES`. Cada polígono indica su `criterio` (contorno visible o estimado) y su `confianza`.
 
 La capa de establecimientos (`gis/processed/establecimientos.geojson`) se **genera** desde `gis/raw/levantamiento/establecimientos.csv`. Los cambios se hacen en el CSV, no en QGIS. Para regenerarla (valida antes de convertir):
@@ -129,7 +135,7 @@ docker compose run --rm --no-deps -v ./gis:/repo/gis -w /repo backend python gis
 
 ## Estado del proyecto
 
-Fase 2 — Inicialización del proyecto: completada (los tres servicios validados con Docker). Fase 3 — Levantamiento de información: en curso. Fase 4 — Digitalización SIG: en curso (4.1 completada). Ver [docs/PROGRESS.md](docs/PROGRESS.md) y [docs/ROADMAP.md](docs/ROADMAP.md).
+Fase 2 — Inicialización del proyecto: completada (los tres servicios validados con Docker). Fase 3 — Levantamiento de información: en curso. Fase 4 — Digitalización SIG: completada (capas finales en `gis/geojson/`). Ver [docs/PROGRESS.md](docs/PROGRESS.md) y [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Fuentes de datos y licencias
 

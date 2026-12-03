@@ -776,4 +776,34 @@ Los 13 establecimientos tenían categoría asignada en campo (restaurante 5, caf
   - Superficie por categoría (EPSG:32720): comedor 2444,9 m² (incluye el Comedor Universitario, 1740,4 m²); cafetería 593,4 m²; restaurante 475,4 m².
   - `kiosco` y `puesto` quedan sin establecimientos.
 - Incidencia: una ejecución de `calcular_superficies.py` terminó con `BrokenPipeError` porque el asistente cortó su salida con `| head -1`. Los CSV ya estaban escritos; se volvió a ejecutar sin cortar la salida (exit 0).
-- Aprobación del usuario: criterios y reclasificaciones aprobados. Commit pendiente de autorización.
+- Aprobación del usuario: criterios y reclasificaciones aprobados. Commit y push a `origin/main` autorizados (`7922768`).
+
+---
+
+## Tarea 4.7 — Exportar archivos GeoJSON ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (PostGIS en Docker).
+
+### Decisiones aprobadas (ADR-40)
+
+1. Nombres finales: `zonas`, `establecimientos`, `superficies` y `senderos` (`.geojson`). El origen queda en los atributos y en el manifiesto.
+2. Atributos sin cambios: el esquema definitivo es de la tarea 5.1.
+3. El `estado` de las zonas pasa de `preliminar` a `validado`, con un campo `validacion` que indica las tareas (3.1 y 4.3).
+4. No se agregan áreas: se calculan en PostGIS cuando se necesitan (ADR-38).
+
+- Implementado:
+  - `gis/scripts/exportar_geojson.py`, en el contenedor del backend (Python 3.12 + psycopg). Valida en dos niveles y **solo escribe si no hay errores**:
+    - estructura en Python: FeatureCollection sin `crs`, tipo de geometría esperado, coordenadas en rango, anillos cerrados y orientados según RFC 7946 (exterior antihorario, huecos horarios), ids únicos, campos obligatorios y referencias entre capas;
+    - PostGIS: `ST_IsValid`, no vacías; establecimientos dentro de su zona (`ST_Covers`); superficies que intersecan su zona (ADR-36); senderos dentro de su zona con tolerancia de 5 cm.
+
+    Deja en la raíz solo `type` y `features` (quita el `name` que agrega QGIS).
+  - `gis/geojson/`: `zonas.geojson` (3 MultiPolygon), `establecimientos.geojson` (13 Point), `superficies.geojson` (13 MultiPolygon), `senderos.geojson` (349 LineString) y `README.md` (manifiesto: geometría, cantidad, descripción, fuente, licencia y campos de cada capa). Eliminado `gis/geojson/.gitkeep`.
+  - ADR-40; README (comando de exportación y estado del proyecto).
+- Probado:
+  - Exportación real: validación de estructura sin errores; PostGIS: 3 + 13 + 13 + 349 geometrías válidas; 4 capas y manifiesto escritos (exit 0).
+  - Comparación: las features de establecimientos, superficies y senderos son **idénticas** a las de `gis/processed/`. Las 3 zonas tienen `estado = validado`. UTF-8 y LF.
+  - **Pruebas negativas** (copias temporales con errores puestos a propósito, borradas después):
+    - **A**, estructura: anillo de superficie invertido y código de establecimiento repetido. Detectó los 3 errores (incluida la superficie que quedó sin establecimiento) y no exportó (exit 1).
+    - **B**, PostGIS: VAL-001 movido unos 1000 m al oeste, con coordenadas aún en rango. Detectó "fuera de su zona" y no exportó (exit 1).
+- **Fase 4 completada:** puntos (13), líneas (349 tramos) y polígonos (3 zonas + 13 superficies) en `gis/geojson/`, listos para la importación de la tarea 5.4.
+- Aprobación del usuario: plan y decisiones 1–4 aprobados. Commit pendiente de autorización.
