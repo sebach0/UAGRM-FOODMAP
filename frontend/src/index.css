@@ -6,4 +6,9 @@
   .leaflet-bottom {
     bottom: 3.5rem;
   }
+  /* Con las atribuciones de las capas (tarea 6.2) la atribución ocupa todo el
+     ancho y hasta tres líneas (320 px): la escala sube por encima de ella. */
+  .leaflet-bottom.leaflet-left {
+    bottom: 7rem;
+  }
 }

@@ -57,7 +57,7 @@ npm run build      # verificación de tipos + build de producción en frontend/d
 npm run lint       # análisis estático con oxlint
 ```
 
-> El mapa muestra temporalmente una capa de **datos de prueba ficticios** (`frontend/public/data/prueba_ficticio.geojson`). No representa predios ni establecimientos reales.
+> Hasta la tarea 6.3, el mapa dibuja una **copia temporal** de las capas finales de `gis/geojson/` (`frontend/public/data/real/`, ADR-47). El panel lateral todavía muestra contenido **ficticio** de la maqueta de diseño (tarea 6.1).
 
 ### Backend (Django + GeoDjango)
 

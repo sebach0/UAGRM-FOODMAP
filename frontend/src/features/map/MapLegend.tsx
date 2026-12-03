@@ -1,11 +1,13 @@
 import type { PathOptions } from 'leaflet'
 import { type ReactNode, useState } from 'react'
 import { CategoryMarker } from './CategoryIcon'
+import type { CapaId } from './layers/tipos'
+import type { Conteo, Visibilidad } from './MapView'
 import { CATEGORIAS, ESTILO_SENDERO, ESTILO_ZONA, estiloSuperficie } from './symbology'
 
-// Leyenda del mapa (tarea 6.1). También es el control de capas: cada grupo
-// tiene su casilla para mostrarlo u ocultarlo. En la maqueta las casillas
-// están desactivadas; funcionan desde la tarea 6.2.
+// Leyenda del mapa (diseño de la tarea 6.1). También es el control de capas
+// (tarea 6.2): cada grupo tiene su casilla para mostrarlo u ocultarlo y la
+// cantidad de elementos cargados.
 
 function LineaMuestra({ estilo }: { estilo: PathOptions }) {
   return (
@@ -33,14 +35,28 @@ function AreaMuestra({ estilo }: { estilo: PathOptions }) {
   )
 }
 
-function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
+interface GrupoProps {
+  titulo: string
+  visible: boolean
+  cantidad: Conteo
+  onAlternar: () => void
+  children: ReactNode
+}
+
+function Grupo({ titulo, visible, cantidad, onAlternar, children }: GrupoProps) {
   return (
     <fieldset className="space-y-1.5">
-      <legend className="mb-1 flex w-full items-center gap-2 text-xs font-semibold uppercase tracking-wide text-stone-500">
-        <input type="checkbox" defaultChecked disabled title="Se activa en la tarea 6.2" className="accent-emerald-700" />
-        {titulo}
+      <legend className="mb-1 w-full">
+        <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
+          <input type="checkbox" checked={visible} onChange={onAlternar} className="size-4 accent-emerald-700" />
+          {titulo}
+          <span className="font-normal normal-case tracking-normal text-stone-500">
+            {cantidad === 'cargando' ? '(cargando…)' : cantidad === 'error' ? '(no disponible)' : `(${cantidad})`}
+          </span>
+        </label>
       </legend>
-      {children}
+      {/* Atenuado cuando la capa está apagada: la leyenda refleja el mapa. */}
+      <div className={`space-y-1.5 ${visible ? '' : 'opacity-40'}`}>{children}</div>
     </fieldset>
   )
 }
@@ -54,7 +70,15 @@ function Item({ muestra, texto }: { muestra: ReactNode; texto: string }) {
   )
 }
 
-export default function MapLegend() {
+interface MapLegendProps {
+  visibles: Visibilidad
+  conteos: Record<CapaId, Conteo>
+  onAlternar: (id: CapaId) => void
+}
+
+export default function MapLegend({ visibles, conteos, onAlternar }: MapLegendProps) {
+  const grupo = (id: CapaId) => ({ visible: visibles[id], cantidad: conteos[id], onAlternar: () => onAlternar(id) })
+
   // Abierta en pantallas anchas; plegada en móvil para no tapar el mapa.
   const [abierta, setAbierta] = useState(() => window.matchMedia('(min-width: 768px)').matches)
 
@@ -72,21 +96,21 @@ export default function MapLegend() {
       </button>
       {abierta && (
         <div id="leyenda-contenido" className="max-h-[60svh] space-y-3 overflow-y-auto px-3 pb-3">
-          <Grupo titulo="Establecimientos">
+          <Grupo titulo="Establecimientos" {...grupo('establecimientos')}>
             {CATEGORIAS.map((c) => (
               <Item key={c.codigo} muestra={<CategoryMarker codigo={c.codigo} size="sm" />} texto={c.nombre} />
             ))}
           </Grupo>
-          <Grupo titulo="Superficies">
+          <Grupo titulo="Superficies" {...grupo('superficies')}>
             <Item muestra={<AreaMuestra estilo={estiloSuperficie('cafeteria', 'alta')} />} texto="Contorno visible" />
             <Item muestra={<AreaMuestra estilo={estiloSuperficie('cafeteria', 'media')} />} texto="Contorno estimado" />
             <p className="text-xs text-stone-500">Del color de su categoría.</p>
           </Grupo>
-          <Grupo titulo="Senderos">
+          <Grupo titulo="Senderos" {...grupo('senderos')}>
             <Item muestra={<LineaMuestra estilo={ESTILO_SENDERO.peatonal} />} texto="Peatonal" />
             <Item muestra={<LineaMuestra estilo={ESTILO_SENDERO['vehicular interno']} />} texto="Vehicular interno" />
           </Grupo>
-          <Grupo titulo="Zonas universitarias">
+          <Grupo titulo="Zonas" {...grupo('zonas')}>
             <Item muestra={<AreaMuestra estilo={ESTILO_ZONA} />} texto="Límite del predio" />
           </Grupo>
         </div>

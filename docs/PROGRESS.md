@@ -928,3 +928,42 @@ Ajuste al implementar: la paleta de categorías quedó en `symbology.ts` y no co
   - No se probaron con capturas la hoja móvil abierta ni las pestañas Ficha y Análisis (requieren clics): quedan para la revisión del autor.
 - Aprobación del usuario: plan y decisiones 1–3 aprobados; diseño aprobado tras revisarlo en <http://localhost:5173>. Commit y push a `origin/main` autorizados.
 
+---
+
+## Tarea 6.2 — Ampliar la integración de Leaflet ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (el frontend corre sin Docker).
+
+### Decisiones aprobadas (ADR-47)
+
+1. Datos: copia exacta de las 4 capas de `gis/geojson/` en `frontend/public/data/real/` (opción A), con un README; se borra en la tarea 6.3, cuando los datos vengan de la API.
+2. Se borra la capa de prueba `prueba_ficticio.geojson`. El aviso del encabezado pasa a "Panel con datos ficticios" (el panel sigue con contenido de la maqueta hasta la 6.3).
+3. Atribución por capa, que aparece y desaparece con la capa: superficies "trazadas sobre Esri World Imagery" (ADR-36); zonas y senderos, "OSM (ODbL)".
+4. Solo el mapa base de OSM (la ADR-36 cubre trazar sobre la imagen de Esri, no mostrarla).
+5. Reparto con la 6.4: la 6.2 dibuja las capas con la simbología y conecta la leyenda; la 6.4 pasa a los datos de la API y agrega la interacción (tooltip, clic que abre la ficha, resaltado).
+
+### Implementación
+
+- `features/map/layers/useGeoJson.ts`: carga un GeoJSON por capa con `fetch` y estado `cargando` / `lista` / `error`; comprueba que sea una FeatureCollection. Si el archivo falta, el servidor de Vite devuelve la página HTML con código 200: se informa como "archivo no encontrado o no es JSON".
+- `features/map/layers/Capas.tsx`: un componente por capa. Zonas, senderos y superficies van cada una en su *pane* de Leaflet (z-index 410, 420 y 430; los marcadores en 600), así el orden de dibujo no cambia al apagar y prender. Las superficies toman el color de su categoría uniendo por `codigo` con la capa de establecimientos. Los marcadores son `L.divIcon` con el mismo círculo e ícono de la leyenda, y su `title` (nombre, categoría y código) es el nombre accesible.
+- `features/map/layers/tipos.ts`: tipos de los atributos que usa el mapa.
+- `MapView.tsx`: carga las 4 capas, guarda qué capas están visibles y muestra un aviso con las capas que fallaron (las demás siguen).
+- `MapLegend.tsx`: casillas activas, cantidad de elementos por capa ("cargando…" o "no disponible" si corresponde) y grupo atenuado cuando la capa está apagada.
+- `symbology.ts`: recibe los trazos de los íconos (los usan la leyenda y los marcadores).
+- `index.css`: en móvil la escala sube por encima de la atribución, que con las capas ocupa hasta tres líneas.
+
+### Evidencias
+
+- `tsc -b`, `oxlint` y `npm run build` (80 módulos): sin errores.
+- Copias idénticas a `gis/geojson/` (SHA-256 y `cmp`), también después de las pruebas.
+- Pruebas en el navegador (Edge sin interfaz manejado por el protocolo de depuración desde un script de Node, sin dependencias):
+  - Elementos dibujados: 13 marcadores, 3 zonas, 349 senderos y 13 superficies; la leyenda muestra (13), (13), (349) y (3), igual que `gis/geojson/README.md`.
+  - Superficies: 2 con borde punteado (las 2 de confianza media) y 3 colores de borde (cafetería, restaurante y comedor: no hay kioscos relevados).
+  - Orden de dibujo: z-index zonas 410, senderos 420, superficies 430, marcadores 600; se mantiene tras apagar y volver a prender las zonas.
+  - Apagar superficies: 0 polígonos en el mapa y la atribución de Esri desaparece; al prenderlas vuelven las 13.
+  - Capa faltante (senderos renombrado temporalmente): aviso "No se pudo cargar: Senderos (archivo no encontrado o no es JSON)", leyenda "Senderos (no disponible)" y las otras 3 capas visibles. Archivo restaurado y verificado.
+  - Escala y atribución sin superponerse: escritorio (1366 px) y móvil a 390 px y 320 px.
+  - Capturas revisadas: escritorio, acercamiento (zoom 18), móvil con la hoja plegada, abierta y con la leyenda abierta.
+- Observación para tareas siguientes: con el zoom inicial los 5 locales de la Avenida Busch (MOD-001 a 005) se superponen. Se puede resolver en la 6.4 (resaltado) o con un agrupamiento, que requeriría una dependencia nueva y su aprobación.
+- Aprobación del usuario: plan, reparto 6.2/6.4 y opción A aprobados.
+

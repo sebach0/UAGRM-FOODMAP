@@ -112,7 +112,9 @@ Definida en `frontend/src/features/map/symbology.ts`, que usan la leyenda y, des
 | Sendero vehicular interno | Línea gris más oscura de 4,5 px, 70 % de opacidad | El **ancho** distingue el tipo, así se mantiene en escala de grises o impreso. |
 | Zona universitaria | Solo contorno verde (`#065f46`, el de la marca), 2,5 px, sin relleno | No tapa el mapa base ni los establecimientos. |
 
-La leyenda también es el **control de capas**: cada grupo tiene su casilla para mostrarlo u ocultarlo (tarea 6.2). Se usa una sola caja en vez de la leyenda y el control de capas de Leaflet por separado, para ocupar menos espacio en móvil.
+La leyenda también es el **control de capas**: cada grupo tiene su casilla para mostrarlo u ocultarlo y la cantidad de elementos (tarea 6.2).
+
+**Reparto entre tareas** (decidido en la 6.2): la **6.2** dibuja las 4 capas con esta simbología a partir de una copia local de `gis/geojson/` y conecta la leyenda; la **6.4**, después de la API (6.3), agrega la interacción: tooltip, clic en un marcador que abre la ficha y resaltado del elegido. Se usa una sola caja en vez de la leyenda y el control de capas de Leaflet por separado, para ocupar menos espacio en móvil.
 
 ## 5. Controles del mapa
 

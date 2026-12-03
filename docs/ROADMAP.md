@@ -71,9 +71,9 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
 | 6.1 Diseñar interfaz gráfica | ✅ | Diseño documentado (`docs/planning/diseno_interfaz.md`) y maqueta navegable en escritorio y móvil; build y lint sin errores; aprobado por el autor. |
-| 6.2 Ampliar la integración de Leaflet | ⏳ | Capas, controles y leyenda. |
+| 6.2 Ampliar la integración de Leaflet | ✅ | Las 4 capas reales con la simbología del diseño, leyenda que las prende y apaga, orden de dibujo fijo y atribución por capa. |
 | 6.3 Consumir API REST | ⏳ | Datos cargados desde el backend. |
-| 6.4 Visualizar puntos, líneas y polígonos | ⏳ | Las tres geometrías visibles con simbología. |
+| 6.4 Visualizar puntos, líneas y polígonos | ⏳ | Las tres geometrías desde la API, con interacción: tooltip, clic que abre la ficha y resaltado (la simbología se adelantó en la 6.2). |
 | 6.5 Implementar selector de zonas | ⏳ | Cambio de predio centra y filtra el mapa. |
 | 6.6 Implementar buscador y filtros | ⏳ | Búsqueda y filtros por categoría y zona. |
 | 6.7 Mostrar información y fotografías | ⏳ | Ficha con atributos, horarios, precios y fotos. |

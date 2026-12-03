@@ -25,6 +25,19 @@ export const CATEGORIAS: readonly CategoriaEstilo[] = [
   { codigo: 'kiosco', nombre: 'Kiosco o snack', color: '#E69F00' },
 ]
 
+// Íconos propios en SVG (sin dependencias): trazos de 24 × 24. Los usan el
+// componente CategoryIcon (leyenda, panel) y el marcador del mapa (divIcon).
+export const TRAZOS_ICONO: Record<CategoriaCodigo, string> = {
+  // Tenedor y cuchillo
+  comedor: 'M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2 1.5-3 4-3 7 0 1.7 1.3 3 3 3',
+  // Taza con asa y vapor
+  cafeteria: 'M4 10h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 11.5h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5v3M12 3.5v3',
+  // Campana de plato
+  restaurante: 'M3 18h18M5 18a7 7 0 0 1 14 0M12 9V7M10 7h4',
+  // Toldo de local pequeño
+  kiosco: 'M4 9l1.5-5h13L20 9M4 9a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0M5 11v9h14v-9M10 20v-5h4v5',
+}
+
 export function estiloDeCategoria(codigo: CategoriaCodigo): CategoriaEstilo {
   return CATEGORIAS.find((c) => c.codigo === codigo) ?? CATEGORIAS[0]
 }

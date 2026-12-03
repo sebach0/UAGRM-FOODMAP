@@ -33,5 +33,11 @@ export const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 export const OSM_MAX_ZOOM = 19
 
-// Capa GeoJSON de prueba con datos FICTICIOS (servida desde frontend/public/data).
-export const TEST_GEOJSON_URL = '/data/prueba_ficticio.geojson'
+// Capas reales: copia temporal de gis/geojson/ en frontend/public/data/real/
+// (tarea 6.2, ADR-47). Desde la tarea 6.3 se cargan desde la API REST.
+export const CAPAS_URL = {
+  zonas: '/data/real/zonas.geojson',
+  senderos: '/data/real/senderos.geojson',
+  superficies: '/data/real/superficies.geojson',
+  establecimientos: '/data/real/establecimientos.geojson',
+} as const

@@ -22,7 +22,7 @@ export default function AppHeader() {
         </span>
         {/* El aviso de datos ficticios se ve siempre (política de datos, CLAUDE.md). */}
         <span className="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-medium text-amber-800">
-          Datos ficticios
+          Panel con datos ficticios
         </span>
       </div>
     </header>
