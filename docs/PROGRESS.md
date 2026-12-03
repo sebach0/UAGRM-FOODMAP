@@ -469,7 +469,7 @@ Node 26.13.0 cumple todos los requisitos.
   - Fotos con caras difuminadas (MOD-004, MOD-006, MOD-010, MOD-011) y copia de las 13 a `gis/raw/fotos/`.
   - Horario del sábado de MOD-008: el usuario confirmó que abre los sábados, pero falta la hora (queda en observaciones). MOD-005 confirmado: no ofrece desayunos; su horario 18:00–23:00 se mantiene.
   - Oferta y ambientes (3.4): sin datos.
-  - Lista de pistas de OSM (PC) para el control cruzado.
+  - ~~Lista de pistas de OSM (PC) para el control cruzado.~~ Hecho: ver "Control cruzado OSM vs. levantamiento".
 - Aprobación del usuario: correcciones y columna `sector` aprobadas. Commit y push a `origin/main` autorizados (`42da8b9`).
 
 ---
@@ -516,4 +516,28 @@ Node 26.13.0 cumple todos los requisitos.
   - Errores propios corregidos:
     - El asistente predijo que el área "cartesiana" de QGIS coincidiría con la UTM de PostGIS. QGIS la calcula en el SRC **de la capa** (4326), por eso sale en grados². Esto confirma el ADR-02: medir siempre en un SRC proyectado (32720) o sobre el elipsoide.
     - Primer intento de la consulta: `to_char` con `FM` y `EEEE` no es compatible en PostgreSQL. Se corrigió el formato.
-- Aprobación del usuario: plan (EPSG:32720 y `.qgs`) aprobado. Commit pendiente de autorización.
+- Aprobación del usuario: plan (EPSG:32720 y `.qgs`) aprobado. Commit y push a `origin/main` autorizados (`7a5a279` y `1a34829`; este último elimina `gis/qgis/.gitkeep`, que había quedado fuera del primero).
+
+---
+
+## Control cruzado OSM vs. levantamiento en campo (apoyo a las tareas 3.3 y 3.6) ✅
+
+**Fecha:** 2026-12-02 · **Equipo:** PC de escritorio (PostGIS en Docker). La lista de pistas se generó después del levantamiento, así que se usó como control en gabinete y no como guía de campo. Detalle en `docs/planning/plan_recorrido.md`, sección 5.
+
+- Implementado:
+  - `gis/raw/osm/comida_consulta.txt`: consulta Overpass por etiquetas de comida (`amenity` restaurant/cafe/fast_food/food_court/ice_cream/bar/canteen; `shop` kiosk/bakery/convenience/pastry/deli) en dos rectángulos ajustados a los predios (envolvente + ~150 m).
+  - `gis/raw/osm/comida_respuesta.json`: respuesta original (66 elementos, `timestamp_osm_base` 2026-12-03T00:40:02Z; ODbL).
+  - Sección 5 del plan de recorrido completada con P01–P03, el criterio de coincidencia y el resultado.
+- Probado:
+  - Primer intento con un rectángulo amplio (−17.79, −63.21, −17.68, −63.13): 1563 elementos (763 KB), casi todos fuera de los predios. Se reemplazó por los dos rectángulos ajustados: 66 elementos (41 KB).
+  - PostGIS (tablas temporales con los 66 elementos de OSM —nodos como Point y vías cerradas como Polygon—, los 13 establecimientos de `establecimientos.csv` y los predios):
+    - `ST_Intersects` con los predios: **3 elementos**. MOD: "Comedor Universitario" (food_court) y "Snack" (kiosk). CAM: "Cafecito" (restaurant).
+    - Vecino más cercano a cada establecimiento de campo (`<->` y `ST_Distance` en EPSG:32720): MOD-007 coincide con "Comedor Universitario" a **4,2 m**. Para los otros 12, el elemento de OSM más cercano está a entre 89,7 y 348,3 m, siempre fuera de los predios.
+    - Distancia al borde del predio (`ST_Distance` a `ST_Boundary`): Cafecito 96,7 m dentro de CAM; Snack 99,4 m dentro de MOD; Comedor Universitario 31,0 m.
+    - Sector de cada pista (función `sector_por_coordenadas` del validador): P01 MOD-NO, P02 MOD-NE, P03 CAM-SO.
+- Resultado:
+  - **P01** confirmada (MOD-007).
+  - **P02** "Snack": excluida por decisión del autor (no se toma en cuenta en el inventario).
+  - **P03** "Cafecito": descartada. Según el equipo de campo, el local está fuera del Campus; el punto de OSM está unos 97 m dentro del límite de CAM (validado en la 3.1), lo que indica un error de ubicación en OSM.
+  - **OSM conocía 1 de los 13 establecimientos (7,7 %).** El levantamiento en campo es la fuente de los datos.
+- Aprobación del usuario: control cruzado aprobado; decisiones sobre P02 y P03 del usuario. Commit pendiente de autorización.

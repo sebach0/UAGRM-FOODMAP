@@ -72,16 +72,26 @@ En VAL hay pocas referencias en OSM: todas están en la mitad oeste. Por eso se 
 
 ## 5. Lista de pistas de OSM
 
-Se genera en la PC de escritorio. La consulta busca los elementos de OSM con etiquetas de comida (`amenity=restaurant/cafe/fast_food/food_court`, `shop=kiosk/bakery/convenience`) y PostGIS se queda solo con los que están dentro de los polígonos (`ST_Covers` sobre las geometrías completas). La consulta y la respuesta se guardan en `gis/raw/osm/`, como en la tarea 3.1.
+> **Cómo se usó finalmente:** la lista se generó **después** del levantamiento (2026-12-02), en la PC de escritorio, y se usó como **control cruzado en gabinete**. Cada pista se contrastó con los 13 establecimientos de campo y con lo que recordaba el equipo que hizo el recorrido. No se llevó impresa a campo.
 
-En campo, cada pista se marca así:
+**Consulta:** `gis/raw/osm/comida_consulta.txt`. Busca elementos con `amenity=restaurant|cafe|fast_food|food_court|ice_cream|bar|canteen` y `shop=kiosk|bakery|convenience|pastry|deli` en dos rectángulos: el envolvente de los predios con unos 150 m de margen. **Respuesta:** `gis/raw/osm/comida_respuesta.json` (66 elementos, `timestamp_osm_base` 2026-12-03T00:40:02Z; © colaboradores de OpenStreetMap, ODbL 1.0).
 
-- **Confirmada:** el lugar existe. Se llena su ficha con su propio código `ZONA-NNN`, usando **los datos tomados en campo**, no los de OSM.
-- **Descartada:** no existe, cerró o es otra cosa. Se anota el motivo.
+**Filtro en PostGIS:** se queda con los elementos que intersecan los predios (`ST_Intersects` con las geometrías completas de `predios_osm.geojson`). Quedan **3 pistas**.
+
+**Criterio de coincidencia con campo:** distancia de **30 m o menos** en EPSG:32720 (error típico de un GPS de celular sumado a la imprecisión de OSM) y nombre o tipo compatible. El resultado no depende del umbral: el único par que coincide está a 4,2 m, y el elemento de OSM más cercano a cualquier otro establecimiento de campo está a 89,7 m o más.
 
 | Pista | Lo que dice OSM | Sector | Resultado | Código asignado / motivo |
 |---|---|---|---|---|
-| | | | ☐ confirmada ☐ descartada | |
+| P01 | "Comedor Universitario" (`amenity=food_court`, node/4062511757, v2, 2019-05-29) | MOD-NO | ☒ confirmada ☐ descartada | **MOD-007** (a 4,2 m, mismo nombre) |
+| P02 | "Snack" (`shop=kiosk`, `operator=UAGRM`, node/4062511775, v2, 2019-05-29) | MOD-NE | ☐ confirmada ☒ descartada | **Excluida por decisión del autor**: no se toma en cuenta en el inventario. No se registró en campo; a 139 m del establecimiento más cercano. |
+| P03 | "Cafecito" (`amenity=restaurant`, node/4289910072, v2, 2023-09-25) | CAM-SO | ☐ confirmada ☒ descartada | **El local está fuera del Campus** (según el equipo de campo). El punto de OSM está 97 m dentro del límite de CAM: **error de ubicación en OSM** (el límite de CAM se validó en la tarea 3.1). |
+
+**Resultado del control cruzado:**
+
+- OSM conocía **1 de los 13** establecimientos levantados en campo (7,7 %).
+- Los otros 12 no figuran en OSM. Su elemento de OSM más cercano está a entre 90 y 350 m, siempre fuera del predio: son locales de las calles vecinas.
+- De las 3 pistas de OSM dentro de los predios, 1 se confirmó y 2 se descartaron. Una de ellas tenía un error de ubicación de unos 100 m.
+- Conclusión: OSM no alcanza como fuente de establecimientos para este proyecto. El levantamiento en campo fue necesario y es la fuente de los datos.
 
 ## 6. Hoja de cobertura (completar en campo)
 

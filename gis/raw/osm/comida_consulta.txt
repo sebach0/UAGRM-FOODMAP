@@ -1,0 +1,27 @@
+// UAGRM FoodMap — Control cruzado OSM vs. levantamiento en campo (tareas 3.3 y 3.6).
+// Fuente: OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL 1.0).
+// Servicio: Overpass API — https://overpass-api.de/api/interpreter
+// Fecha de descarga: 2026-12-02 (ver "osm3s.timestamp_osm_base" en comida_respuesta.json).
+//
+// Reproducir (Git Bash, desde la raíz del repositorio):
+//   curl -s -A "uagrm-foodmap/0.1" https://overpass-api.de/api/interpreter \
+//        --data-urlencode "data@gis/raw/osm/comida_consulta.txt" \
+//        -o gis/raw/osm/comida_respuesta.json
+//
+// Dos rectángulos (sur, oeste, norte, este): el envolvente de los predios con un
+// margen de ~150 m (0,0015°), calculado desde gis/processed/predios_osm.geojson.
+//   1) MOD (Ciudadela + Facultad del Hábitat) y CAM
+//   2) VAL
+// Incluyen calles vecinas: el filtro por predio se hace después en PostGIS
+// (ST_Intersects con las geometrías completas, no con puntos "center").
+//
+// Uso: los elementos de OSM son PISTAS para contrastar con lo levantado en campo;
+// no son datos del proyecto (los datos son los de la ficha).
+[out:json][timeout:90];
+(
+  nwr["amenity"~"^(restaurant|cafe|fast_food|food_court|ice_cream|bar|canteen)$"](-17.7813,-63.2005,-17.7674,-63.1886);
+  nwr["shop"~"^(kiosk|bakery|convenience|pastry|deli)$"](-17.7813,-63.2005,-17.7674,-63.1886);
+  nwr["amenity"~"^(restaurant|cafe|fast_food|food_court|ice_cream|bar|canteen)$"](-17.7019,-63.1506,-17.6936,-63.1394);
+  nwr["shop"~"^(kiosk|bakery|convenience|pastry|deli)$"](-17.7019,-63.1506,-17.6936,-63.1394);
+);
+out geom meta;

@@ -1,0 +1,1801 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-03T00:40:02Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 3988847436,
+  "lat": -17.7699269,
+  "lon": -63.1966786,
+  "timestamp": "2016-02-04T21:15:52Z",
+  "version": 1,
+  "changeset": 37008629,
+  "user": "YoViajo",
+  "uid": 3473,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "french",
+    "name": "La Palette"
+  }
+},
+{
+  "type": "node",
+  "id": 4059870057,
+  "lat": -17.7697731,
+  "lon": -63.1966934,
+  "timestamp": "2016-03-14T13:46:20Z",
+  "version": 1,
+  "changeset": 37821154,
+  "user": "YoViajo",
+  "uid": 3473,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "italian",
+    "name": "Sapore Italiano",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4062511757,
+  "lat": -17.7756000,
+  "lon": -63.1986384,
+  "timestamp": "2019-05-29T16:05:46Z",
+  "version": 2,
+  "changeset": 70739238,
+  "user": "5m4u9",
+  "uid": 72264,
+  "tags": {
+    "amenity": "food_court",
+    "name": "Comedor Universitario",
+    "operator": "UAGRM",
+    "source": "survey",
+    "university": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4062511775,
+  "lat": -17.7748165,
+  "lon": -63.1944790,
+  "timestamp": "2019-05-29T16:05:46Z",
+  "version": 2,
+  "changeset": 70739238,
+  "user": "5m4u9",
+  "uid": 72264,
+  "tags": {
+    "name": "Snack",
+    "operator": "UAGRM",
+    "shop": "kiosk",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4146102997,
+  "lat": -17.7739589,
+  "lon": -63.1899970,
+  "timestamp": "2016-04-25T06:56:06Z",
+  "version": 1,
+  "changeset": 38848840,
+  "user": "YoViajo",
+  "uid": 3473,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "bolivian",
+    "name": "La Gaditana",
+    "source": "Geoinquientos SC"
+  }
+},
+{
+  "type": "node",
+  "id": 4289910072,
+  "lat": -17.7786922,
+  "lon": -63.1918339,
+  "timestamp": "2023-09-25T22:37:36Z",
+  "version": 2,
+  "changeset": 141750595,
+  "user": "Human1each",
+  "uid": 15653003,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Cafecito"
+  }
+},
+{
+  "type": "node",
+  "id": 4390854887,
+  "lat": -17.7793217,
+  "lon": -63.1948228,
+  "timestamp": "2016-09-28T20:31:30Z",
+  "version": 2,
+  "changeset": 42504494,
+  "user": "Canyonsrcool",
+  "uid": 126508,
+  "tags": {
+    "addr:street": "Avenida Hernando Sanabria",
+    "amenity": "restaurant",
+    "name": "Pollos Krosty",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4390911859,
+  "lat": -17.7707526,
+  "lon": -63.1919985,
+  "timestamp": "2021-02-28T22:55:33Z",
+  "version": 3,
+  "changeset": 100159681,
+  "user": "JJIglesias",
+  "uid": 2285494,
+  "tags": {
+    "name": "Attu'ali",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 4390911865,
+  "lat": -17.7711590,
+  "lon": -63.1923736,
+  "timestamp": "2016-10-11T23:40:15Z",
+  "version": 3,
+  "changeset": 42816582,
+  "user": "YoViajo",
+  "uid": 3473,
+  "tags": {
+    "addr:street": "Manuel Güemes",
+    "amenity": "fast_food",
+    "cuisine": "lebanese",
+    "name": "Tarbush",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4401554790,
+  "lat": -17.7674803,
+  "lon": -63.1942387,
+  "timestamp": "2016-09-16T21:05:00Z",
+  "version": 2,
+  "changeset": 42214287,
+  "user": "thenodifier",
+  "uid": 4547543,
+  "tags": {
+    "amenity": "cafe",
+    "name": "El Buen Gusto",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4401554793,
+  "lat": -17.7676302,
+  "lon": -63.1942091,
+  "timestamp": "2016-09-16T21:05:01Z",
+  "version": 3,
+  "changeset": 42214287,
+  "user": "thenodifier",
+  "uid": 4547543,
+  "tags": {
+    "amenity": "ice_cream",
+    "name": "Glassati",
+    "shop": "yes",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4401554795,
+  "lat": -17.7676893,
+  "lon": -63.1941024,
+  "timestamp": "2016-09-16T21:04:58Z",
+  "version": 2,
+  "changeset": 42214287,
+  "user": "thenodifier",
+  "uid": 4547543,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Bon Ami",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4401567240,
+  "lat": -17.7708258,
+  "lon": -63.1919247,
+  "timestamp": "2016-09-16T21:05:03Z",
+  "version": 2,
+  "changeset": 42214287,
+  "user": "thenodifier",
+  "uid": 4547543,
+  "tags": {
+    "amenity": "cafe",
+    "name": "Naturalia",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4401675966,
+  "lat": -17.7731042,
+  "lon": -63.1941703,
+  "timestamp": "2016-09-16T21:04:57Z",
+  "version": 2,
+  "changeset": 42214287,
+  "user": "thenodifier",
+  "uid": 4547543,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "name": "Angela",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4401675967,
+  "lat": -17.7730541,
+  "lon": -63.1942738,
+  "timestamp": "2016-09-16T21:05:02Z",
+  "version": 2,
+  "changeset": 42214287,
+  "user": "thenodifier",
+  "uid": 4547543,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chicken",
+    "name": "Las Canastas",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4401796494,
+  "lat": -17.7714189,
+  "lon": -63.1913735,
+  "timestamp": "2016-09-16T21:05:04Z",
+  "version": 2,
+  "changeset": 42214287,
+  "user": "thenodifier",
+  "uid": 4547543,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "RestoBar",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4402750209,
+  "lat": -17.7739390,
+  "lon": -63.1914088,
+  "timestamp": "2016-09-15T16:05:08Z",
+  "version": 2,
+  "changeset": 42177412,
+  "user": "MichNicole",
+  "uid": 1996480,
+  "tags": {
+    "addr:city": "Santa Cruz de la Sierra",
+    "addr:street": "Avenida Busch",
+    "amenity": "restaurant",
+    "cuisine": "chicken",
+    "name": "I'Milenza",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "node",
+  "id": 4402785696,
+  "lat": -17.7780127,
+  "lon": -63.1897191,
+  "timestamp": "2016-09-15T16:05:09Z",
+  "version": 2,
+  "changeset": 42177412,
+  "user": "MichNicole",
+  "uid": 1996480,
+  "tags": {
+    "addr:city": "Santa Cruz de la Sierra",
+    "addr:housenumber": "129",
+    "addr:street": "Calle México",
+    "name": "M & M",
+    "shop": "convenience",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "node",
+  "id": 4403219234,
+  "lat": -17.7679623,
+  "lon": -63.2000081,
+  "timestamp": "2016-09-19T17:30:36Z",
+  "version": 2,
+  "changeset": 42275802,
+  "user": "Corban8",
+  "uid": 4240913,
+  "tags": {
+    "addr:city": "Santa Cruz de la Sierra",
+    "addr:street": "Tercer Anillo Interno",
+    "amenity": "restaurant",
+    "name": "Hamacas",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "node",
+  "id": 4403219249,
+  "lat": -17.7674778,
+  "lon": -63.1995096,
+  "timestamp": "2018-08-06T23:37:06Z",
+  "version": 5,
+  "changeset": 61417954,
+  "user": "JJIglesias",
+  "uid": 2285494,
+  "tags": {
+    "addr:city": "Santa Cruz de la Sierra",
+    "addr:street": "Tercer Anillo Interno",
+    "amenity": "fast_food",
+    "cuisine": "regional",
+    "name": "Salteñas Uruguay"
+  }
+},
+{
+  "type": "node",
+  "id": 4552416389,
+  "lat": -17.7769400,
+  "lon": -63.1897897,
+  "timestamp": "2026-07-20T02:35:56Z",
+  "version": 2,
+  "changeset": 186035854,
+  "user": "geomaster01",
+  "uid": 24232512,
+  "tags": {
+    "addr:housenumber": "93",
+    "addr:street": "Calle Venezuela",
+    "amenity": "restaurant",
+    "email": "mr.quily69@gmail.com",
+    "internet_access": "wlan",
+    "name": "La Botana",
+    "name:en": "La Botana",
+    "name:es": "La Botana",
+    "opening_hours": "Mo-Sa 07:00-16:00",
+    "operator": "Carmen Araceli",
+    "phone": "+591 78000027"
+  }
+},
+{
+  "type": "node",
+  "id": 4557494194,
+  "lat": -17.7803848,
+  "lon": -63.1894698,
+  "timestamp": "2016-12-16T18:27:06Z",
+  "version": 1,
+  "changeset": 44453886,
+  "user": "YoViajo",
+  "uid": 3473,
+  "tags": {
+    "addr:street": "Avenida Centenario",
+    "amenity": "restaurant",
+    "cuisine": "brazilian",
+    "name": "Restaurante Casarão"
+  }
+},
+{
+  "type": "node",
+  "id": 4557535190,
+  "lat": -17.7766074,
+  "lon": -63.1895244,
+  "timestamp": "2016-12-16T18:42:36Z",
+  "version": 1,
+  "changeset": 44454145,
+  "user": "YoViajo",
+  "uid": 3473,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "Pensión El Encuentro",
+    "name:es": "Pensión El Encuentro"
+  }
+},
+{
+  "type": "node",
+  "id": 4681685491,
+  "lat": -17.7679005,
+  "lon": -63.1931290,
+  "timestamp": "2017-02-12T13:43:27Z",
+  "version": 1,
+  "changeset": 46020043,
+  "user": "Tico Lopez",
+  "uid": 4034905,
+  "tags": {
+    "addr:street": "Lugones",
+    "amenity": "restaurant",
+    "cuisine": "burger",
+    "name": "Burguer Station",
+    "opening_hours": "Tu-Su 19:00-23:00"
+  }
+},
+{
+  "type": "node",
+  "id": 4957708221,
+  "lat": -17.7802218,
+  "lon": -63.1952477,
+  "timestamp": "2017-07-08T01:05:02Z",
+  "version": 1,
+  "changeset": 50121079,
+  "user": "David Moyata",
+  "uid": 6274473,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Pollos y Hamburguesas",
+    "name:es": "Pollos y Hamburguesas"
+  }
+},
+{
+  "type": "node",
+  "id": 5238853521,
+  "lat": -17.7678426,
+  "lon": -63.1993758,
+  "timestamp": "2017-11-20T03:45:00Z",
+  "version": 1,
+  "changeset": 53937978,
+  "user": "Sergio Andrés",
+  "uid": 6987795,
+  "tags": {
+    "amenity": "ice_cream",
+    "name": "Pops Bar"
+  }
+},
+{
+  "type": "node",
+  "id": 5813251141,
+  "lat": -17.7674261,
+  "lon": -63.1999965,
+  "timestamp": "2018-08-06T20:03:45Z",
+  "version": 1,
+  "changeset": 61414290,
+  "user": "JJIglesias",
+  "uid": 2285494,
+  "tags": {
+    "addr:city": "Santa Cruz de la Sierra",
+    "addr:housenumber": "3240",
+    "addr:street": "Tercer Anillo Interno",
+    "amenity": "fast_food",
+    "cuisine": "regional",
+    "name": "Wistupiku",
+    "outdoor_seating": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5933308785,
+  "lat": -17.7795054,
+  "lon": -63.1933599,
+  "timestamp": "2018-09-27T04:53:14Z",
+  "version": 1,
+  "changeset": 62964854,
+  "user": "iTzMariachi",
+  "uid": 3118257,
+  "tags": {
+    "amenity": "fast_food",
+    "name": "Cajero bnb"
+  }
+},
+{
+  "type": "node",
+  "id": 6062356987,
+  "lat": -17.7680204,
+  "lon": -63.1934350,
+  "timestamp": "2023-09-08T23:57:46Z",
+  "version": 3,
+  "changeset": 141006138,
+  "user": "JJIglesias",
+  "uid": 2285494,
+  "tags": {
+    "addr:street": "Avenida San Martín",
+    "amenity": "restaurant",
+    "brand": "Tony Roma's",
+    "brand:wikidata": "Q2213883",
+    "cuisine": "barbecue",
+    "internet_access": "wlan",
+    "name": "Tony Roma's"
+  }
+},
+{
+  "type": "node",
+  "id": 6521908685,
+  "lat": -17.7707924,
+  "lon": -63.1940324,
+  "timestamp": "2026-07-20T02:35:56Z",
+  "version": 3,
+  "changeset": 186035854,
+  "user": "geomaster01",
+  "uid": 24232512,
+  "tags": {
+    "addr:housenumber": "267",
+    "addr:street": "Calle Enrique Finot",
+    "amenity": "fast_food",
+    "cuisine": "donut",
+    "internet_access": "wlan",
+    "name": "Donatella Donuts & More",
+    "opening_hours": "Mo-Sa 08:00-19:00",
+    "phone": "+591 77080780",
+    "website": "https://www.facebook.com/DonatellaDonuts/"
+  }
+},
+{
+  "type": "node",
+  "id": 6618063441,
+  "lat": -17.7003547,
+  "lon": -63.1501514,
+  "timestamp": "2020-04-16T16:10:16Z",
+  "version": 2,
+  "changeset": 83658210,
+  "user": "JJIglesias",
+  "uid": 2285494,
+  "tags": {
+    "name": "Tienda 25",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 11872088069,
+  "lat": -17.7728774,
+  "lon": -63.1912907,
+  "timestamp": "2024-05-01T16:03:25Z",
+  "version": 1,
+  "changeset": 150757751,
+  "user": "Steve8686",
+  "uid": 17349227,
+  "tags": {
+    "amenity": "cafe",
+    "internet_access": "wlan",
+    "name": "Kaldi Social Coffee Experience"
+  }
+},
+{
+  "type": "node",
+  "id": 12001353369,
+  "lat": -17.7687075,
+  "lon": -63.1922753,
+  "timestamp": "2024-12-10T21:46:58Z",
+  "version": 2,
+  "changeset": 160145289,
+  "user": "JJIglesias",
+  "uid": 2285494,
+  "tags": {
+    "addr:street": "Calle Sarmiento",
+    "amenity": "restaurant",
+    "diet:vegan": "yes",
+    "internet_access": "wlan",
+    "name": "Casa Vegana",
+    "opening_hours": "Su,Tu-Sa 11:00-16:00"
+  }
+},
+{
+  "type": "node",
+  "id": 12237371346,
+  "lat": -17.7682861,
+  "lon": -63.1892988,
+  "timestamp": "2026-10-15T07:38:02Z",
+  "version": 2,
+  "changeset": 190541984,
+  "user": "Johan_VH",
+  "uid": 22033626,
+  "tags": {
+    "addr:housename": "Leblon",
+    "addr:housenumber": "13",
+    "addr:street": "Calle Luis Darío Vásquez",
+    "air_conditioning": "yes",
+    "amenity": "restaurant",
+    "cuisine": "pizza",
+    "delivery": "yes",
+    "name": "Leblon Wine Garden",
+    "phone": "+59169097878",
+    "website": "https://sites.google.com/view/leblon-santa-cruz/home"
+  }
+},
+{
+  "type": "node",
+  "id": 12603755201,
+  "lat": -17.7692969,
+  "lon": -63.1951804,
+  "timestamp": "2025-02-20T11:42:05Z",
+  "version": 1,
+  "changeset": 162737064,
+  "user": "Lian Yu",
+  "uid": 21971338,
+  "tags": {
+    "addr:street": "Calle Enrique Finot",
+    "amenity": "restaurant",
+    "cuisine": "sushi",
+    "name": "Natsumi",
+    "opening_hours": "Mo-Su 18:00-22:00",
+    "phone": "0+59178502206"
+  }
+},
+{
+  "type": "way",
+  "id": 409548506,
+  "timestamp": "2016-09-15T16:05:00Z",
+  "version": 4,
+  "changeset": 42177412,
+  "user": "MichNicole",
+  "uid": 1996480,
+  "bounds": {
+    "minlat": -17.7735521,
+    "minlon": -63.1906449,
+    "maxlat": -17.7733771,
+    "maxlon": -63.1905694
+  },
+  "nodes": [
+    4114311166,
+    4114311167,
+    4114311170,
+    4114311173,
+    4114311168,
+    4114311169,
+    4114311166
+  ],
+  "geometry": [
+    { "lat": -17.7734081, "lon": -63.1906449 },
+    { "lat": -17.7735519, "lon": -63.1906426 },
+    { "lat": -17.7735518, "lon": -63.1906316 },
+    { "lat": -17.7735521, "lon": -63.1905838 },
+    { "lat": -17.7735521, "lon": -63.1905701 },
+    { "lat": -17.7733771, "lon": -63.1905694 },
+    { "lat": -17.7734081, "lon": -63.1906449 }
+  ],
+  "tags": {
+    "addr:city": "Santa Cruz de la Sierra",
+    "addr:street": "Avenida Busch",
+    "building": "yes",
+    "name": "WOW",
+    "opening_hours": "24/7",
+    "shop": "convenience",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 409548507,
+  "timestamp": "2016-09-26T13:12:50Z",
+  "version": 4,
+  "changeset": 42444951,
+  "user": "Canyonsrcool",
+  "uid": 126508,
+  "bounds": {
+    "minlat": -17.7735935,
+    "minlon": -63.1906338,
+    "maxlat": -17.7735518,
+    "maxlon": -63.1905838
+  },
+  "nodes": [
+    4114311170,
+    4114311171,
+    4114311172,
+    4114311173,
+    4114311170
+  ],
+  "geometry": [
+    { "lat": -17.7735518, "lon": -63.1906316 },
+    { "lat": -17.7735911, "lon": -63.1906338 },
+    { "lat": -17.7735935, "lon": -63.1905860 },
+    { "lat": -17.7735521, "lon": -63.1905838 },
+    { "lat": -17.7735518, "lon": -63.1906316 }
+  ],
+  "tags": {
+    "addr:city": "Santa Cruz de la Sierra",
+    "addr:housenumber": "1177",
+    "addr:street": "Avenida Busch",
+    "amenity": "fast_food",
+    "building": "yes",
+    "name": "Dr. Burger",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 439928069,
+  "timestamp": "2016-09-27T20:38:54Z",
+  "version": 2,
+  "changeset": 42479818,
+  "user": "Canyonsrcool",
+  "uid": 126508,
+  "bounds": {
+    "minlat": -17.7730848,
+    "minlon": -63.1905026,
+    "maxlat": -17.7729523,
+    "maxlon": -63.1903443
+  },
+  "nodes": [
+    4376066695,
+    4376066696,
+    4376066697,
+    4376066698,
+    4376066695
+  ],
+  "geometry": [
+    { "lat": -17.7730848, "lon": -63.1904616 },
+    { "lat": -17.7730242, "lon": -63.1903443 },
+    { "lat": -17.7729523, "lon": -63.1903853 },
+    { "lat": -17.7730128, "lon": -63.1905026 },
+    { "lat": -17.7730848, "lon": -63.1904616 }
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "La Guitarra",
+    "source": "Reconocimiento cartográfico 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 440070449,
+  "timestamp": "2016-09-27T20:38:38Z",
+  "version": 2,
+  "changeset": 42479818,
+  "user": "Canyonsrcool",
+  "uid": 126508,
+  "bounds": {
+    "minlat": -17.7797964,
+    "minlon": -63.1943935,
+    "maxlat": -17.7794890,
+    "maxlon": -63.1940062
+  },
+  "nodes": [
+    4377736662,
+    4377736664,
+    4377736665,
+    4377736666,
+    4377736662
+  ],
+  "geometry": [
+    { "lat": -17.7794890, "lon": -63.1943347 },
+    { "lat": -17.7795645, "lon": -63.1940062 },
+    { "lat": -17.7797964, "lon": -63.1940650 },
+    { "lat": -17.7797209, "lon": -63.1943935 },
+    { "lat": -17.7794890, "lon": -63.1943347 }
+  ],
+  "tags": {
+    "addr:street": "Avenida 26 de Febrero",
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Cerdo Crocante",
+    "source": "Reconocimiento cartográfico 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 440412038,
+  "timestamp": "2016-09-28T20:30:54Z",
+  "version": 2,
+  "changeset": 42504494,
+  "user": "Canyonsrcool",
+  "uid": 126508,
+  "bounds": {
+    "minlat": -17.7799768,
+    "minlon": -63.1895606,
+    "maxlat": -17.7799053,
+    "maxlon": -63.1894969
+  },
+  "nodes": [
+    4381347275,
+    4381347276,
+    4381347277,
+    4381347278,
+    4381347275
+  ],
+  "geometry": [
+    { "lat": -17.7799698, "lon": -63.1894969 },
+    { "lat": -17.7799053, "lon": -63.1895061 },
+    { "lat": -17.7799124, "lon": -63.1895606 },
+    { "lat": -17.7799768, "lon": -63.1895515 },
+    { "lat": -17.7799698, "lon": -63.1894969 }
+  ],
+  "tags": {
+    "addr:street": "Avenida Centenario",
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Chriss",
+    "source": "Reconocimiento cartográfico 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 441293362,
+  "timestamp": "2016-09-07T20:37:59Z",
+  "version": 1,
+  "changeset": 41989154,
+  "user": "BlueSombra",
+  "uid": 3242620,
+  "bounds": {
+    "minlat": -17.7674099,
+    "minlon": -63.2000157,
+    "maxlat": -17.7672364,
+    "maxlon": -63.1998498
+  },
+  "nodes": [
+    4390561609,
+    4390561610,
+    4390561611,
+    4390561612,
+    4390561609
+  ],
+  "geometry": [
+    { "lat": -17.7674099, "lon": -63.1999135 },
+    { "lat": -17.7672881, "lon": -63.2000157 },
+    { "lat": -17.7672364, "lon": -63.1999499 },
+    { "lat": -17.7673573, "lon": -63.1998498 },
+    { "lat": -17.7674099, "lon": -63.1999135 }
+  ],
+  "tags": {
+    "addr:street": "Tercer Anillo Interno",
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "dessert",
+    "name": "Asaí Amazonian",
+    "source": "survey"
+  }
+},
+{
+  "type": "way",
+  "id": 441305722,
+  "timestamp": "2016-09-07T21:08:59Z",
+  "version": 1,
+  "changeset": 41989736,
+  "user": "BlueSombra",
+  "uid": 3242620,
+  "bounds": {
+    "minlat": -17.7679315,
+    "minlon": -63.1936549,
+    "maxlat": -17.7675912,
+    "maxlon": -63.1932885
+  },
+  "nodes": [
+    4390611358,
+    4390611359,
+    4390611360,
+    4390611361,
+    4390611364,
+    4390611358
+  ],
+  "geometry": [
+    { "lat": -17.7679315, "lon": -63.1935214 },
+    { "lat": -17.7677332, "lon": -63.1936549 },
+    { "lat": -17.7675912, "lon": -63.1934215 },
+    { "lat": -17.7677894, "lon": -63.1932885 },
+    { "lat": -17.7678740, "lon": -63.1934226 },
+    { "lat": -17.7679315, "lon": -63.1935214 }
+  ],
+  "tags": {
+    "addr:street": "Avenida San Martín",
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "El Arriero",
+    "source": "Geoinquietos SC"
+  }
+},
+{
+  "type": "way",
+  "id": 441312485,
+  "timestamp": "2016-09-07T21:25:41Z",
+  "version": 1,
+  "changeset": 41990052,
+  "user": "BlueSombra",
+  "uid": 3242620,
+  "bounds": {
+    "minlat": -17.7684043,
+    "minlon": -63.1933502,
+    "maxlat": -17.7681575,
+    "maxlon": -63.1930775
+  },
+  "nodes": [
+    4390756133,
+    4390756134,
+    4390756135,
+    4390756136,
+    4390756137,
+    4390756138,
+    4390756139,
+    4390756140,
+    4390756141,
+    4390756133
+  ],
+  "geometry": [
+    { "lat": -17.7684043, "lon": -63.1932694 },
+    { "lat": -17.7682767, "lon": -63.1933502 },
+    { "lat": -17.7682606, "lon": -63.1933224 },
+    { "lat": -17.7682257, "lon": -63.1933449 },
+    { "lat": -17.7681806, "lon": -63.1932676 },
+    { "lat": -17.7682094, "lon": -63.1932491 },
+    { "lat": -17.7681575, "lon": -63.1931601 },
+    { "lat": -17.7682859, "lon": -63.1930775 },
+    { "lat": -17.7683884, "lon": -63.1932443 },
+    { "lat": -17.7684043, "lon": -63.1932694 }
+  ],
+  "tags": {
+    "addr:street": "Avenida San Martín",
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "pizza",
+    "name": "Cozzolisi",
+    "source": "Geoinquietos SC"
+  }
+},
+{
+  "type": "way",
+  "id": 441312489,
+  "timestamp": "2016-09-26T13:13:36Z",
+  "version": 2,
+  "changeset": 42444951,
+  "user": "Canyonsrcool",
+  "uid": 126508,
+  "bounds": {
+    "minlat": -17.7685214,
+    "minlon": -63.1931794,
+    "maxlat": -17.7684472,
+    "maxlon": -63.1930943
+  },
+  "nodes": [
+    4390756142,
+    4390756145,
+    4390756146,
+    4390756147,
+    4390756142
+  ],
+  "geometry": [
+    { "lat": -17.7684840, "lon": -63.1931794 },
+    { "lat": -17.7685214, "lon": -63.1931542 },
+    { "lat": -17.7684855, "lon": -63.1930943 },
+    { "lat": -17.7684472, "lon": -63.1931196 },
+    { "lat": -17.7684840, "lon": -63.1931794 }
+  ],
+  "tags": {
+    "amenity": "cafe",
+    "building": "yes",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 441312491,
+  "timestamp": "2016-09-07T21:25:41Z",
+  "version": 1,
+  "changeset": 41990052,
+  "user": "BlueSombra",
+  "uid": 3242620,
+  "bounds": {
+    "minlat": -17.7688715,
+    "minlon": -63.1930265,
+    "maxlat": -17.7686852,
+    "maxlon": -63.1927988
+  },
+  "nodes": [
+    4390756148,
+    4390756149,
+    4390756150,
+    4390756151,
+    4390756152,
+    4390756148
+  ],
+  "geometry": [
+    { "lat": -17.7687780, "lon": -63.1930265 },
+    { "lat": -17.7688573, "lon": -63.1929750 },
+    { "lat": -17.7688715, "lon": -63.1929319 },
+    { "lat": -17.7687931, "lon": -63.1927988 },
+    { "lat": -17.7686852, "lon": -63.1928688 },
+    { "lat": -17.7687780, "lon": -63.1930265 }
+  ],
+  "tags": {
+    "addr:street": "Avenida San Martín",
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Pícolo",
+    "source": "Geoinquietos SC"
+  }
+},
+{
+  "type": "way",
+  "id": 441323212,
+  "timestamp": "2016-09-28T20:30:58Z",
+  "version": 2,
+  "changeset": 42504494,
+  "user": "Canyonsrcool",
+  "uid": 126508,
+  "bounds": {
+    "minlat": -17.7802788,
+    "minlon": -63.1902597,
+    "maxlat": -17.7801146,
+    "maxlon": -63.1900838
+  },
+  "nodes": [
+    4390857393,
+    4390857394,
+    4390857395,
+    4390857396,
+    4390857397,
+    4390857398,
+    4390857399,
+    4390857393
+  ],
+  "geometry": [
+    { "lat": -17.7801314, "lon": -63.1901067 },
+    { "lat": -17.7801564, "lon": -63.1900838 },
+    { "lat": -17.7802283, "lon": -63.1900907 },
+    { "lat": -17.7802240, "lon": -63.1901406 },
+    { "lat": -17.7802788, "lon": -63.1902154 },
+    { "lat": -17.7802240, "lon": -63.1902597 },
+    { "lat": -17.7801146, "lon": -63.1902457 },
+    { "lat": -17.7801314, "lon": -63.1901067 }
+  ],
+  "tags": {
+    "addr:street": "Avenida Centenario",
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Hollywood Rock Cafe",
+    "source": "Reconocimiento cartográfico 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 441335813,
+  "timestamp": "2016-09-26T13:12:59Z",
+  "version": 2,
+  "changeset": 42444951,
+  "user": "Canyonsrcool",
+  "uid": 126508,
+  "bounds": {
+    "minlat": -17.7733128,
+    "minlon": -63.1918622,
+    "maxlat": -17.7730667,
+    "maxlon": -63.1916684
+  },
+  "nodes": [
+    4377736656,
+    4390985848,
+    4390985849,
+    4390985850,
+    4390985851,
+    4377736656
+  ],
+  "geometry": [
+    { "lat": -17.7732882, "lon": -63.1917771 },
+    { "lat": -17.7733128, "lon": -63.1917655 },
+    { "lat": -17.7732712, "lon": -63.1916684 },
+    { "lat": -17.7730667, "lon": -63.1917652 },
+    { "lat": -17.7731084, "lon": -63.1918622 },
+    { "lat": -17.7732882, "lon": -63.1917771 }
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Good Chicken",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 441342286,
+  "timestamp": "2016-09-26T13:13:18Z",
+  "version": 2,
+  "changeset": 42444951,
+  "user": "Canyonsrcool",
+  "uid": 126508,
+  "bounds": {
+    "minlat": -17.7792251,
+    "minlon": -63.1889362,
+    "maxlat": -17.7791155,
+    "maxlon": -63.1888237
+  },
+  "nodes": [
+    4391045885,
+    4391045888,
+    4391046289,
+    4391046290,
+    4391045885
+  ],
+  "geometry": [
+    { "lat": -17.7792251, "lon": -63.1888507 },
+    { "lat": -17.7791401, "lon": -63.1888237 },
+    { "lat": -17.7791155, "lon": -63.1889092 },
+    { "lat": -17.7792004, "lon": -63.1889362 },
+    { "lat": -17.7792251, "lon": -63.1888507 }
+  ],
+  "tags": {
+    "addr:street": "Avenida Cañoto",
+    "amenity": "fast_food",
+    "building": "yes",
+    "name": "Maxi Chicken",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 441475067,
+  "timestamp": "2016-09-10T19:42:22Z",
+  "version": 2,
+  "changeset": 42065742,
+  "user": "bpowell1",
+  "uid": 3317733,
+  "bounds": {
+    "minlat": -17.7804958,
+    "minlon": -63.1959495,
+    "maxlat": -17.7803880,
+    "maxlon": -63.1958631
+  },
+  "nodes": [
+    4392183900,
+    4392183901,
+    4392183902,
+    4392183903,
+    4392183900
+  ],
+  "geometry": [
+    { "lat": -17.7803880, "lon": -63.1959134 },
+    { "lat": -17.7804064, "lon": -63.1958631 },
+    { "lat": -17.7804958, "lon": -63.1958992 },
+    { "lat": -17.7804774, "lon": -63.1959495 },
+    { "lat": -17.7803880, "lon": -63.1959134 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Kiosco Faby",
+    "shop": "kiosk",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 441644870,
+  "timestamp": "2016-09-26T13:13:18Z",
+  "version": 2,
+  "changeset": 42444951,
+  "user": "Canyonsrcool",
+  "uid": 126508,
+  "bounds": {
+    "minlat": -17.7736383,
+    "minlon": -63.1936284,
+    "maxlat": -17.7735381,
+    "maxlon": -63.1935627
+  },
+  "nodes": [
+    4393722978,
+    4393722982,
+    4393722983,
+    4393722984,
+    4393722985,
+    4393722978
+  ],
+  "geometry": [
+    { "lat": -17.7736161, "lon": -63.1935671 },
+    { "lat": -17.7735413, "lon": -63.1935627 },
+    { "lat": -17.7735381, "lon": -63.1936226 },
+    { "lat": -17.7736351, "lon": -63.1936284 },
+    { "lat": -17.7736383, "lon": -63.1935685 },
+    { "lat": -17.7736161, "lon": -63.1935671 }
+  ],
+  "tags": {
+    "addr:street": "Avenida Busch",
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Mario",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 441644872,
+  "timestamp": "2016-09-26T13:12:49Z",
+  "version": 2,
+  "changeset": 42444951,
+  "user": "Canyonsrcool",
+  "uid": 126508,
+  "bounds": {
+    "minlat": -17.7735270,
+    "minlon": -63.1939809,
+    "maxlat": -17.7734933,
+    "maxlon": -63.1939455
+  },
+  "nodes": [
+    4393725789,
+    4393725790,
+    4393725791,
+    4393725792,
+    4393725789
+  ],
+  "geometry": [
+    { "lat": -17.7734933, "lon": -63.1939809 },
+    { "lat": -17.7735270, "lon": -63.1939809 },
+    { "lat": -17.7735270, "lon": -63.1939455 },
+    { "lat": -17.7734933, "lon": -63.1939455 },
+    { "lat": -17.7734933, "lon": -63.1939809 }
+  ],
+  "tags": {
+    "addr:street": "Avenida Busch",
+    "amenity": "cafe",
+    "building": "yes",
+    "name": "Deny's",
+    "source": "Reconocimiento cartográfico 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 442446003,
+  "timestamp": "2026-06-17T22:33:26Z",
+  "version": 5,
+  "changeset": 184247822,
+  "user": "Kiwishaker",
+  "uid": 13124952,
+  "bounds": {
+    "minlat": -17.7681942,
+    "minlon": -63.1903117,
+    "maxlat": -17.7679881,
+    "maxlon": -63.1900455
+  },
+  "nodes": [
+    4401288149,
+    4401288150,
+    4401288151,
+    4401288152,
+    4401288148,
+    4401288149
+  ],
+  "geometry": [
+    { "lat": -17.7681942, "lon": -63.1902808 },
+    { "lat": -17.7680953, "lon": -63.1903117 },
+    { "lat": -17.7680442, "lon": -63.1902889 },
+    { "lat": -17.7679881, "lon": -63.1900887 },
+    { "lat": -17.7681279, "lon": -63.1900455 },
+    { "lat": -17.7681942, "lon": -63.1902808 }
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Creolé",
+    "source": "Actualizaciones en Bolivia. Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 442484691,
+  "timestamp": "2023-05-16T12:07:47Z",
+  "version": 3,
+  "changeset": 136166085,
+  "user": "DonRoPL",
+  "uid": 18052892,
+  "bounds": {
+    "minlat": -17.7808989,
+    "minlon": -63.1886820,
+    "maxlat": -17.7808244,
+    "maxlon": -63.1885638
+  },
+  "nodes": [
+    4401621848,
+    4401621849,
+    4401621850,
+    4401621851,
+    4401621848
+  ],
+  "geometry": [
+    { "lat": -17.7808962, "lon": -63.1886820 },
+    { "lat": -17.7808244, "lon": -63.1886802 },
+    { "lat": -17.7808271, "lon": -63.1885638 },
+    { "lat": -17.7808989, "lon": -63.1885656 },
+    { "lat": -17.7808962, "lon": -63.1886820 }
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Pollo Diez",
+    "source": "Actualizaciones en Bolivia. Reconocimiento cartográfico por KG 2016"
+  }
+},
+{
+  "type": "way",
+  "id": 442488251,
+  "timestamp": "2016-09-16T21:04:51Z",
+  "version": 2,
+  "changeset": 42214287,
+  "user": "thenodifier",
+  "uid": 4547543,
+  "bounds": {
+    "minlat": -17.7730515,
+    "minlon": -63.1938948,
+    "maxlat": -17.7729016,
+    "maxlon": -63.1937475
+  },
+  "nodes": [
+    4401675955,
+    4401675956,
+    4401675957,
+    4401675958,
+    4401675955
+  ],
+  "geometry": [
+    { "lat": -17.7730515, "lon": -63.1937944 },
+    { "lat": -17.7729414, "lon": -63.1937475 },
+    { "lat": -17.7729016, "lon": -63.1938379 },
+    { "lat": -17.7730202, "lon": -63.1938948 },
+    { "lat": -17.7730515, "lon": -63.1937944 }
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Pollo Diez",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 442488252,
+  "timestamp": "2023-09-09T01:32:47Z",
+  "version": 3,
+  "changeset": 141007243,
+  "user": "JJIglesias",
+  "uid": 2285494,
+  "bounds": {
+    "minlat": -17.7731881,
+    "minlon": -63.1941514,
+    "maxlat": -17.7729593,
+    "maxlon": -63.1937944
+  },
+  "nodes": [
+    4401675958,
+    4401675959,
+    4401675960,
+    4401675961,
+    4401675962,
+    4401675963,
+    4401675955,
+    4401675958
+  ],
+  "geometry": [
+    { "lat": -17.7730202, "lon": -63.1938948 },
+    { "lat": -17.7729593, "lon": -63.1940903 },
+    { "lat": -17.7731372, "lon": -63.1941514 },
+    { "lat": -17.7731661, "lon": -63.1940589 },
+    { "lat": -17.7731247, "lon": -63.1940447 },
+    { "lat": -17.7731881, "lon": -63.1938414 },
+    { "lat": -17.7730515, "lon": -63.1937944 },
+    { "lat": -17.7730202, "lon": -63.1938948 }
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "fixme": "name"
+  }
+},
+{
+  "type": "way",
+  "id": 442488254,
+  "timestamp": "2016-09-16T21:04:51Z",
+  "version": 2,
+  "changeset": 42214287,
+  "user": "thenodifier",
+  "uid": 4547543,
+  "bounds": {
+    "minlat": -17.7731205,
+    "minlon": -63.1945886,
+    "maxlat": -17.7730318,
+    "maxlon": -63.1944932
+  },
+  "nodes": [
+    4401675968,
+    4401675969,
+    4401675970,
+    4401675971,
+    4401675972,
+    4401675973,
+    4401675974,
+    4401675975,
+    4401675976,
+    4401675968
+  ],
+  "geometry": [
+    { "lat": -17.7730318, "lon": -63.1945737 },
+    { "lat": -17.7731066, "lon": -63.1945886 },
+    { "lat": -17.7731188, "lon": -63.1945212 },
+    { "lat": -17.7731205, "lon": -63.1945031 },
+    { "lat": -17.7731102, "lon": -63.1944959 },
+    { "lat": -17.7730964, "lon": -63.1944941 },
+    { "lat": -17.7730817, "lon": -63.1944932 },
+    { "lat": -17.7730671, "lon": -63.1944995 },
+    { "lat": -17.7730559, "lon": -63.1945077 },
+    { "lat": -17.7730318, "lon": -63.1945737 }
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "burger",
+    "name": "Q'Deli",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 442492334,
+  "timestamp": "2016-09-16T21:04:52Z",
+  "version": 2,
+  "changeset": 42214287,
+  "user": "thenodifier",
+  "uid": 4547543,
+  "bounds": {
+    "minlat": -17.7729877,
+    "minlon": -63.1952577,
+    "maxlat": -17.7728179,
+    "maxlon": -63.1951240
+  },
+  "nodes": [
+    4401725231,
+    4401725232,
+    4401725233,
+    4401725234,
+    4401725235,
+    4401725236,
+    4401725237,
+    4401725238,
+    4401725240,
+    4401725231
+  ],
+  "geometry": [
+    { "lat": -17.7729598, "lon": -63.1952577 },
+    { "lat": -17.7729877, "lon": -63.1951885 },
+    { "lat": -17.7729479, "lon": -63.1951708 },
+    { "lat": -17.7729543, "lon": -63.1951549 },
+    { "lat": -17.7728987, "lon": -63.1951302 },
+    { "lat": -17.7728929, "lon": -63.1951447 },
+    { "lat": -17.7728463, "lon": -63.1951240 },
+    { "lat": -17.7728179, "lon": -63.1951946 },
+    { "lat": -17.7729521, "lon": -63.1952543 },
+    { "lat": -17.7729598, "lon": -63.1952577 }
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "The University",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 442496762,
+  "timestamp": "2016-09-16T21:04:52Z",
+  "version": 2,
+  "changeset": 42214287,
+  "user": "thenodifier",
+  "uid": 4547543,
+  "bounds": {
+    "minlat": -17.7727120,
+    "minlon": -63.1976455,
+    "maxlat": -17.7725949,
+    "maxlon": -63.1976021
+  },
+  "nodes": [
+    4401767920,
+    4401767921,
+    4401767922,
+    4401767923,
+    4401767920
+  ],
+  "geometry": [
+    { "lat": -17.7726918, "lon": -63.1976455 },
+    { "lat": -17.7727120, "lon": -63.1976159 },
+    { "lat": -17.7725984, "lon": -63.1976021 },
+    { "lat": -17.7725949, "lon": -63.1976337 },
+    { "lat": -17.7726918, "lon": -63.1976455 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Susy",
+    "shop": "kiosk",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 442597908,
+  "timestamp": "2016-09-16T21:04:44Z",
+  "version": 2,
+  "changeset": 42214287,
+  "user": "thenodifier",
+  "uid": 4547543,
+  "bounds": {
+    "minlat": -17.7724460,
+    "minlon": -63.1997990,
+    "maxlat": -17.7723299,
+    "maxlon": -63.1997280
+  },
+  "nodes": [
+    4402741193,
+    4402741194,
+    4402741195,
+    4402741196,
+    4402741197,
+    4402741198,
+    4402741193
+  ],
+  "geometry": [
+    { "lat": -17.7724088, "lon": -63.1997990 },
+    { "lat": -17.7724292, "lon": -63.1997897 },
+    { "lat": -17.7724420, "lon": -63.1997736 },
+    { "lat": -17.7724460, "lon": -63.1997439 },
+    { "lat": -17.7723379, "lon": -63.1997280 },
+    { "lat": -17.7723299, "lon": -63.1997874 },
+    { "lat": -17.7724088, "lon": -63.1997990 }
+  ],
+  "tags": {
+    "building": "yes",
+    "name": "Despensa",
+    "shop": "kiosk",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 442597911,
+  "timestamp": "2023-09-09T01:32:47Z",
+  "version": 3,
+  "changeset": 141007243,
+  "user": "JJIglesias",
+  "uid": 2285494,
+  "bounds": {
+    "minlat": -17.7723938,
+    "minlon": -63.2002679,
+    "maxlat": -17.7723217,
+    "maxlon": -63.2001774
+  },
+  "nodes": [
+    4402741207,
+    4402741208,
+    4402741209,
+    4402741210,
+    4402741207
+  ],
+  "geometry": [
+    { "lat": -17.7723938, "lon": -63.2001874 },
+    { "lat": -17.7723339, "lon": -63.2001774 },
+    { "lat": -17.7723217, "lon": -63.2002579 },
+    { "lat": -17.7723816, "lon": -63.2002679 },
+    { "lat": -17.7723938, "lon": -63.2001874 }
+  ],
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "sandwich",
+    "name": "Pibeditos",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 442599151,
+  "timestamp": "2016-09-15T16:04:57Z",
+  "version": 2,
+  "changeset": 42177412,
+  "user": "MichNicole",
+  "uid": 1996480,
+  "bounds": {
+    "minlat": -17.7738516,
+    "minlon": -63.1911069,
+    "maxlat": -17.7737950,
+    "maxlon": -63.1910327
+  },
+  "nodes": [
+    4402750210,
+    4402750211,
+    4402750212,
+    4402750213,
+    4397700231,
+    4402750210
+  ],
+  "geometry": [
+    { "lat": -17.7738471, "lon": -63.1911069 },
+    { "lat": -17.7737950, "lon": -63.1910900 },
+    { "lat": -17.7738119, "lon": -63.1910327 },
+    { "lat": -17.7738516, "lon": -63.1910456 },
+    { "lat": -17.7738466, "lon": -63.1910628 },
+    { "lat": -17.7738471, "lon": -63.1911069 }
+  ],
+  "tags": {
+    "addr:city": "Santa Cruz de la Sierra",
+    "addr:street": "Avenida Busch",
+    "amenity": "fast_food",
+    "building": "yes",
+    "name": "Sabor Triple",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 442599152,
+  "timestamp": "2016-09-15T16:04:48Z",
+  "version": 2,
+  "changeset": 42177412,
+  "user": "MichNicole",
+  "uid": 1996480,
+  "bounds": {
+    "minlat": -17.7740483,
+    "minlon": -63.1903149,
+    "maxlat": -17.7739573,
+    "maxlon": -63.1902123
+  },
+  "nodes": [
+    4402750214,
+    4402750215,
+    4402750216,
+    4402750217,
+    4402750214
+  ],
+  "geometry": [
+    { "lat": -17.7739573, "lon": -63.1903076 },
+    { "lat": -17.7740408, "lon": -63.1903149 },
+    { "lat": -17.7740483, "lon": -63.1902196 },
+    { "lat": -17.7739649, "lon": -63.1902123 },
+    { "lat": -17.7739573, "lon": -63.1903076 }
+  ],
+  "tags": {
+    "addr:city": "Santa Cruz de la Sierra",
+    "addr:street": "Avenida Busch",
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "El Punto Y Punto",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG"
+  }
+},
+{
+  "type": "way",
+  "id": 442599153,
+  "timestamp": "2023-09-09T01:32:47Z",
+  "version": 3,
+  "changeset": 141007243,
+  "user": "JJIglesias",
+  "uid": 2285494,
+  "bounds": {
+    "minlat": -17.7740619,
+    "minlon": -63.1895814,
+    "maxlat": -17.7739937,
+    "maxlon": -63.1895200
+  },
+  "nodes": [
+    4402750218,
+    4402750219,
+    4402750220,
+    4402750221,
+    4402750218
+  ],
+  "geometry": [
+    { "lat": -17.7739937, "lon": -63.1895575 },
+    { "lat": -17.7740464, "lon": -63.1895814 },
+    { "lat": -17.7740619, "lon": -63.1895440 },
+    { "lat": -17.7740091, "lon": -63.1895200 },
+    { "lat": -17.7739937, "lon": -63.1895575 }
+  ],
+  "tags": {
+    "addr:city": "Santa Cruz de la Sierra",
+    "addr:street": "Avenida Busch",
+    "building": "yes",
+    "name": "Mini Market",
+    "shop": "kiosk"
+  }
+},
+{
+  "type": "way",
+  "id": 442603416,
+  "timestamp": "2023-09-09T01:32:47Z",
+  "version": 3,
+  "changeset": 141007243,
+  "user": "JJIglesias",
+  "uid": 2285494,
+  "bounds": {
+    "minlat": -17.7780940,
+    "minlon": -63.1895879,
+    "maxlat": -17.7780484,
+    "maxlon": -63.1895535
+  },
+  "nodes": [
+    4402785697,
+    4402785698,
+    4402785699,
+    4402785700,
+    4402785697
+  ],
+  "geometry": [
+    { "lat": -17.7780484, "lon": -63.1895776 },
+    { "lat": -17.7780884, "lon": -63.1895879 },
+    { "lat": -17.7780940, "lon": -63.1895638 },
+    { "lat": -17.7780541, "lon": -63.1895535 },
+    { "lat": -17.7780484, "lon": -63.1895776 }
+  ],
+  "tags": {
+    "addr:city": "Santa Cruz de la Sierra",
+    "addr:street": "Calle México",
+    "amenity": "cafe",
+    "building": "yes",
+    "fixme": "name"
+  }
+},
+{
+  "type": "way",
+  "id": 442655761,
+  "timestamp": "2018-08-06T23:37:06Z",
+  "version": 3,
+  "changeset": 61417954,
+  "user": "JJIglesias",
+  "uid": 2285494,
+  "bounds": {
+    "minlat": -17.7682620,
+    "minlon": -63.2003565,
+    "maxlat": -17.7681113,
+    "maxlon": -63.2001979
+  },
+  "nodes": [
+    4403219224,
+    4403219225,
+    4403219226,
+    4403219227,
+    4403219224
+  ],
+  "geometry": [
+    { "lat": -17.7681861, "lon": -63.2003565 },
+    { "lat": -17.7681113, "lon": -63.2002829 },
+    { "lat": -17.7681872, "lon": -63.2001979 },
+    { "lat": -17.7682620, "lon": -63.2002715 },
+    { "lat": -17.7681861, "lon": -63.2003565 }
+  ],
+  "tags": {
+    "addr:city": "Santa Cruz de la Sierra",
+    "addr:street": "Tercer Anillo Interno",
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Pollos Beijing",
+    "source": "Reconocimiento cartográfico de campo 2016 por KG."
+  }
+},
+{
+  "type": "way",
+  "id": 442655766,
+  "timestamp": "2018-08-06T23:30:30Z",
+  "version": 3,
+  "changeset": 61417892,
+  "user": "JJIglesias",
+  "uid": 2285494,
+  "bounds": {
+    "minlat": -17.7676518,
+    "minlon": -63.1996664,
+    "maxlat": -17.7675288,
+    "maxlon": -63.1995399
+  },
+  "nodes": [
+    4403219235,
+    4403219242,
+    4403219243,
+    4403219241,
+    4403219235
+  ],
+  "geometry": [
+    { "lat": -17.7675690, "lon": -63.1996664 },
+    { "lat": -17.7675288, "lon": -63.1996217 },
+    { "lat": -17.7676096, "lon": -63.1995399 },
+    { "lat": -17.7676518, "lon": -63.1995850 },
+    { "lat": -17.7675690, "lon": -63.1996664 }
+  ],
+  "tags": {
+    "addr:city": "Santa Cruz de la Sierra",
+    "addr:street": "Tercer Anillo Interno",
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Shawarma Beirut"
+  }
+}
+
+  ]
+}

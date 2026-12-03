@@ -39,7 +39,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 3.3 Identificar establecimientos reales | 🔄 | Lista de establecimientos verificada en campo. |
 | 3.4 Recolectar coordenadas y atributos | ⏳ | Coordenadas EPSG:4326 y atributos por establecimiento. |
 | 3.5 Recolectar fotografías | ⏳ | Fotografías reducidas asociadas a cada establecimiento. |
-| 3.6 Validar información | ⏳ | Datos revisados y sin inconsistencias. |
+| 3.6 Validar información | 🔄 | Datos revisados y sin inconsistencias. |
 
 ## Fase 4 — Digitalización SIG 🔄
 
