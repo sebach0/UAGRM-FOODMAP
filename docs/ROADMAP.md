@@ -41,11 +41,11 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 3.5 Recolectar fotografías | ⏳ | Fotografías reducidas asociadas a cada establecimiento. |
 | 3.6 Validar información | ⏳ | Datos revisados y sin inconsistencias. |
 
-## Fase 4 — Digitalización SIG ⏳
+## Fase 4 — Digitalización SIG 🔄
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
-| 4.1 Configurar sistemas de coordenadas | ⏳ | Proyecto QGIS con EPSG:4326 y EPSG:32720 configurados. |
+| 4.1 Configurar sistemas de coordenadas | ✅ | Proyecto QGIS con EPSG:4326 y EPSG:32720 configurados. |
 | 4.2 Digitalizar puntos | ⏳ | Capa de establecimientos (Point). |
 | 4.3 Digitalizar polígonos | ⏳ | Capas de zonas y superficies de establecimientos (MultiPolygon), geometrías válidas. |
 | 4.4 Digitalizar senderos | ⏳ | Capa de senderos (LineString). |

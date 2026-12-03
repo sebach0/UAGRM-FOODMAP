@@ -97,9 +97,13 @@ docker compose down           # detener (los datos persisten en el volumen postg
 >
 > Pruebas del backend: `docker compose exec backend python manage.py test`.
 
+### Proyecto QGIS
+
+Abrir `gis/qgis/uagrm_foodmap.qgs` con QGIS 3.44 o posterior. SRC del proyecto: EPSG:32720 (metros); las capas se almacenan en EPSG:4326. Usa rutas relativas, así que funciona en cualquier equipo con el repositorio clonado. El archivo `uagrm_foodmap_attachments.zip` debe quedar junto al `.qgs`. Estilo de los predios: `gis/qgis/estilos/predios.qml`.
+
 ## Estado del proyecto
 
-Fase 2 — Inicialización del proyecto: completada (los tres servicios validados con Docker). Fase 3 — Levantamiento de información: en curso. Ver [docs/PROGRESS.md](docs/PROGRESS.md) y [docs/ROADMAP.md](docs/ROADMAP.md).
+Fase 2 — Inicialización del proyecto: completada (los tres servicios validados con Docker). Fase 3 — Levantamiento de información: en curso. Fase 4 — Digitalización SIG: en curso (4.1 completada). Ver [docs/PROGRESS.md](docs/PROGRESS.md) y [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Fuentes de datos y licencias
 

@@ -470,4 +470,50 @@ Node 26.13.0 cumple todos los requisitos.
   - Horario del sábado de MOD-008: el usuario confirmó que abre los sábados, pero falta la hora (queda en observaciones). MOD-005 confirmado: no ofrece desayunos; su horario 18:00–23:00 se mantiene.
   - Oferta y ambientes (3.4): sin datos.
   - Lista de pistas de OSM (PC) para el control cruzado.
-- Aprobación del usuario: correcciones y columna `sector` aprobadas. Commit pendiente de autorización.
+- Aprobación del usuario: correcciones y columna `sector` aprobadas. Commit y push a `origin/main` autorizados (`42da8b9`).
+
+---
+
+## Tarea 4.1 — Configurar sistemas de coordenadas (proyecto QGIS) ✅
+
+**Fecha:** 2026-12-02 · **Equipo:** PC de escritorio (QGIS 3.44.16 'Solothurn', instalado con OSGeo4W). El usuario hizo la configuración en QGIS con guía paso a paso; el asistente revisó el `.qgs` y verificó las mediciones con PostGIS.
+
+### Decisiones aprobadas (ADR-34)
+
+- SRC del **proyecto**: EPSG:32720 (WGS 84 / UTM zona 20S), para digitalizar y medir en metros. Las **capas** conservan su SRC: predios en EPSG:4326; mapas base XYZ en EPSG:3857. QGIS reproyecta al vuelo (todos usan el datum WGS 84: no se requiere transformación de datum).
+- Formato `.qgs` (XML) en lugar de `.qgz` (ZIP), con **rutas relativas**.
+
+- Implementado:
+  - `gis/qgis/uagrm_foodmap.qgs`:
+    - SRC del proyecto `EPSG:32720`; elipsoide `EPSG:7030` (WGS 84); unidades de distancia `meters` y de área `m2`; coordenadas mostradas en metros; `Absolute=false`.
+    - Capas: `predios_osm` (`../processed/predios_osm.geojson`, EPSG:4326), `Esri World Imagery` y `OpenStreetMap` (XYZ, EPSG:3857; OSM desactivada, al fondo).
+    - Metadatos del proyecto: título "UAGRM FoodMap — Proyecto SIG", autor, resumen y atribución. Metadatos de la capa de predios: licencia "ODbL 1.0" y derechos "© colaboradores de OpenStreetMap".
+  - `gis/qgis/uagrm_foodmap_attachments.zip`: base de estilos del proyecto. El `.qgs` la referencia como `attachment:///…_styles.db`; se versiona junto con él.
+  - `gis/qgis/estilos/predios.qml`: borde rojo de 0,6 mm sin relleno; etiquetas del campo `zona` con búfer blanco.
+  - Eliminado `gis/qgis/.gitkeep` (la carpeta ya tiene contenido).
+  - ADR-34; README (sección "Proyecto QGIS").
+- Incidencias durante la configuración:
+  - El primer guardado quedó como `.qgz`, porque el desplegable "Tipo" estaba en su valor por defecto. Se volvió a guardar como `.qgs` y el usuario eliminó el `.qgz`.
+  - El estilo se exportó en `gis/qgis/` y se movió a `gis/qgis/estilos/`. El `.qgs` no referencia el `.qml` (el estilo va también embebido), así que moverlo no rompe nada.
+  - Los metadatos de proyecto de QGIS 3.44 no tienen sección de licencias (solo los de capa). La licencia quedó en la capa de predios y la atribución, en el resumen del proyecto.
+- Revisión del `.qgs` (asistente):
+  - Ninguna credencial. Fin de línea LF.
+  - La cabecera registra `saveUserFull` (nombre del autor; QGIS lo escribe al guardar).
+  - `ProjectGpsSettings` guarda una ruta absoluta (`D:\Workspace\…\predios_osm.geojson`) aunque las rutas sean relativas. Es un comportamiento de QGIS, solo afecta a la digitalización con GPS conectado y no impide abrir el proyecto en otro equipo.
+- Probado (verificación de mediciones, CAM):
+  - QGIS, herramienta Identificar sobre CAM: área elipsoidal **119 992 m²**, perímetro elipsoidal **1442 m**, área "cartesiana" **1e-05 grados²**; 1 parte, 43 vértices (42 + cierre).
+  - PostGIS (`docker compose up -d db`), leyendo el GeoJSON:
+
+    | Zona | `ST_Area` en 4326 (grados²) | UTM 32720 (m²) | Elipsoide, `geography` (m²) | Diferencia |
+    |---|---|---|---|---|
+    | CAM | 1,022e-05 | 119 898 | **119 992** | +95 m² (+0,079 %) |
+    | MOD | 2,963e-05 | 347 430 | 347 704 | +274 m² (+0,079 %) |
+    | VAL | 2,972e-05 | 348 628 | 348 905 | +277 m² (+0,079 %) |
+
+  - Perímetros (UTM / elipsoide): CAM 1441 / 1442 m; MOD 3402 / 3404 m; VAL 2427 / 2428 m.
+  - **QGIS y PostGIS coinciden** en el área elipsoidal de CAM (119 992 m²) y en su perímetro (1442 m).
+  - La diferencia entre el elipsoide y UTM (+0,079 % en las tres zonas) coincide con la predicha por el factor de escala UTM en los centroides. Los centroides están a unos 15–21 km del meridiano central (−63°); con k ≈ 0,999605 la proyección reduce las áreas en 1/k² − 1 ≈ 0,079 %.
+  - Errores propios corregidos:
+    - El asistente predijo que el área "cartesiana" de QGIS coincidiría con la UTM de PostGIS. QGIS la calcula en el SRC **de la capa** (4326), por eso sale en grados². Esto confirma el ADR-02: medir siempre en un SRC proyectado (32720) o sobre el elipsoide.
+    - Primer intento de la consulta: `to_char` con `FM` y `EEEE` no es compatible en PostgreSQL. Se corrigió el formato.
+- Aprobación del usuario: plan (EPSG:32720 y `.qgs`) aprobado. Commit pendiente de autorización.
