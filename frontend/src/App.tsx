@@ -1,18 +1,23 @@
+import { useState } from 'react'
 import AppHeader from './features/layout/AppHeader'
+import { ZONA_INICIAL, type ZonaSeleccion } from './features/map/mapConfig'
 import MapView from './features/map/MapView'
 import SidePanel from './features/panel/SidePanel'
 
 // Estructura de la aplicación (diseño de la tarea 6.1, docs/planning/diseno_interfaz.md).
 function App() {
+  // Zona elegida en el encabezado; el mapa la usa para encuadrar y filtrar (tarea 6.5).
+  const [zona, setZona] = useState<ZonaSeleccion>(ZONA_INICIAL)
+
   return (
     <div className="flex h-svh flex-col">
-      <AppHeader />
+      <AppHeader zona={zona} onCambioZona={setZona} />
       {/* relative: en móvil el panel se superpone al mapa desde abajo. */}
       <div className="relative flex min-h-0 flex-1">
         <SidePanel />
         {/* Leaflet necesita una altura explícita: el mapa ocupa el resto del espacio. */}
         <main className="min-w-0 flex-1">
-          <MapView />
+          <MapView zona={zona} />
         </main>
       </div>
     </div>

@@ -125,7 +125,7 @@ La leyenda también es el **control de capas**: cada grupo tiene su casilla para
 | Leyenda y capas | Arriba a la derecha; abierta en escritorio, plegada en móvil | 6.1 (leyenda), 6.2 (capas) |
 | Escala métrica | Abajo a la izquierda, sin unidades imperiales | 6.1 |
 | Atribución | Abajo a la derecha. OSM siempre; Esri cuando se muestran las superficies (ADR-36) | 6.1, 6.4 |
-| Selector de zona | Encabezado: Todas · Módulos · Campo · Vallecitos. Centra el mapa en el predio y filtra la lista | 6.5 |
+| Selector de zona | Encabezado: Todas · Módulos · Campo · Vallecitos. Centra el mapa en el predio y filtra sus capas; la zona elegida se resalta y las otras se atenúan. Si la zona no tiene establecimientos, lo avisa | 6.5 (mapa), 6.6 (lista del panel) |
 
 ## 6. Estados de la interfaz
 

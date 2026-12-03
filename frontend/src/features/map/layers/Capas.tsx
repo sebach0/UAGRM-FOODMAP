@@ -1,9 +1,10 @@
 import type { Feature, Geometry, Point } from 'geojson'
-import { divIcon, type LatLng, marker } from 'leaflet'
+import { divIcon, type LatLng, marker, type PathOptions } from 'leaflet'
 import { GeoJSON, Pane } from 'react-leaflet'
 import { ESTILO_SENDERO, ESTILO_ZONA, estiloDeCategoria, estiloSuperficie, TRAZOS_ICONO } from '../symbology'
 import type { CategoriaCodigo } from '../symbology'
-import type { EstablecimientoProps, Establecimientos, SenderoProps, Senderos, SuperficieProps, Superficies, Zonas } from './tipos'
+import type { ZonaSeleccion } from '../mapConfig'
+import type { EstablecimientoProps, Establecimientos, SenderoProps, Senderos, SuperficieProps, Superficies, ZonaProps, Zonas } from './tipos'
 
 // Capas del mapa (tarea 6.2). La simbología está en symbology.ts (diseño de la
 // tarea 6.1). La interacción (tooltip, clic que abre la ficha) es de la 6.4.
@@ -18,10 +19,28 @@ const Z_INDEX = { zonas: 410, senderos: 420, superficies: 430 } as const
 const ATRIBUCION_SUPERFICIES = 'Superficies: trazadas sobre Esri World Imagery'
 const ATRIBUCION_OSM_DATOS = 'Zonas y senderos: OSM (ODbL)'
 
-export function CapaZonas({ datos }: { datos: Zonas }) {
+// `filtro` identifica el subconjunto de datos (la zona elegida, tarea 6.5).
+// GeoJSON de react-leaflet no redibuja si cambian los datos: se usa como key
+// del GeoJSON para recrearlo. La key va en el GeoJSON y no en el Pane, porque
+// React crea el componente nuevo antes de quitar el viejo y Leaflet no admite
+// dos panes con el mismo nombre.
+
+// Zonas: se dibujan las tres siempre (contexto). La elegida en el selector va
+// con el contorno más grueso y las demás atenuadas (tarea 6.5).
+export function CapaZonas({ datos, seleccion }: { datos: Zonas; seleccion: ZonaSeleccion }) {
+  const estilo = (feature?: Feature<Geometry, ZonaProps>): PathOptions => {
+    const codigo = feature?.properties.zona
+    // className fija por zona: permite identificar cada contorno en el navegador.
+    const base = { ...ESTILO_ZONA, className: `zona-${codigo}` }
+    // Siempre se dan los tres valores: setStyle de Leaflet mezcla con el estilo
+    // anterior, y una zona que deja de estar atenuada conservaría el punteado.
+    const normal = { ...base, opacity: 1, dashArray: undefined }
+    if (seleccion === 'TODAS') return normal
+    return codigo === seleccion ? { ...normal, weight: 3.5 } : { ...base, opacity: 0.35, dashArray: '6 6' }
+  }
   return (
     <Pane name="zonas" style={{ zIndex: Z_INDEX.zonas }}>
-      <GeoJSON data={datos} style={ESTILO_ZONA} attribution={ATRIBUCION_OSM_DATOS} interactive={false} />
+      <GeoJSON data={datos} style={estilo} attribution={ATRIBUCION_OSM_DATOS} interactive={false} />
     </Pane>
   )
 }
@@ -31,10 +50,10 @@ function estiloSendero(feature?: Feature<Geometry, SenderoProps>) {
   return ESTILO_SENDERO[feature?.properties.tipo ?? 'peatonal']
 }
 
-export function CapaSenderos({ datos }: { datos: Senderos }) {
+export function CapaSenderos({ datos, filtro }: { datos: Senderos; filtro: string }) {
   return (
     <Pane name="senderos" style={{ zIndex: Z_INDEX.senderos }}>
-      <GeoJSON data={datos} style={estiloSendero} attribution={ATRIBUCION_OSM_DATOS} interactive={false} />
+      <GeoJSON key={filtro} data={datos} style={estiloSendero} attribution={ATRIBUCION_OSM_DATOS} interactive={false} />
     </Pane>
   )
 }
@@ -44,9 +63,10 @@ interface CapaSuperficiesProps {
   // Categoría de cada establecimiento por código: la capa de superficies no la
   // trae, se obtiene de la capa de establecimientos (unión por `codigo`).
   categorias: ReadonlyMap<string, CategoriaCodigo>
+  filtro: string
 }
 
-export function CapaSuperficies({ datos, categorias }: CapaSuperficiesProps) {
+export function CapaSuperficies({ datos, categorias, filtro }: CapaSuperficiesProps) {
   const estilo = (feature?: Feature<Geometry, SuperficieProps>) => {
     const codigo = feature?.properties.codigo ?? ''
     const categoria = categorias.get(codigo)
@@ -56,10 +76,10 @@ export function CapaSuperficies({ datos, categorias }: CapaSuperficiesProps) {
   }
   return (
     <Pane name="superficies" style={{ zIndex: Z_INDEX.superficies }}>
-      {/* key: GeoJSON de react-leaflet no vuelve a calcular el estilo si solo
-          cambian los datos de la función; al llegar las categorías se recrea. */}
+      {/* key: se recrea al cambiar la zona o al llegar las categorías (el
+          estilo depende de ellas y GeoJSON no lo recalcula solo). */}
       <GeoJSON
-        key={categorias.size}
+        key={`${filtro}-${categorias.size}`}
         data={datos}
         style={estilo}
         attribution={ATRIBUCION_SUPERFICIES}
@@ -93,6 +113,6 @@ function marcadorEstablecimiento(feature: Feature<Point, EstablecimientoProps>, 
   return marker(latlng, { icon: iconoEstablecimiento(categoria), title: titulo, alt: titulo })
 }
 
-export function CapaEstablecimientos({ datos }: { datos: Establecimientos }) {
-  return <GeoJSON data={datos} pointToLayer={marcadorEstablecimiento} />
+export function CapaEstablecimientos({ datos, filtro }: { datos: Establecimientos; filtro: string }) {
+  return <GeoJSON key={filtro} data={datos} pointToLayer={marcadorEstablecimiento} />
 }

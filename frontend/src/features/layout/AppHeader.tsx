@@ -1,9 +1,15 @@
 import ApiStatus from '../health/ApiStatus'
+import type { ZonaSeleccion } from '../map/mapConfig'
 import ZoneSelector from './ZoneSelector'
 
 // Encabezado (diseño de la tarea 6.1): nombre, selector de zona y estado.
 // En móvil el selector baja a una segunda fila para que los botones no se aprieten.
-export default function AppHeader() {
+interface AppHeaderProps {
+  zona: ZonaSeleccion
+  onCambioZona: (zona: ZonaSeleccion) => void
+}
+
+export default function AppHeader({ zona, onCambioZona }: AppHeaderProps) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-emerald-700 px-4 py-2 text-white">
       <h1 className="text-lg font-bold">
@@ -13,7 +19,7 @@ export default function AppHeader() {
         </span>
       </h1>
       <div className="order-last w-full sm:order-none sm:w-auto">
-        <ZoneSelector />
+        <ZoneSelector valor={zona} onCambio={onCambioZona} />
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {/* El estado de la API es información técnica: en móvil se oculta. */}

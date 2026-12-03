@@ -967,3 +967,56 @@ Ajuste al implementar: la paleta de categorías quedó en `symbology.ts` y no co
 - Observación para tareas siguientes: con el zoom inicial los 5 locales de la Avenida Busch (MOD-001 a 005) se superponen. Se puede resolver en la 6.4 (resaltado) o con un agrupamiento, que requeriría una dependencia nueva y su aprobación.
 - Aprobación del usuario: plan, reparto 6.2/6.4 y opción A aprobados.
 
+---
+
+## Tarea 6.5 — Implementar selector de zonas ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (el frontend corre sin Docker).
+
+### Situación inicial
+
+El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **Campo Universitario no tiene establecimientos relevados** (MOD 11, VAL 2, CAM 0), así que su vista queda vacía y hay que decirlo.
+
+### Decisiones aprobadas
+
+1. La zona elegida vive en `App` y llega por props al encabezado y al mapa (sin librería de estado).
+2. Encuadre con márgenes para que el predio no quede bajo los controles: 56 px abajo en móvil (hoja plegada) y ~250 px a la derecha en escritorio (leyenda).
+3. El panel no se filtra: su lista es la maqueta ficticia; filtrar por zona es de la 6.6, con los datos de la API.
+4. Mover el mapa a mano no cambia el selector.
+5. La zona no se guarda en la URL (posible mejora: `?zona=CAM` para compartir un enlace).
+6. Sin dependencias nuevas.
+
+### Implementación
+
+- `mapConfig.ts`: tipos `ZonaSeleccion` y `Limites`, zona inicial `MOD` y `limitesDe()`, que para "Todas" calcula el rectángulo de los tres predios.
+- `ZoneSelector.tsx`: controlado por props (botones de radio: con teclado se cambia con las flechas).
+- `layers/EncuadreZona.tsx`: usa la instancia de Leaflet (`useMap`). Al abrir la página encuadra sin animación; en cada cambio, `flyToBounds` de 0,8 s, o sin animación si el sistema pide reducir el movimiento.
+- `MapView.tsx`: filtra senderos y establecimientos por su atributo `zona`, y superficies por el prefijo del código (`MOD-001` → `MOD`, formato que garantizan el validador y el modelo de la 5.1). Las cantidades de la leyenda son las visibles. Aviso "No hay establecimientos relevados en …" (`role="status"`) cuando la zona no tiene ninguno.
+- `Capas.tsx`: los tres contornos siempre visibles; el elegido más grueso (3,5 px) y los otros atenuados y punteados. Cada capa recibe `filtro` (la zona) como `key` de su `GeoJSON`, para redibujarse con los datos filtrados.
+
+### Errores encontrados y corregidos durante las pruebas
+
+- **La aplicación se desmontaba al elegir "Todas".** La `key` estaba en el componente de la capa: React crea el nuevo antes de quitar el viejo, y Leaflet no admite dos *panes* con el mismo nombre ("A pane with this name already exists"). Además, tres capas hermanas tenían la misma `key`. Se movió la `key` al `GeoJSON` de dentro del *pane*.
+- **El contorno elegido quedaba punteado.** `setStyle` de Leaflet mezcla el estilo nuevo con el anterior: una zona que dejaba de estar atenuada conservaba el punteado. Ahora cada estilo fija siempre ancho, opacidad y punteado.
+
+### Evidencias
+
+- `tsc -b`, `oxlint` y `npm run build` (81 módulos): sin errores.
+- Pruebas en Edge sin interfaz por el protocolo de depuración (clics y teclas reales), en escritorio (1366 × 800) y móvil (390 × 844):
+
+| Zona | Marcadores | Senderos | Superficies | Aviso | Predio completo y visible (sin leyenda ni hoja encima) |
+|---|---|---|---|---|---|
+| Módulos (inicial) | 11 | 222 | 11 | — | sí |
+| Todas | 13 | 349 | 13 | — | sí |
+| Campo | 0 | 103 | 0 | "No hay establecimientos relevados en Campo Universitario." | sí |
+| Vallecitos | 2 | 24 | 2 | — | sí |
+
+  - Cantidades iguales en escritorio y móvil; la leyenda muestra las mismas.
+  - Teclado: foco en "Módulos" y flecha derecha → "Campo", con el mismo resultado.
+  - Con Vallecitos elegido, apagar y prender senderos: 0 y 24 tramos.
+  - Estilo de los contornos tras cada cambio (MOD → CAM → VAL → Todas → MOD): el elegido con 3,5 px, opacidad 1 y sin punteado; los otros, 2,5 px, opacidad 0,35 y punteados; en "Todas", los tres normales.
+  - Consola del navegador: solo el error esperado de la API (el backend no corre en la laptop).
+- No probado: el modo "reducir movimiento" (no se emuló esa preferencia del sistema).
+- Nota sobre las pruebas: el script cierra ahora Edge con todos sus procesos y usa un perfil nuevo en cada corrida; antes quedaban procesos con el mismo puerto y la consola mostraba mensajes de corridas anteriores.
+- Aprobación del usuario: plan y decisiones 1–6 aprobados.
+

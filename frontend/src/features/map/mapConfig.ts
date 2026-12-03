@@ -1,20 +1,25 @@
-import type { LatLngBoundsExpression } from 'leaflet'
 
 // Leaflet usa el orden [latitud, longitud] (GeoJSON usa [longitud, latitud]).
 
 export type ZonaCodigo = 'MOD' | 'CAM' | 'VAL'
 
+// Lo que se elige en el selector de zona (tarea 6.5).
+export type ZonaSeleccion = ZonaCodigo | 'TODAS'
+
+// Rectángulo [[sur, oeste], [norte, este]] en grados (EPSG:4326).
+export type Limites = [[number, number], [number, number]]
+
 export interface ZonaVista {
   codigo: ZonaCodigo
   nombre: string
   nombreCorto: string
-  // Rectángulo que contiene el predio: [[sur, oeste], [norte, este]].
-  limites: LatLngBoundsExpression
+  // Rectángulo que contiene el predio.
+  limites: Limites
 }
 
 // Extensión de cada predio, calculada a partir de gis/geojson/zonas.geojson
 // (OpenStreetMap, tarea 4.7) y redondeada a 4 decimales hacia afuera (~11 m).
-// La usa el selector de zonas (diseño en la tarea 6.1, funcionamiento en la 6.5).
+// La usa el selector de zonas (tarea 6.5) para encuadrar el mapa.
 export const ZONAS: readonly ZonaVista[] = [
   { codigo: 'MOD', nombre: 'Módulos universitarios', nombreCorto: 'Módulos', limites: [[-17.7792, -63.1990], [-17.7689, -63.1908]] },
   { codigo: 'CAM', nombre: 'Campo Universitario', nombreCorto: 'Campo', limites: [[-17.7798, -63.1934], [-17.7750, -63.1900]] },
@@ -24,7 +29,19 @@ export const ZONAS: readonly ZonaVista[] = [
 // Vista inicial: los Módulos, donde están 11 de los 13 establecimientos
 // relevados. Vallecitos queda a ~10 km: con los tres predios a la vez los
 // establecimientos se verían demasiado pequeños.
-export const INITIAL_BOUNDS: LatLngBoundsExpression = ZONAS[0].limites
+export const ZONA_INICIAL: ZonaSeleccion = 'MOD'
+
+// "Todas": el rectángulo que contiene los tres predios.
+const LIMITES_TODAS: Limites = [
+  [Math.min(...ZONAS.map((z) => z.limites[0][0])), Math.min(...ZONAS.map((z) => z.limites[0][1]))],
+  [Math.max(...ZONAS.map((z) => z.limites[1][0])), Math.max(...ZONAS.map((z) => z.limites[1][1]))],
+]
+
+export function limitesDe(seleccion: ZonaSeleccion): Limites {
+  return seleccion === 'TODAS' ? LIMITES_TODAS : (ZONAS.find((z) => z.codigo === seleccion) ?? ZONAS[0]).limites
+}
+
+export const INITIAL_BOUNDS: Limites = limitesDe(ZONA_INICIAL)
 
 // Mapa base de OpenStreetMap (proyección EPSG:3857, la que usa Leaflet por defecto).
 // La atribución es obligatoria según la licencia ODbL de OpenStreetMap.
