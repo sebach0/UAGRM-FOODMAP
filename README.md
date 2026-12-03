@@ -99,7 +99,9 @@ docker compose down           # detener (los datos persisten en el volumen postg
 
 ### Proyecto QGIS
 
-Abrir `gis/qgis/uagrm_foodmap.qgs` con QGIS 3.44 o posterior. SRC del proyecto: EPSG:32720 (metros); las capas se almacenan en EPSG:4326. Usa rutas relativas, así que funciona en cualquier equipo con el repositorio clonado. El archivo `uagrm_foodmap_attachments.zip` debe quedar junto al `.qgs`. Estilos: `gis/qgis/estilos/predios.qml` y `gis/qgis/estilos/establecimientos.qml`.
+Abrir `gis/qgis/uagrm_foodmap.qgs` con QGIS 3.44 o posterior. SRC del proyecto: EPSG:32720 (metros); las capas se almacenan en EPSG:4326. Usa rutas relativas, así que funciona en cualquier equipo con el repositorio clonado. El archivo `uagrm_foodmap_attachments.zip` debe quedar junto al `.qgs`. Estilos: `gis/qgis/estilos/predios.qml`, `establecimientos.qml` y `superficies_establecimientos.qml`.
+
+Las superficies de los establecimientos (`gis/processed/superficies_establecimientos.geojson`) se digitalizan y editan directamente en QGIS sobre Esri World Imagery. Al exportar, usar la opción `RFC7946=YES`. Cada polígono indica su `criterio` (contorno visible o estimado) y su `confianza`.
 
 La capa de establecimientos (`gis/processed/establecimientos.geojson`) se **genera** desde `gis/raw/levantamiento/establecimientos.csv`. Los cambios se hacen en el CSV, no en QGIS. Para regenerarla (valida antes de convertir):
 
@@ -118,7 +120,8 @@ Fase 2 — Inicialización del proyecto: completada (los tres servicios validado
 
 ## Fuentes de datos y licencias
 
-- **Mapa base y límites de los predios:** © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia [ODbL 1.0](https://opendatacommons.org/licenses/odbl/). La capa derivada `gis/processed/predios_osm.geojson` se distribuye bajo la misma licencia. Detalle en [docs/planning/delimitacion_predios.md](docs/planning/delimitacion_predios.md).
+- **Mapa base y límites de los predios:** © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia [ODbL 1.0](https://opendatacommons.org/licenses/odbl/). La capa derivada `gis/processed/predios_osm.geojson` se distribuye bajo la misma licencia.
+- **Imagen satelital (digitalización de superficies y verificación de ubicaciones):** Esri World Imagery — Esri, Maxar, Earthstar Geographics y la comunidad de usuarios de SIG. Se usa para trazar contornos con fines académicos, según el permiso de Esri de "trazar elementos para crear datos vectoriales". La imagen no se redistribuye (ver ADR-36). Detalle en [docs/planning/delimitacion_predios.md](docs/planning/delimitacion_predios.md).
 - **Establecimientos:** datos propios del levantamiento en campo (fase 3); aún no recolectados.
 
 ## Documentación

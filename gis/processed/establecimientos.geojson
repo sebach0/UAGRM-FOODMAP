@@ -239,13 +239,13 @@
         "tipo_oferta": null,
         "atiende_vacaciones": false,
         "estado_validacion": "pendiente",
-        "observaciones": "Atiende también los sábados (cartel de horarios en la puerta, confirmado por el usuario); horario del sábado sin dato"
+        "observaciones": "Atiende también los sábados (cartel de horarios en la puerta, confirmado por el usuario); horario del sábado sin dato Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.776140, -63.196075. Corrección tomada en EPSG:32720 (E 479234.11, N 8034561.58) y transformada a EPSG:4326 con PostGIS; desplazamiento 19.3 m."
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -63.196075,
-          -17.77614
+          -63.195913,
+          -17.776219
         ]
       }
     },
@@ -301,13 +301,13 @@
         "tipo_oferta": null,
         "atiende_vacaciones": false,
         "estado_validacion": "pendiente",
-        "observaciones": "Sin nombre visible; en campo se identificó como \"Cafeteria-1\"; código de campo MODH-001"
+        "observaciones": "Sin nombre visible; en campo se identificó como \"Cafeteria-1\"; código de campo MODH-001 Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.769695, -63.191818. Corrección tomada en EPSG:32720 (E 479666.44, N 8035292.09) y transformada a EPSG:4326 con PostGIS; desplazamiento 8.4 m."
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -63.191818,
-          -17.769695
+          -63.191827,
+          -17.76962
         ]
       }
     },
@@ -332,13 +332,13 @@
         "tipo_oferta": null,
         "atiende_vacaciones": false,
         "estado_validacion": "pendiente",
-        "observaciones": "Código de campo MODH-002; Nombre según el cartel (foto MOD-011_01); en campo se anotó \"FIT-BAR\""
+        "observaciones": "Código de campo MODH-002; Nombre según el cartel (foto MOD-011_01); en campo se anotó \"FIT-BAR\" Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.769957, -63.192162. Corrección tomada en EPSG:32720 (E 479641.96, N 8035272.78) y transformada a EPSG:4326 con PostGIS; desplazamiento 21.0 m."
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -63.192162,
-          -17.769957
+          -63.192058,
+          -17.769795
         ]
       }
     },
@@ -363,13 +363,13 @@
         "tipo_oferta": null,
         "atiende_vacaciones": false,
         "estado_validacion": "pendiente",
-        "observaciones": null
+        "observaciones": "Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.699015, -63.148094. Corrección tomada en EPSG:32720 (E 484286.06, N 8043119.66) y transformada a EPSG:4326 con PostGIS; desplazamiento 15.6 m."
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -63.148094,
-          -17.699015
+          -63.148188,
+          -17.698906
         ]
       }
     },
@@ -394,13 +394,13 @@
         "tipo_oferta": null,
         "atiende_vacaciones": false,
         "estado_validacion": "pendiente",
-        "observaciones": "Sin nombre visible; en campo se identificó como \"Comedor 1\""
+        "observaciones": "Sin nombre visible; en campo se identificó como \"Comedor 1\" Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.697996, -63.147976. Corrección tomada en EPSG:32720 (E 484322.64, N 8043222.07) y transformada a EPSG:4326 con PostGIS; desplazamiento 14.3 m."
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -63.147976,
-          -17.697996
+          -63.147842,
+          -17.69798
         ]
       }
     }

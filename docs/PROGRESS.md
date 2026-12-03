@@ -585,4 +585,63 @@ Node 26.13.0 cumple todos los requisitos.
   - La simbología conserva la categoría vacía "todos los demás valores", que agrega QGIS por defecto (oculta en el proyecto, sin elementos). No afecta.
   - `ProjectGpsSettings` del `.qgs` ahora apunta a la ruta absoluta de `establecimientos.geojson`. Es el mismo comportamiento de QGIS documentado en la 4.1.
   - Error propio: el asistente indicó al usuario un orden equivocado de los locales sobre la acera (001, 003, 002…). El orden correcto, por latitud, es 001 → 005. Se corrigió antes de aplicar los cambios.
-- Aprobación del usuario: plan y decisiones aprobados; corrección de MOD-001 a MOD-005 aprobada por el usuario con evidencia visual. Commit pendiente de autorización.
+- Aprobación del usuario: plan y decisiones aprobados; corrección de MOD-001 a MOD-005 aprobada por el usuario con evidencia visual. Commit y push a `origin/main` autorizados (`46fd98f`).
+
+---
+
+## Tarea 4.3 — Digitalizar polígonos (zonas y superficies de establecimientos) ✅
+
+**Fecha:** 2026-12-02 · **Equipo:** PC de escritorio (QGIS 3.44.16 + PostGIS en Docker). Los polígonos los digitalizó el usuario en QGIS; el asistente guió, actualizó los atributos y validó.
+
+### Decisiones aprobadas (ADR-36)
+
+1. Imagen: **Esri World Imagery** (opción A). Se revisaron los términos. Según fuentes secundarias (wiki de OSM, blog de Esri), Esri otorga un derecho no exclusivo de usar World Imagery para *trazar elementos al crear datos vectoriales*; ese permiso se difundió para OSM, y los términos vigentes no pudieron leerse directamente. Uso académico con atribución; riesgo documentado. Se descartó la opción B (digitalizar en OSM con la cuenta del usuario).
+2. Polígono solo para contornos identificables; el resto, estimado y etiquetado (ver 4 y 5).
+3. Formato GeoJSON editado en QGIS (no GeoPackage), exportado con `RFC7946=YES`.
+4. **Zonas = `predios_osm.geojson`, sin cambios** (MultiPolygon válido, verificado en la 3.1).
+5. Cuando se vio que se habían dibujado polígonos de locales no visibles, el usuario eligió la **opción B**: conservarlos, etiquetados como estimados, con un campo `confianza`.
+6. MOD-002 a MOD-005: según el usuario, cada edificio de la Busch tiene dos locales espalda con espalda. Se registró el que tiene la entrada desde el campus; el otro abre hacia la avenida y no pertenece a la U. El usuario confirmó que los polígonos tienen el tamaño correcto. **La pertenencia al predio se determina por la entrada (el punto)**; el polígono puede cruzar el límite de OSM, que en esa franja sigue el frente de los edificios.
+
+### Correcciones de ubicación durante la tarea (misma metodología que en la 4.2)
+
+Al revisar los locales a escala 1:500, el usuario corrigió 5 puntos más. Las coordenadas se tomaron en EPSG:32720 y PostGIS las transformó a 4326; la original de campo quedó en `observaciones`:
+
+| Código | Desplazamiento | Dentro del predio |
+|---|---|---|
+| VAL-002 | 14,3 m | sí |
+| VAL-001 | 15,6 m | sí |
+| MOD-008 | 19,3 m | sí |
+| MOD-010 | 8,4 m | sí |
+| MOD-011 | 21,0 m | sí |
+
+En total, **10 de los 13 puntos** se corrigieron sobre la imagen (entre 3 y 21 m; mediana ≈ 10 m). Solo MOD-006, MOD-007 y MOD-009 conservan la coordenada GPS de campo. Conclusión: un GPS de celular sin registro de precisión no alcanza para ubicar locales pequeños bajo árboles o junto a edificios (rebote de la señal), y la verificación sobre imagen fue necesaria. Tras cada corrección: validador con 0 errores, capa regenerada y 22 pruebas OK.
+
+- Implementado:
+  - `gis/processed/superficies_establecimientos.geojson`: 13 `MultiPolygon` (EPSG:4326, 7 decimales, RFC 7946), con los campos `codigo`, `criterio`, `confianza`, `fuente_imagen` y `observaciones`. Proceso:
+    - el usuario creó una capa temporal en QGIS, dibujó y exportó con `RFC7946=YES`;
+    - el asistente actualizó los atributos con un script que **comprueba que las geometrías no cambian**: agregó `confianza`, normalizó `criterio` y corrigió erratas de las observaciones.
+  - `gis/qgis/estilos/superficies_establecimientos.qml`: categorizado por `criterio`; relleno sólido para el contorno visible y **relleno de líneas (rayado)** para las superficies estimadas (convención cartográfica de dato incierto).
+  - `uagrm_foodmap.qgs`: capa de superficies con ruta relativa.
+  - `establecimientos.csv` y `establecimientos.geojson`: las 5 correcciones de la tabla anterior.
+  - Eliminado `gis/processed/superficies_establecimientos.qmd`: archivo de metadatos vacío que QGIS creó al exportar.
+  - ADR-36; README (estilos, superficies y atribución de la imagen).
+- Probado (PostGIS, EPSG:32720 para medir):
+  - 13 polígonos válidos (`ST_IsValid`), `ST_MultiPolygon` con anillos antihorarios. Códigos únicos y todos existentes en `establecimientos`. Sin superposiciones.
+  - Relación con el predio: 8 completamente dentro (`ST_Covers`); MOD-001 a 005 intersecan el predio con la entrada dentro (regla del punto 6). Ninguno queda fuera.
+  - Punto de entrada: dentro de su polígono o a menos de 1 m del borde.
+  - Clasificación final:
+
+    | Criterio | Confianza | Códigos | Área |
+    |---|---|---|---|
+    | contorno de techo visible | alta | MOD-002 a 005, MOD-007, MOD-010, MOD-011, VAL-001, VAL-002 | ≈ 3151 m² |
+    | estimado | media | MOD-001, MOD-006 | — |
+    | estimado | alta | MOD-008, MOD-009 | — |
+    | estimado (total) | | 4 polígonos | ≈ 363 m² |
+
+  - Superficie total ≈ 3514 m²: MOD 3031 m², VAL 483 m². Rango por local: 21 m² (MOD-001) a 1740 m² (MOD-007). **El cálculo oficial y la tabla de infraestructura corresponden a la 4.5.**
+- Incidencias:
+  - En la primera exportación los 13 polígonos tenían `criterio = "contorno de techo completo"`, aunque varias observaciones decían "Tapado por los árboles". El asistente señaló la contradicción y el usuario la resolvió: opción B para los no visibles; luego reclasificó MOD-002 a 005, MOD-010 y MOD-011 como visibles (opción a: las observaciones "Tapado por los árboles" de MOD-010 y MOD-011 eran incorrectas y se reemplazaron por "Techo visible en la imagen").
+  - El primer cálculo mostró MOD-002 a 005 con un 88–94 % del área fuera del límite de MOD. Se aclaró con el usuario (punto 6 de las decisiones) y quedó documentado como imprecisión del límite de OSM en la franja de la Busch.
+  - `Ctrl+J` no funcionó para acercar el mapa a un objeto. Se usó el clic derecho → "Acercar al objeto espacial".
+  - Riesgo de pérdida de datos: QGIS mantiene en memoria la versión anterior de la capa. Para que no sobrescriba los atributos actualizados, se recargó el proyecto en lugar de guardar ediciones.
+- Aprobación del usuario: opción A (imagen), decisiones 2–4, opción B para estimados, criterio de pertenencia por entrada, confianzas y reclasificación aprobadas. Commit pendiente de autorización.

@@ -47,7 +47,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 |---|---|---|
 | 4.1 Configurar sistemas de coordenadas | ✅ | Proyecto QGIS con EPSG:4326 y EPSG:32720 configurados. |
 | 4.2 Digitalizar puntos | ✅ | Capa de establecimientos (Point). |
-| 4.3 Digitalizar polígonos | ⏳ | Capas de zonas y superficies de establecimientos (MultiPolygon), geometrías válidas. |
+| 4.3 Digitalizar polígonos | ✅ | Capas de zonas y superficies de establecimientos (MultiPolygon), geometrías válidas. |
 | 4.4 Digitalizar senderos | ⏳ | Capa de senderos (LineString). |
 | 4.5 Calcular superficies | ⏳ | Superficies en m² calculadas en EPSG:32720. |
 | 4.6 Clasificar establecimientos | ⏳ | Categorías asignadas. |
