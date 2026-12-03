@@ -687,4 +687,50 @@ Consulta exploratoria a Overpass (vías `highway` en los rectángulos de los pre
 
     El usuario confirmó que **en la realidad no hay caminos peatonales marcados** en esos recintos: se circula por las vías internas (opción a). También confirmó que el camino del borde de VAL existe. La capa refleja la realidad; no hay datos faltantes.
   - Errores propios corregidos durante el análisis: un archivo SQL generado sin UTF-8 explícito falló por los nombres con tilde ("invalid byte sequence"). Se corrigió escribiendo en UTF-8.
-- Aprobación del usuario: plan y decisiones 1–3 aprobados; revisión visual conforme. Commit pendiente de autorización.
+- Aprobación del usuario: plan y decisiones 1–3 aprobados; revisión visual conforme. Commit y push a `origin/main` autorizados (`1ce66ef`). El `.qgs` con la capa de senderos se versionó en el commit de la 4.5.
+
+---
+
+## Tarea 4.5 — Calcular superficies ✅
+
+**Fecha:** 2026-12-02 · **Equipo:** PC de escritorio (PostGIS en Docker + QGIS 3.44.16).
+
+### Alcance y decisiones (ADR-38)
+
+- La **tabla de infraestructura** y la **clasificación de ambientes** son de la tarea **8.4**. La 4.5 calcula las superficies que la alimentan.
+- Decisión 1: resultados en **CSV derivados**, sin campos de área en las capas fuente.
+- Decisión 2: las 4 superficies estimadas entran en los totales, pero siempre separadas de las visibles.
+
+- Implementado:
+  - `gis/scripts/calcular_superficies.py`: en el contenedor del backend (Python 3.12 + psycopg), con tablas temporales. Calcula `ST_Area` y `ST_Perimeter` sobre `ST_Transform(…, 32720)`. Como **control**, también calcula `ST_Area(geography)` y se detiene si la diferencia elipsoide/UTM no está entre 0 y 0,2 %. Comprueba que cada polígono tenga su establecimiento y que las geometrías sean válidas.
+  - `gis/processed/superficies_zonas.csv`: zona, parte (con el nombre de OSM), área en m² y en ha, y perímetro. MOD lleva además una fila `total`.
+  - `gis/processed/superficies_establecimientos.csv`: código, nombre, zona, categoría, criterio, confianza, área en m² y perímetro.
+  - QGIS (usuario): campo virtual `area_utm_m2` = `round(area(transform($geometry, 'EPSG:4326', 'EPSG:32720')), 1)` en la capa de superficies. Vive solo en el `.qgs`; el GeoJSON no cambia.
+  - ADR-38; README (cómo volver a calcular).
+- Probado:
+  - Ejecución: exit 0. **Control elipsoide vs UTM: +0,079 % en todos los polígonos** (zonas y locales), el valor que predice el factor de escala UTM.
+  - Zonas:
+
+    | Zona | Parte | Área | Perímetro |
+    |---|---|---|---|
+    | CAM | Campus Universitario | 119 897,7 m² (11,99 ha) | 1441,4 m |
+    | MOD | Ciudadela Universitaria | 335 290,6 m² (33,53 ha) | 2941,1 m |
+    | MOD | Fac. Ciencias del Hábitat | 12 139,1 m² (1,21 ha) | 461,2 m |
+    | MOD | total | 347 429,7 m² (34,74 ha) | 3402,3 m |
+    | VAL | UAGRM El Vallecito | 348 628,1 m² (34,86 ha) | 2426,8 m |
+
+    Coinciden con los valores de las tareas 3.1 y 4.1.
+  - Establecimientos: 13 superficies, de 21,3 m² (MOD-001) a 1740,4 m² (MOD-007). Total 3513,7 m²: 3150,7 m² visibles y 363,0 m² estimados.
+  - Indicadores por zona:
+
+    | Zona | Locales | Superficie (visible / estimada) | Ocupación del predio | Densidad |
+    |---|---|---|---|---|
+    | MOD | 11 | 3031,0 m² (2668,0 / 363,0) | 0,87 % | 0,317 locales/ha |
+    | VAL | 2 | 482,7 m² (482,7 / 0) | 0,14 % | 0,057 locales/ha |
+    | CAM | 0 | — | 0 % | 0 |
+
+    Nota: la ocupación de MOD cuenta completos los polígonos de MOD-002 a 005, que cruzan levemente el límite de OSM en la franja de la Busch (ADR-36).
+  - **Verificación cruzada QGIS ↔ PostGIS:** el campo virtual de QGIS coincide con el CSV en los 8 polígonos revisados por el usuario (MOD-006 261,8; MOD-007 1740,4; MOD-008 50,2; MOD-009 29,7; MOD-010 198,7; MOD-011 253,5; VAL-001 442,7; VAL-002 40,0 m²). La vista previa de MOD-001 dio 21,3 m².
+  - Incidencia: el primer intento del campo virtual tenía tipo `Entero (32 bit)` y longitud 1, lo que habría truncado los decimales; se corrigió a `Decimal (doble)` antes de aceptar.
+- Pendiente para la tarea 8.4: tabla de infraestructura y **clasificación de ambientes** (aún sin datos; hay que decidir cómo cubrirla).
+- Aprobación del usuario: plan y decisiones 1–2 aprobados. Commit pendiente de autorización.

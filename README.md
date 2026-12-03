@@ -108,6 +108,12 @@ docker compose up -d db
 docker compose run --rm -v ./gis:/repo/gis -w /repo backend python gis/scripts/senderos_osm.py
 ```
 
+Superficies en m² (EPSG:32720) de zonas y establecimientos (`gis/processed/superficies_zonas.csv` y `superficies_establecimientos.csv`). Se vuelven a calcular cada vez que cambia una capa:
+
+```bash
+docker compose run --rm -v ./gis:/repo/gis -w /repo backend python gis/scripts/calcular_superficies.py
+```
+
 Las superficies de los establecimientos (`gis/processed/superficies_establecimientos.geojson`) se digitalizan y editan directamente en QGIS sobre Esri World Imagery. Al exportar, usar la opción `RFC7946=YES`. Cada polígono indica su `criterio` (contorno visible o estimado) y su `confianza`.
 
 La capa de establecimientos (`gis/processed/establecimientos.geojson`) se **genera** desde `gis/raw/levantamiento/establecimientos.csv`. Los cambios se hacen en el CSV, no en QGIS. Para regenerarla (valida antes de convertir):
