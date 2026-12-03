@@ -30,35 +30,37 @@ flowchart LR
 | M05 | Análisis espacial | Distancias, más cercano, búsqueda por radio, superficies. |
 | M06 | Administración | Gestión mediante Django Admin. |
 
-## 3. Modelo de datos preliminar
+## 3. Modelo de datos
 
-> Preliminar: se revisará y aprobará antes de implementar las migraciones (tarea 5.1).
+> Definitivo desde la tarea 5.1 (ADR-41 a ADR-44). Código: `backend/apps/zones/models.py` y `backend/apps/establishments/models.py`.
 
 ```mermaid
 erDiagram
     ZonaUniversitaria ||--o{ Establecimiento : contiene
     ZonaUniversitaria ||--o{ Sendero : contiene
     Categoria ||--o{ Establecimiento : clasifica
-    Establecimiento ||--o{ Fotografia : tiene
     Establecimiento ||--o{ Horario : tiene
+    Establecimiento ||--o{ PrecioReferencial : tiene
+    Establecimiento ||--o{ Fotografia : tiene
+    Establecimiento ||--o{ Ambiente : tiene
 ```
 
-| Entidad | Geometría | SRID almacenamiento |
-|---|---|---|
-| ZonaUniversitaria | MultiPolygon | 4326 |
-| Establecimiento | Point (ubicación) + MultiPolygon (superficie física) | 4326 |
-| Sendero | LineString | 4326 |
-| Categoria, Fotografia, Horario | — | — |
+| Entidad | App | Geometría (SRID 4326) | Origen de los datos | Reglas principales |
+|---|---|---|---|---|
+| ZonaUniversitaria | `zones` | `geom`: MultiPolygon | `gis/geojson/zonas.geojson` | `codigo` único (MOD, CAM, VAL). |
+| Sendero | `zones` | `geom`: LineString | `gis/geojson/senderos.geojson` | `(osm_id, osm_parte)` único. |
+| Categoria | `establishments` | — | Ficha, sección 1.7 (ADR-39) | `codigo` único. |
+| Establecimiento | `establishments` | `ubicacion`: Point · `superficie`: MultiPolygon (opcional) | `establecimientos.geojson` + `superficies.geojson` | `codigo` con formato `MOD-001` (validador y `CHECK`); en `clean()`: prefijo del código y del sector = zona, y la zona cubre la ubicación. |
+| Horario | `establishments` | — | `gis/raw/levantamiento/horarios.csv` | `CHECK` cierre > apertura; franja `(establecimiento, dia, hora_apertura)` única. |
+| PrecioReferencial | `establishments` | — | `precios.csv` | `CHECK` precio > 0. |
+| Fotografia | `establishments` | — | `fotografias.csv` + `gis/raw/fotos/` | `ImageField` (Pillow) en `MEDIA_ROOT/fotos/`. |
+| Ambiente | `establishments` | — | `ambientes.csv` (sin datos aún) | `(establecimiento, numero)` único. |
 
-**Cambios propuestos (tarea 3.2, a revisar en la tarea 5.1):**
-
-- `Ambiente` (nueva): tipo de ambiente (cocina, atención, mesas, depósito, sanitarios, otro) y dimensiones por establecimiento, para la clasificación de ambientes y la tabla de infraestructura.
-- `PrecioReferencial` (nueva): producto, precio en Bs y fecha de consulta por establecimiento.
-- `Establecimiento`: atributos adicionales de la ficha (referencia de ubicación, precisión GPS, cobertura, número de mesas, capacidad, tipo de oferta, atención en vacaciones, estado de validación).
-- Categorías: comedor, cafetería, kiosco, restaurante, puesto. Definitivas desde la tarea 4.6, con criterios en la ficha (sección 1.7); ver ADR-39.
-- La ubicación puntual se toma en el acceso principal; el centroide puede calcularse desde el polígono en PostGIS.
-
-**Zonas (tarea 3.1):** `MOD` es un MultiPolygon de 2 partes (Ciudadela Universitaria + Facultad de Ciencias del Hábitat); `CAM` y `VAL` son de una parte. Límites preliminares en `gis/processed/predios_osm.geojson` (ver `docs/planning/delimitacion_predios.md`).
+- Claves foráneas hacia zonas y categorías con `PROTECT` (no se puede borrar una zona o categoría en uso); las tablas hijas del establecimiento con `CASCADE`.
+- Un dato desconocido (`s/d`) se guarda como `NULL` (números, fechas, booleanos) o texto vacío (ADR-42).
+- No se guardan medidas derivadas: área, perímetro, longitud y número de partes se calculan en PostGIS (ADR-43).
+- La ubicación puntual se toma en el acceso principal y define la zona del establecimiento; la superficie puede cruzar el límite de OSM (ADR-36).
+- `MOD` es un MultiPolygon de 2 partes (Ciudadela Universitaria + Facultad de Ciencias del Hábitat); `CAM` y `VAL` son de una parte (ADR-32).
 
 ## 4. Sistemas de referencia de coordenadas
 
@@ -134,3 +136,7 @@ Sincronización exclusivamente mediante GitHub.
 | ADR-38 | Superficies calculadas en PostGIS y guardadas como CSV derivados (`gis/scripts/calcular_superficies.py`) | Área y perímetro con `ST_Area`/`ST_Perimeter` sobre `ST_Transform(…, 32720)`. Los resultados van a CSV y no a las capas fuente: un campo `area_m2` dentro del GeoJSON quedaría desactualizado al editar un polígono en QGIS, mientras que el script se vuelve a ejecutar. Control automático: el área sobre el elipsoide (`geography`) debe ser mayor que la UTM en menos de 0,2 % (factor de escala, ~0,079 %). Las superficies estimadas se incluyen en los totales pero siempre separadas de las visibles. En QGIS, un campo virtual `area_utm_m2` (solo en el `.qgs`) reproduce el cálculo. | 2026-12-02 |
 | ADR-39 | Categorías definitivas con criterios observables (ficha, sección 1.7) | La lista preliminar solo tenía nombres. Para que la clasificación sea reproducible y defendible, cada categoría se define por su servicio principal, su horario y el tamaño o tipo de local. Las reclasificaciones se hacen en `establecimientos.csv` (fuente), conservando la categoría de campo en `observaciones`. `puesto` sigue en la lista, pero no se usa (se excluyen los ambulantes). | 2026-12-02 |
 | ADR-40 | Capas finales en `gis/geojson/` generadas por `gis/scripts/exportar_geojson.py` | Separa las capas de trabajo (`gis/processed/`, editadas en QGIS o regeneradas por scripts) de la entrega validada que importará el backend (5.4). Nombres estables (`zonas`, `establecimientos`, `superficies`, `senderos`). El script valida la estructura (RFC 7946: geometría esperada, rango de coordenadas, anillos, ids, campos, referencias entre capas) y las geometrías en PostGIS (`ST_IsValid`, relación con su zona); si algo falla, no escribe nada. Atributos sin cambios hasta la 5.1, salvo el `estado` de las zonas (`validado`). Manifiesto con geometría, cantidad, fuente y licencia de cada capa. | 2026-12-03 |
+| ADR-41 | Modelo de datos definitivo: 8 modelos en `zones` (ZonaUniversitaria, Sendero) y `establishments` (Categoria, Establecimiento, Horario, PrecioReferencial, Fotografia, Ambiente); `spatial` sin modelos | Sigue el ER de la tarea 1.4 con los cambios de la 3.2. `Categoria` es tabla (criterio editable en el Admin y visible en la leyenda). La superficie va dentro de `Establecimiento` (relación 1:1, evita un join). Nombres de modelos y campos en español, como el ER y los GeoJSON. | 2026-12-03 |
+| ADR-42 | `s/d` → `NULL` o texto vacío; valores de lista como `choices` | Un dato desconocido no es un valor. Las listas de la ficha (sección 1.11) pasan a `choices`; los días se guardan como número (1 = lunes) para ordenar de lunes a domingo. No se guardan `responsable` ni `num_mesas` (ADR-35). | 2026-12-03 |
+| ADR-43 | Sin campos derivados (`longitud_m`, `partes`, áreas) | Se calculan con ST_Length/ST_Area en EPSG:32720 (ADR-38): si se edita una geometría en el Admin, la medida no queda desactualizada. | 2026-12-03 |
+| ADR-44 | Pillow 13.0.0 para `ImageField` | Django la exige para validar que un archivo subido sea una imagen. Tiene rueda para Python 3.12 en Linux (manylinux_2_28 x86_64), así que no necesita librerías del sistema en la imagen del backend. | 2026-12-03 |

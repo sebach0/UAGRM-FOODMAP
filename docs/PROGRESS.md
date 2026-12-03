@@ -806,4 +806,54 @@ Los 13 establecimientos tenían categoría asignada en campo (restaurante 5, caf
     - **A**, estructura: anillo de superficie invertido y código de establecimiento repetido. Detectó los 3 errores (incluida la superficie que quedó sin establecimiento) y no exportó (exit 1).
     - **B**, PostGIS: VAL-001 movido unos 1000 m al oeste, con coordenadas aún en rango. Detectó "fuera de su zona" y no exportó (exit 1).
 - **Fase 4 completada:** puntos (13), líneas (349 tramos) y polígonos (3 zonas + 13 superficies) en `gis/geojson/`, listos para la importación de la tarea 5.4.
-- Aprobación del usuario: plan y decisiones 1–4 aprobados. Commit pendiente de autorización.
+- Aprobación del usuario: plan y decisiones 1–4 aprobados. Commit y push a `origin/main` autorizados (`8a44f3f`).
+
+---
+
+## Tarea 5.1 — Implementar modelos 🔄 (validación pendiente en la PC)
+
+**Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (sin Docker ni GDAL: solo se escribe el código).
+
+### Decisiones aprobadas (ADR-41 a ADR-44)
+
+1. `s/d` se guarda como `NULL` (números, fechas, booleanos) o texto vacío; `si`/`no` como booleano que admite vacío.
+2. No se guardan medidas derivadas (`longitud_m` de senderos, `partes` de zonas, áreas): se calculan en EPSG:32720.
+3. `Categoria` es una tabla (código, nombre, criterio y orden), como en el ER.
+4. La superficie y sus atributos (`superficie_criterio`, `_confianza`, `_fuente_imagen`, `_observaciones`) van dentro de `Establecimiento`.
+5. `Fotografia` con `ImageField` y Pillow 13.0.0 (`MEDIA_ROOT` y `MEDIA_URL` ya estaban en `settings.py` desde la tarea 2.5).
+6. Validaciones en `Establecimiento.clean()`: prefijo del código y del sector igual a la zona, y la zona cubre la ubicación (`covers`). La superficie no se comprueba contra la zona (ADR-36).
+7. Nombres de modelos y campos en español; las apps conservan su nombre en inglés.
+8. No se guardan `responsable` ni `num_mesas` (ADR-35).
+
+Ajuste al implementar: en `fotografias.csv`, `descripcion` empieza con `fachada`, `interior` u `otro` y puede seguir un detalle (ficha, sección 1.11). En el modelo se separa en `tipo` (lista) y `descripcion` (detalle opcional).
+
+### Modelos
+
+| App | Modelo | Campos destacados |
+|---|---|---|
+| `zones` | `ZonaUniversitaria` | `codigo` (MOD/CAM/VAL, único), `nombre`, `geom` MultiPolygon 4326, origen OSM (`fuentes_osm` JSON, `fuente`, `fecha_descarga`, `licencia`, `atribucion`), `estado`, `validacion`. |
+| `zones` | `Sendero` | `zona` (FK, PROTECT), `geom` LineString 4326, `tipo`, `highway`, `superficie`, `nombre`, `osm_id` + `osm_parte` (únicos juntos), `osm_version`, `osm_fecha_edicion`, licencia. |
+| `establishments` | `Categoria` | `codigo` (slug único), `nombre`, `criterio`, `orden`. |
+| `establishments` | `Establecimiento` | `codigo` (`^(MOD\|CAM\|VAL)-\d{3}$`, validador y `CHECK`), `zona` y `categoria` (FK, PROTECT), `sector` (11 sectores), `ubicacion` Point 4326, `superficie` MultiPolygon 4326 opcional, atributos de la ficha. |
+| `establishments` | `Horario` | `dia` (1 = lunes … 7 = domingo), `hora_apertura`, `hora_cierre`; `CHECK` cierre > apertura; franja única. |
+| `establishments` | `PrecioReferencial` | `producto`, `precio_bs` (`CHECK` > 0), `fecha_consulta`. |
+| `establishments` | `Fotografia` | `imagen` (`ImageField`, `fotos/`), `tipo`, `descripcion`, `fecha`. |
+| `establishments` | `Ambiente` | `numero` (único por establecimiento), `tipo`, `largo_m`, `ancho_m`, `observaciones`. |
+
+- Implementado:
+  - `backend/apps/zones/models.py` y `backend/apps/establishments/models.py`.
+  - `backend/requirements.txt`: `Pillow==13.0.0`.
+  - `docs/ARCHITECTURE.md`: sección 3 con el modelo definitivo y ADR-41 a ADR-44.
+  - Sin cambios en el Admin (5.3), sin archivos de migración (5.2) y sin importación (5.4).
+- Probado (en la laptop):
+  - `py_compile` de los dos `models.py`: sin errores.
+  - Correspondencia de campos (lectura estática del código con `ast`, sin importar Django): los 65 campos de las 4 capas de `gis/geojson/` y de los 4 CSV con columnas tienen destino en un modelo, salvo los 2 derivados excluidos a propósito (`partes`, `longitud_m`). 0 campos sin destino.
+  - Datos reales contra el esquema: todos los textos caben en su `max_length` (el más justo: `codigo` y `sector`, 7/7); los valores de `tipo`, `estado`, `confianza`, `estado_validacion` y `categoria` están en sus listas; los 73 horarios cumplen cierre > apertura y no repiten franja.
+  - Pillow 13.0.0: tiene rueda `cp312` para `manylinux_2_28_x86_64` (descargada con `pip download` y borrada).
+  - `manage.py check`: **falla en la laptop** con `Could not find the GDAL library`, igual que en la tarea 2.5. No es un error del código.
+- Pendiente en la PC con Docker:
+  - Reconstruir la imagen del backend (instala Pillow).
+  - `python manage.py check` sin errores.
+  - `python manage.py makemigrations --dry-run -v 3`: 8 modelos, SRID 4326 y las restricciones esperadas, sin escribir archivos.
+  - Las pruebas de `clean()` y de las restricciones necesitan las tablas: se hacen después de la tarea 5.2.
+

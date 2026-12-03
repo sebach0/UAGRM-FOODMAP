@@ -53,11 +53,11 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 4.6 Clasificar establecimientos | ✅ | Categorías asignadas. |
 | 4.7 Exportar archivos GeoJSON | ✅ | GeoJSON en EPSG:4326 en `gis/geojson/`. |
 
-## Fase 5 — Desarrollo backend ⏳
+## Fase 5 — Desarrollo backend 🔄
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
-| 5.1 Implementar modelos | ⏳ | Modelos definitivos revisados y aprobados. |
+| 5.1 Implementar modelos | 🔄 🐳 | Modelos definitivos revisados y aprobados; `manage.py check` y `makemigrations --dry-run` sin errores. Código escrito en la laptop; validación pendiente en la PC. |
 | 5.2 Ejecutar migraciones | ⏳ 🐳 | Migraciones aplicadas en PostGIS. |
 | 5.3 Configurar Django Admin | ⏳ | Gestión de todas las entidades con edición de geometrías. |
 | 5.4 Importar información geográfica | ⏳ | Datos de `gis/geojson/` cargados y validados (ST_IsValid). |
