@@ -1,11 +1,12 @@
 import type { Feature, FeatureCollection } from 'geojson'
 import type { Layer, PathOptions } from 'leaflet'
 import { useEffect, useState } from 'react'
-import { GeoJSON, MapContainer, TileLayer } from 'react-leaflet'
+import { GeoJSON, MapContainer, ScaleControl, TileLayer } from 'react-leaflet'
 import './fixLeafletIcons'
+import LocateButton from './LocateButton'
+import MapLegend from './MapLegend'
 import {
-  INITIAL_CENTER,
-  INITIAL_ZOOM,
+  INITIAL_BOUNDS,
   OSM_ATTRIBUTION,
   OSM_MAX_ZOOM,
   OSM_TILE_URL,
@@ -64,10 +65,14 @@ export default function MapView() {
 
   return (
     <div className="relative h-full w-full">
-      <MapContainer center={INITIAL_CENTER} zoom={INITIAL_ZOOM} className="h-full w-full">
+      <MapContainer bounds={INITIAL_BOUNDS} className="h-full w-full">
         <TileLayer url={OSM_TILE_URL} attribution={OSM_ATTRIBUTION} maxZoom={OSM_MAX_ZOOM} />
+        {/* Escala métrica: en un SIG, el mapa debe indicar su escala. */}
+        <ScaleControl position="bottomleft" imperial={false} />
         {data && <GeoJSON data={data} style={styleByGeometry} onEachFeature={bindFeaturePopup} />}
       </MapContainer>
+      <MapLegend />
+      <LocateButton />
       {error && (
         <div className="absolute bottom-4 left-1/2 z-[1000] -translate-x-1/2 rounded bg-red-100 px-4 py-2 text-sm text-red-800 shadow">
           {error}

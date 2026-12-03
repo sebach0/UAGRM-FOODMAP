@@ -897,3 +897,34 @@ Horarios, precios, fotografías y ambientes no tienen pantalla propia.
   - `python manage.py check` y `python manage.py test apps.zones apps.establishments`.
   - Revisión manual con un superusuario: dibujar y editar un punto y un polígono, mapa centrado en la UAGRM, rechazo de un punto fuera de su zona y miniatura de una foto subida.
 
+---
+
+## Tarea 6.1 — Diseñar interfaz gráfica ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (el frontend corre sin Docker).
+
+Se adelanta la fase 6 con autorización del usuario, mientras las tareas 5.1 y 5.3 esperan su validación en la PC.
+
+### Decisiones aprobadas (ADR-46)
+
+1. Entregable: documento de diseño (`docs/planning/diseno_interfaz.md`) + maqueta navegable en el propio frontend, que se reutiliza en las tareas 6.2 a 6.8.
+2. La maqueta no tiene funcionalidad: las pestañas, el selector de zona, los filtros y la leyenda cambian de aspecto, pero no buscan, filtran ni calculan. Contenido de ejemplo con prefijo `[FICTICIO]`; no carga datos reales (tarea 6.3).
+3. Sin dependencias nuevas: íconos SVG propios.
+
+Observación: los casos de uso CU-01 a CU-12 (tarea 1.3) no están escritos en el repositorio y el autor no conserva la lista. El diseño se basa en los módulos M01–M05 y en las tareas 6.2 a 7.5.
+
+Ajuste al implementar: la paleta de categorías quedó en `symbology.ts` y no como variables de Tailwind, porque Leaflet necesita los colores en JavaScript para dibujar las capas.
+
+- Implementado:
+  - `docs/planning/diseno_interfaz.md`: usuario y objetivos, estructura en escritorio y móvil (bocetos), contenido de cada pestaña con la tarea que lo implementa, simbología, controles, estados, estilo, accesibilidad y árbol de componentes.
+  - `frontend/src/features/layout/`: `AppHeader` y `ZoneSelector`.
+  - `frontend/src/features/panel/`: `SidePanel` (columna en escritorio, hoja deslizable en móvil, pestañas accesibles con teclado), `ExploreTab`, `DetailTab`, `AnalysisTab` y `maqueta.ts` (datos ficticios).
+  - `frontend/src/features/map/`: `symbology.ts` (colores y estilos de las 4 capas), `CategoryIcon` (íconos y marcador), `MapLegend` (leyenda y capas), `LocateButton`; `MapView` con escala métrica; `mapConfig.ts` con los límites de las 3 zonas (de `gis/geojson/zonas.geojson`) y vista inicial en Módulos.
+  - `App.tsx` y `index.css` (escala y atribución por encima de la hoja móvil).
+- Probado (en la laptop):
+  - `tsc -b`, `npm run build` (77 módulos) y `oxlint`: sin errores.
+  - Paleta: validador de paletas sobre los 4 colores, comparando todos los pares. Daltonismo: ΔE mínimo 9,6 (protanopia) y 8,5 (tritanopia), objetivo ≥ 8. Visión normal: ΔE mínimo 15,6, mínimo 15. Contraste: aviso para el naranja (2,25:1 sobre blanco), compensado con ícono, borde y texto.
+  - Capturas con Edge sin interfaz: escritorio a 1366 × 800 (panel, selector, leyenda abierta, escala y mapa en Módulos) y móvil a 390 × 844 dentro de un iframe (encabezado en dos filas, aviso de datos ficticios visible, leyenda plegada, escala y atribución por encima de la hoja plegada).
+  - No se probaron con capturas la hoja móvil abierta ni las pestañas Ficha y Análisis (requieren clics): quedan para la revisión del autor.
+- Aprobación del usuario: plan y decisiones 1–3 aprobados; diseño aprobado tras revisarlo en <http://localhost:5173>. Commit y push a `origin/main` autorizados.
+

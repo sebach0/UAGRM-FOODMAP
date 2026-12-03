@@ -1,0 +1,105 @@
+import { type KeyboardEvent, useRef, useState } from 'react'
+import AnalysisTab from './AnalysisTab'
+import DetailTab from './DetailTab'
+import ExploreTab from './ExploreTab'
+import type { EstablecimientoMaqueta } from './maqueta'
+
+// Panel de la aplicación (diseño de la tarea 6.1).
+// - Escritorio (≥ 768 px): columna fija a la izquierda del mapa.
+// - Móvil: hoja que se desliza desde abajo, sobre el mapa. Plegada solo deja
+//   ver la barra para abrirla, así el mapa ocupa casi toda la pantalla.
+
+export type Pestana = 'explorar' | 'ficha' | 'analisis'
+
+const PESTANAS: { id: Pestana; texto: string }[] = [
+  { id: 'explorar', texto: 'Explorar' },
+  { id: 'ficha', texto: 'Ficha' },
+  { id: 'analisis', texto: 'Análisis' },
+]
+
+export default function SidePanel() {
+  const [pestana, setPestana] = useState<Pestana>('explorar')
+  const [seleccionado, setSeleccionado] = useState<EstablecimientoMaqueta | null>(null)
+  const [abiertoMovil, setAbiertoMovil] = useState(false)
+  const botones = useRef<(HTMLButtonElement | null)[]>([])
+
+  const seleccionar = (e: EstablecimientoMaqueta) => {
+    setSeleccionado(e)
+    setPestana('ficha')
+  }
+
+  // Patrón de pestañas accesible: las flechas mueven entre pestañas.
+  const alTeclear = (ev: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const paso = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0
+    if (!paso) return
+    const j = (i + paso + PESTANAS.length) % PESTANAS.length
+    setPestana(PESTANAS[j].id)
+    botones.current[j]?.focus()
+  }
+
+  return (
+    <aside
+      aria-label="Panel de búsqueda e información"
+      className={`absolute inset-x-0 bottom-0 z-[1100] flex flex-col rounded-t-2xl bg-white shadow-[0_-4px_16px_rgba(0,0,0,0.15)] transition-[height] duration-200 md:static md:h-auto md:w-96 md:shrink-0 md:rounded-none md:border-r md:border-stone-200 md:shadow-none ${
+        abiertoMovil ? 'h-[60svh]' : 'h-14'
+      }`}
+    >
+      {/* Barra de la hoja móvil */}
+      <button
+        type="button"
+        onClick={() => setAbiertoMovil((v) => !v)}
+        aria-expanded={abiertoMovil}
+        className="flex h-14 shrink-0 flex-col items-center justify-center gap-1 md:hidden"
+      >
+        <span className="h-1 w-10 rounded-full bg-stone-300" aria-hidden="true" />
+        <span className="text-sm font-medium text-stone-700">
+          {abiertoMovil ? 'Ocultar panel' : 'Buscar lugares de comida'}
+        </span>
+      </button>
+
+      <div className={`min-h-0 flex-1 flex-col ${abiertoMovil ? 'flex' : 'hidden'} md:flex`}>
+        <div role="tablist" aria-label="Secciones del panel" className="flex shrink-0 border-b border-stone-200 px-2">
+          {PESTANAS.map((p, i) => {
+            const activa = p.id === pestana
+            return (
+              <button
+                key={p.id}
+                ref={(el) => {
+                  botones.current[i] = el
+                }}
+                type="button"
+                role="tab"
+                id={`tab-${p.id}`}
+                aria-selected={activa}
+                aria-controls={`panel-${p.id}`}
+                tabIndex={activa ? 0 : -1}
+                onClick={() => setPestana(p.id)}
+                onKeyDown={(ev) => alTeclear(ev, i)}
+                className={`-mb-px flex-1 border-b-2 px-3 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-emerald-700 ${
+                  activa ? 'border-emerald-700 text-emerald-800' : 'border-transparent text-stone-500 hover:text-stone-800'
+                }`}
+              >
+                {p.texto}
+              </button>
+            )
+          })}
+        </div>
+
+        <div
+          role="tabpanel"
+          id={`panel-${pestana}`}
+          aria-labelledby={`tab-${pestana}`}
+          className="min-h-0 flex-1 overflow-y-auto p-4"
+        >
+          <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            Maqueta de diseño (tarea 6.1): el contenido es ficticio y la búsqueda, los filtros y el análisis se activan
+            en las tareas 6.5 a 7.5.
+          </p>
+          {pestana === 'explorar' && <ExploreTab onSelect={seleccionar} />}
+          {pestana === 'ficha' && <DetailTab establecimiento={seleccionado} />}
+          {pestana === 'analisis' && <AnalysisTab />}
+        </div>
+      </div>
+    </aside>
+  )
+}

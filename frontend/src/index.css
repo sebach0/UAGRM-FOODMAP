@@ -1,1 +1,9 @@
 @import "tailwindcss";
+
+/* En móvil la hoja del panel plegada (3.5rem) tapa el borde inferior del mapa:
+   la escala y la atribución de Leaflet suben para seguir visibles. */
+@media (width < 48rem) {
+  .leaflet-bottom {
+    bottom: 3.5rem;
+  }
+}

@@ -66,11 +66,11 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 5.7 Implementar operaciones espaciales | ⏳ | Más cercano, radio, superficies y distancias en EPSG:32720. |
 | 5.8 Realizar pruebas de API | ⏳ | Pruebas automatizadas ejecutadas con evidencias. |
 
-## Fase 6 — Desarrollo frontend ⏳
+## Fase 6 — Desarrollo frontend 🔄
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
-| 6.1 Diseñar interfaz gráfica | ⏳ | Diseño aprobado. |
+| 6.1 Diseñar interfaz gráfica | ✅ | Diseño documentado (`docs/planning/diseno_interfaz.md`) y maqueta navegable en escritorio y móvil; build y lint sin errores; aprobado por el autor. |
 | 6.2 Ampliar la integración de Leaflet | ⏳ | Capas, controles y leyenda. |
 | 6.3 Consumir API REST | ⏳ | Datos cargados desde el backend. |
 | 6.4 Visualizar puntos, líneas y polígonos | ⏳ | Las tres geometrías visibles con simbología. |

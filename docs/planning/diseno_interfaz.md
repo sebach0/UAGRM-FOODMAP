@@ -1,0 +1,174 @@
+# Diseño de la interfaz — UAGRM FoodMap (tarea 6.1)
+
+**Fecha:** 2026-12-03 · **Estado:** aprobado por el autor (2026-12-03).
+
+Este documento define cómo se ve y se organiza la aplicación web pública (módulos M01 a M05). La administración (M06) usa Django Admin (tarea 5.3) y no forma parte de este diseño.
+
+La maqueta navegable está en el propio frontend (`npm run dev` → <http://localhost:5173>). Su contenido es **ficticio** (prefijo `[FICTICIO]`) y sus controles todavía no buscan, filtran ni calculan: cada parte indica la tarea que la implementa.
+
+> **Casos de uso.** La tarea 1.3 menciona CU-01 a CU-12, pero la lista no está escrita en el repositorio y el autor no la conserva. Este diseño se apoya en los módulos M01–M05 (`docs/ARCHITECTURE.md`) y en las tareas 6.2 a 7.5 del ROADMAP.
+
+---
+
+## 1. Usuario y objetivos
+
+El usuario principal es un **visitante de la comunidad universitaria** (estudiante, docente o personal), casi siempre desde el celular y dentro del campus, que quiere:
+
+1. ver dónde hay lugares de comida en el predio donde está;
+2. encontrar uno por nombre o por tipo (comedor, cafetería…);
+3. saber si está abierto, cuánto cuesta y cómo es (horarios, precios, foto);
+4. saber cuál le queda más cerca o cuáles hay a cierta distancia.
+
+Por eso el diseño es **primero móvil** y el mapa ocupa casi toda la pantalla.
+
+## 2. Estructura de la pantalla
+
+### Escritorio (≥ 768 px)
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│ UAGRM FoodMap  Lugares de comida…   [Todas|Módulos|Campo|Vallecitos]  ●API  Datos ficticios │
+├────────────────────┬─────────────────────────────────────────────────────┤
+│ Explorar│Ficha│Análisis │ [+]                              ┌───────────────┐ │
+│────────────────────│ [−]                              │ Leyenda y capas│ │
+│ (aviso de maqueta) │ [◎] mi ubicación                 │ ☑ Establecim. │ │
+│ [Buscar…        ]  │                                  │ ☑ Superficies │ │
+│ Categorías:        │              MAPA                │ ☑ Senderos    │ │
+│ (●Comedor)(●Cafe…) │                                  │ ☑ Zonas       │ │
+│ 3 resultados       │                                  └───────────────┘ │
+│ ● Nombre      — m  │                                                     │
+│ ● Nombre      — m  │ ├── 200 m ──┤                  © OpenStreetMap      │
+└────────────────────┴─────────────────────────────────────────────────────┘
+   panel fijo de 384 px
+```
+
+### Móvil (< 768 px)
+
+```
+┌──────────────────────────┐        ┌──────────────────────────┐
+│ UAGRM FoodMap  Datos fict.│        │ UAGRM FoodMap  Datos fict.│
+│ [Todas|Módulos|Campo|Val.]│        │ [Todas|Módulos|Campo|Val.]│
+├──────────────────────────┤        ├──────────────────────────┤
+│[+]        [Leyenda ▾]    │        │[+]        [Leyenda ▾]    │
+│[−]                       │        │         MAPA             │
+│[◎]                       │        │ ├─200 m─┤                │
+│          MAPA            │        ╞══════════════════════════╡
+│                          │        │  ── Ocultar panel        │
+│ ├─200 m─┤   © OSM        │        │ Explorar│Ficha│Análisis   │
+╞══════════════════════════╡        │ [Buscar…]                │
+│  ── Buscar lugares de comida │    │ ● Nombre            — m  │
+└──────────────────────────┘        └──────────────────────────┘
+   hoja plegada (56 px)                hoja abierta (60 % de alto)
+```
+
+- **Encabezado:** nombre, selector de zona y avisos. En móvil el selector baja a una segunda fila y el estado de la API se oculta (es información técnica); el aviso de **datos ficticios** se ve siempre (política de datos de `CLAUDE.md`).
+- **Panel:** en escritorio es una columna fija a la izquierda; en móvil, una hoja que se desliza desde abajo. Plegada solo muestra su barra, así el mapa ocupa casi toda la pantalla.
+- **Mapa:** zoom y "mi ubicación" arriba a la izquierda; leyenda arriba a la derecha (plegada en móvil); escala métrica abajo a la izquierda y atribución abajo a la derecha. En móvil, la escala y la atribución suben 56 px para no quedar bajo la hoja.
+- **Vista inicial:** los límites de Módulos (`ZONAS[0]` en `mapConfig.ts`), donde están 11 de los 13 establecimientos. Vallecitos queda a ~10 km; con los tres predios a la vez, los establecimientos se verían demasiado pequeños.
+
+## 3. Panel: pestañas y contenido
+
+| Pestaña | Contenido | Tarea que lo implementa |
+|---|---|---|
+| **Explorar** | Buscador (nombre o referencia), filtros por categoría (botones que se activan y desactivan) y lista de resultados con marcador, nombre, categoría, zona y distancia. Al elegir uno se abre su ficha. | 6.6 (buscar y filtrar), 6.3 (datos), 7.2 (distancia) |
+| **Ficha** | Marcador y nombre (o "Sin nombre visible"), categoría y código, foto de la fachada, referencia, zona y sector, distancia, horarios, precios referenciales con fecha de consulta, superficie en m² con su confianza, estado de validación y fuente. | 6.7 |
+| **Análisis** | Más cercano, búsqueda por radio (50 a 1000 m) y tabla de superficies por zona. Aviso: la ubicación se pide con permiso y las medidas se calculan en EPSG:32720. | 7.1 a 7.5 |
+
+Reglas de contenido:
+
+- **Dato desconocido**: se escribe en gris e itálica ("Horario sin datos.", "No se registraron precios."), nunca se inventa (política de datos).
+- **Horarios**: se agrupan los días seguidos con el mismo horario ("Lunes a viernes · 11:30–14:30") para que la tabla sea corta; el modelo guarda una franja por día (tarea 5.1).
+- **Precios**: siempre con la fecha de consulta y la nota "Pueden cambiar".
+- **Superficie**: el área va acompañada de cómo se obtuvo ("contorno visible en la imagen" o "estimado") para no dar una precisión que no tiene (ADR-36).
+
+## 4. Simbología del mapa
+
+Definida en `frontend/src/features/map/symbology.ts`, que usan la leyenda y, desde la tarea 6.4, las capas reales.
+
+### Establecimientos (puntos)
+
+| Categoría | Color | Ícono |
+|---|---|---|
+| Comedor universitario | `#D55E00` (bermellón) | tenedor y cuchillo |
+| Cafetería | `#0072B2` (azul) | taza |
+| Restaurante o pensión | `#CC79A7` (rosa violáceo) | campana de plato |
+| Kiosco o snack | `#E69F00` (naranja) | toldo de local |
+
+- Colores de la paleta **Okabe-Ito**, diseñada para distinguirse con daltonismo. Se comprobaron con un validador de paletas (comparando **todos** los pares, porque en el mapa cualquier categoría puede quedar junto a otra):
+  - separación con daltonismo simulado: mínimo ΔE 9,6 (protanopia, rosa ↔ azul) y 8,5 (tritanopia); objetivo ≥ 8: **cumple**;
+  - separación con visión normal: mínimo ΔE 15,6 (naranja ↔ bermellón); mínimo 15: **cumple**;
+  - contraste con fondo blanco: el naranja queda en 2,25:1 (< 3:1), **aviso**.
+- Por ese aviso, **el color nunca es la única pista**: cada marcador lleva un ícono distinto, un borde blanco de 2 px (lo separa del mapa base y de otros marcadores) y la categoría aparece escrita en la leyenda, la lista y la ficha.
+- El ícono es oscuro (`stone-900`) porque contrasta con los cuatro colores; el blanco no se leería sobre el naranja ni el rosa.
+- Orden y color fijos: un filtro nunca cambia el color de una categoría.
+
+### Superficies, senderos y zonas
+
+| Capa | Estilo | Motivo |
+|---|---|---|
+| Superficie (contorno visible) | Relleno del color de su categoría al 25 %, borde continuo de 2 px | Se asocia al punto por color sin tapar el mapa base. |
+| Superficie (contorno estimado) | Igual, con borde punteado | Muestra con honestidad que el contorno es estimado (confianza media o baja, ADR-36). |
+| Sendero peatonal | Línea gris oscura de 2 px | — |
+| Sendero vehicular interno | Línea gris más oscura de 4,5 px, 70 % de opacidad | El **ancho** distingue el tipo, así se mantiene en escala de grises o impreso. |
+| Zona universitaria | Solo contorno verde (`#065f46`, el de la marca), 2,5 px, sin relleno | No tapa el mapa base ni los establecimientos. |
+
+La leyenda también es el **control de capas**: cada grupo tiene su casilla para mostrarlo u ocultarlo (tarea 6.2). Se usa una sola caja en vez de la leyenda y el control de capas de Leaflet por separado, para ocupar menos espacio en móvil.
+
+## 5. Controles del mapa
+
+| Control | Ubicación | Tarea |
+|---|---|---|
+| Zoom | Arriba a la izquierda (el de Leaflet) | ya existe |
+| Mi ubicación | Debajo del zoom, mismo aspecto | 7.1 |
+| Leyenda y capas | Arriba a la derecha; abierta en escritorio, plegada en móvil | 6.1 (leyenda), 6.2 (capas) |
+| Escala métrica | Abajo a la izquierda, sin unidades imperiales | 6.1 |
+| Atribución | Abajo a la derecha. OSM siempre; Esri cuando se muestran las superficies (ADR-36) | 6.1, 6.4 |
+| Selector de zona | Encabezado: Todas · Módulos · Campo · Vallecitos. Centra el mapa en el predio y filtra la lista | 6.5 |
+
+## 6. Estados de la interfaz
+
+| Situación | Qué se muestra |
+|---|---|
+| Cargando datos | Texto "Cargando…" en la lista; el mapa base se ve igual. |
+| Error de la API | Mensaje en rojo sobre el mapa con lo que falló y sin datos inventados (como hoy con la capa de prueba). |
+| Sin resultados | "No hay establecimientos con esos filtros" y botón para limpiarlos (6.6). |
+| Ficha sin elegir | "Elige un establecimiento en la lista o en el mapa para ver su ficha." |
+| Ubicación denegada | Las herramientas de análisis explican que hace falta el permiso y no muestran distancias (7.1). |
+
+## 7. Estilo visual
+
+- **Color de marca:** verde esmeralda (`emerald-700` en el encabezado, `emerald-800` en textos activos), el que ya tenía el proyecto. Textos en la escala `stone` (gris cálido).
+- **Avisos:** ámbar (datos ficticios, maqueta); rojo solo para errores.
+- **Tipografía:** la del sistema (sin fuentes externas); números con cifras de ancho fijo (`tabular-nums`) en horarios, precios y superficies.
+- **Formato de números:** español de Bolivia (`es-BO`): `120,5 m²`, `Bs 10,00`.
+- **Colores en código:** la paleta de categorías está en `symbology.ts` (no como variables de Tailwind) porque Leaflet necesita los valores en JavaScript para dibujar las capas.
+
+## 8. Accesibilidad
+
+- Contraste de textos ≥ 4,5:1: el gris más claro usado en textos es `stone-500` (4,8:1 sobre blanco) y el blanco sobre `emerald-700` da 5,5:1. Solo el botón desactivado de "mi ubicación" usa un gris más claro (WCAG no exige contraste a los controles desactivados).
+- Todo se usa con teclado: las pestañas siguen el patrón de WAI-ARIA (`tablist`, flechas izquierda y derecha), el selector de zona son botones de radio y los filtros indican su estado con `aria-pressed`.
+- Contorno de foco visible en todos los controles.
+- Íconos decorativos ocultos a los lectores de pantalla (`aria-hidden`); el texto lleva la información.
+- La lista del panel es la **vista en texto** del mapa: todo lo que se ve en el mapa también se puede leer ahí.
+
+## 9. Componentes
+
+```
+App
+├── AppHeader                    features/layout/
+│   ├── ZoneSelector
+│   └── ApiStatus                features/health/ (tarea 2.9)
+├── SidePanel                    features/panel/   (columna o hoja móvil)
+│   ├── ExploreTab
+│   ├── DetailTab
+│   └── AnalysisTab
+└── MapView                      features/map/
+    ├── MapLegend  (usa CategoryMarker y symbology.ts)
+    └── LocateButton
+```
+
+Los datos de la maqueta están en `features/panel/maqueta.ts` y desaparecen en la tarea 6.3.
+
+## 10. Fuera de este diseño
+
+Pedidos, pagos, calificaciones, navegación giro a giro y cuentas de usuario (fuera de alcance, `CLAUDE.md` sección 8). Un indicador de "abierto ahora" sería útil, pero no está en el ROADMAP: se puede proponer en la tarea 6.7.

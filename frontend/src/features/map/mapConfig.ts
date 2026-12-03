@@ -1,11 +1,30 @@
-import type { LatLngExpression } from 'leaflet'
+import type { LatLngBoundsExpression } from 'leaflet'
 
-// Centro inicial: coordenadas públicas y generales de la ciudad de
-// Santa Cruz de la Sierra (vista de ciudad, NO un predio universitario).
-// Se reemplazará por los límites reales de los predios en las Fases 3 y 4.
-// Leaflet usa el orden [latitud, longitud].
-export const INITIAL_CENTER: LatLngExpression = [-17.7833, -63.1821]
-export const INITIAL_ZOOM = 13
+// Leaflet usa el orden [latitud, longitud] (GeoJSON usa [longitud, latitud]).
+
+export type ZonaCodigo = 'MOD' | 'CAM' | 'VAL'
+
+export interface ZonaVista {
+  codigo: ZonaCodigo
+  nombre: string
+  nombreCorto: string
+  // Rectángulo que contiene el predio: [[sur, oeste], [norte, este]].
+  limites: LatLngBoundsExpression
+}
+
+// Extensión de cada predio, calculada a partir de gis/geojson/zonas.geojson
+// (OpenStreetMap, tarea 4.7) y redondeada a 4 decimales hacia afuera (~11 m).
+// La usa el selector de zonas (diseño en la tarea 6.1, funcionamiento en la 6.5).
+export const ZONAS: readonly ZonaVista[] = [
+  { codigo: 'MOD', nombre: 'Módulos universitarios', nombreCorto: 'Módulos', limites: [[-17.7792, -63.1990], [-17.7689, -63.1908]] },
+  { codigo: 'CAM', nombre: 'Campo Universitario', nombreCorto: 'Campo', limites: [[-17.7798, -63.1934], [-17.7750, -63.1900]] },
+  { codigo: 'VAL', nombre: 'Vallecitos', nombreCorto: 'Vallecitos', limites: [[-17.7004, -63.1492], [-17.6950, -63.1409]] },
+]
+
+// Vista inicial: los Módulos, donde están 11 de los 13 establecimientos
+// relevados. Vallecitos queda a ~10 km: con los tres predios a la vez los
+// establecimientos se verían demasiado pequeños.
+export const INITIAL_BOUNDS: LatLngBoundsExpression = ZONAS[0].limites
 
 // Mapa base de OpenStreetMap (proyección EPSG:3857, la que usa Leaflet por defecto).
 // La atribución es obligatoria según la licencia ODbL de OpenStreetMap.
