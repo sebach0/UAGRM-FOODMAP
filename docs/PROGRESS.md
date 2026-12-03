@@ -857,3 +857,43 @@ Ajuste al implementar: en `fotografias.csv`, `descripcion` empieza con `fachada`
   - `python manage.py makemigrations --dry-run -v 3`: 8 modelos, SRID 4326 y las restricciones esperadas, sin escribir archivos.
   - Las pruebas de `clean()` y de las restricciones necesitan las tablas: se hacen después de la tarea 5.2.
 
+---
+
+## Tarea 5.3 — Configurar Django Admin 🔄 (validación pendiente en la PC)
+
+**Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (sin Docker ni GDAL: solo se escribe el código).
+
+### Decisiones aprobadas (ADR-45)
+
+1. Mapa del Admin centrado en la UAGRM (lat −17.775, lon −63.195, zoom 15). El widget de GeoDjango (OSMWidget, OpenLayers) dibuja en EPSG:3857 y guarda en EPSG:4326.
+2. Área (zonas y superficies) y longitud (senderos) calculadas en cada consulta con `Area`/`Length` sobre `Transform(…, 32720)`, de solo lectura y sin guardarse (ADR-43). Adelanta en parte la 5.7, con aprobación del usuario.
+3. Las zonas se pueden editar; la sección del límite avisa que la geometría viene de OSM y que un cambio se anota en `validacion`.
+4. Fotos servidas en desarrollo con `static(MEDIA_URL, …)`, que solo actúa con `DEBUG=True`.
+5. Las reglas de `Establecimiento.clean()` (tarea 5.1) se aplican solas al guardar desde el Admin.
+6. Sin dependencias nuevas (OpenLayers se carga desde el CDN que usa Django).
+
+### Qué muestra el Admin
+
+| Pantalla | Listado | Ficha |
+|---|---|---|
+| Zonas universitarias | código, nombre, estado, área (m²), n.º de establecimientos y de senderos | mapa del límite + área; origen OSM plegado |
+| Senderos | nombre o tipo, zona, tipo, `highway`, ID de OSM, longitud (m); filtros por zona, tipo y `highway`; búsqueda por nombre o ID exacto; 50 por página | mapa del trazado + longitud; origen OSM plegado |
+| Categorías | nombre, código, orden (editable en el listado), n.º de establecimientos | — |
+| Establecimientos | código, nombre, categoría, zona, sector, estado, superficie (m²); filtros por zona, categoría, sector y estado; búsqueda por código, nombre o referencia | secciones Identificación, Ubicación (mapa del punto), Superficie (mapa del polígono + área + atributos), Datos del levantamiento (plegada) y Validación; tablas de horarios, precios, fotografías (con miniatura) y ambientes |
+
+Horarios, precios, fotografías y ambientes no tienen pantalla propia.
+
+- Implementado:
+  - `backend/apps/zones/admin.py` y `backend/apps/establishments/admin.py`.
+  - `backend/config/urls.py`: encabezados del sitio y ruta de media en desarrollo.
+  - Pruebas automáticas (19 métodos: 5 en zones y 14 en establishments, algunos con `subTest`; datos `[FICTICIO]` en la base de prueba temporal):
+    - `apps/zones/tests.py`: páginas de listado, alta y edición (200); mapa centrado en la UAGRM; área y longitud del Admin iguales a `ST_Area`/`ST_Length` en 32720 ejecutados en SQL directo; búsqueda de senderos con texto.
+    - `apps/establishments/tests.py`: páginas del Admin (200); la ficha incluye las 4 tablas asociadas; esas tablas no tienen pantalla propia (404); superficie igual a `ST_Area` en 32720; búsqueda por nombre. Además, las pruebas pendientes de la 5.1: `clean()` rechaza código de otra zona, código mal formado, sector de otra zona y ubicación fuera de la zona; la base rechaza cierre ≤ apertura, franja repetida, precio ≤ 0 y código mal formado aunque no se pase por `clean()`.
+- Probado (en la laptop):
+  - `py_compile` de los 5 archivos: sin errores.
+  - Revisión estática con `ast`: los 103 nombres usados en `list_display`, `list_filter`, `search_fields`, `fieldsets`, etc. existen en su modelo o son métodos del Admin; todos los campos de zonas, senderos y establecimientos aparecen en algún `fieldset`. 0 problemas.
+  - **No ejecutado:** `manage.py check` y `manage.py test` (necesitan GDAL y PostGIS).
+- Pendiente en la PC con Docker, después de la 5.2:
+  - `python manage.py check` y `python manage.py test apps.zones apps.establishments`.
+  - Revisión manual con un superusuario: dibujar y editar un punto y un polígono, mapa centrado en la UAGRM, rechazo de un punto fuera de su zona y miniatura de una foto subida.
+
