@@ -1,14 +1,38 @@
 @import "tailwindcss";
 
-/* En móvil la hoja del panel plegada (3.5rem) tapa el borde inferior del mapa:
-   la escala y la atribución de Leaflet suben para seguir visibles. */
+/* Variante "tactil:" (tarea 6.8): pantallas táctiles (dedo, pointer: coarse) o
+   angostas (< 768 px). Ahí los controles miden al menos 44 px, el tamaño
+   recomendado para tocar con el dedo; con mouse en escritorio no cambian. */
+@custom-variant tactil {
+  @media (pointer: coarse) {
+    @slot;
+  }
+  @media (width < 48rem) {
+    @slot;
+  }
+}
+
+/* Botones de zoom de Leaflet: 44 px en pantallas táctiles o angostas. */
+@media (pointer: coarse), (width < 48rem) {
+  .leaflet-touch .leaflet-bar a,
+  .leaflet-bar a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    font-size: 22px;
+  }
+}
+
+/* En móvil la hoja del panel plegada (3.5rem más la zona segura inferior del
+   sistema) tapa el borde inferior del mapa: la escala y la atribución de
+   Leaflet suben para seguir visibles. */
 @media (width < 48rem) {
   .leaflet-bottom {
-    bottom: 3.5rem;
+    bottom: calc(3.5rem + env(safe-area-inset-bottom));
   }
   /* Con las atribuciones de las capas (tarea 6.2) la atribución ocupa todo el
      ancho y hasta tres líneas (320 px): la escala sube por encima de ella. */
   .leaflet-bottom.leaflet-left {
-    bottom: 7rem;
+    bottom: calc(7rem + env(safe-area-inset-bottom));
   }
 }

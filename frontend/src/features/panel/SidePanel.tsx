@@ -1,13 +1,16 @@
-import { type KeyboardEvent, useRef, useState } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import AnalysisTab from './AnalysisTab'
 import DetailTab from './DetailTab'
 import ExploreTab from './ExploreTab'
 import type { EstablecimientoMaqueta } from './maqueta'
 
 // Panel de la aplicación (diseño de la tarea 6.1).
-// - Escritorio (≥ 768 px): columna fija a la izquierda del mapa.
+// - Escritorio (≥ 768 px): columna fija a la izquierda del mapa, que se puede
+//   ocultar desde el encabezado (tarea 6.8; útil en celulares en horizontal).
 // - Móvil: hoja que se desliza desde abajo, sobre el mapa. Plegada solo deja
 //   ver la barra para abrirla, así el mapa ocupa casi toda la pantalla.
+//   Escape la cierra. Su alto suma la zona segura inferior del sistema
+//   (barra de inicio del iPhone).
 
 export type Pestana = 'explorar' | 'ficha' | 'analisis'
 
@@ -17,11 +20,20 @@ const PESTANAS: { id: Pestana; texto: string }[] = [
   { id: 'analisis', texto: 'Análisis' },
 ]
 
-export default function SidePanel() {
+export default function SidePanel({ visibleEscritorio }: { visibleEscritorio: boolean }) {
   const [pestana, setPestana] = useState<Pestana>('explorar')
   const [seleccionado, setSeleccionado] = useState<EstablecimientoMaqueta | null>(null)
   const [abiertoMovil, setAbiertoMovil] = useState(false)
   const botones = useRef<(HTMLButtonElement | null)[]>([])
+
+  useEffect(() => {
+    if (!abiertoMovil) return
+    const alPresionar = (ev: globalThis.KeyboardEvent) => {
+      if (ev.key === 'Escape') setAbiertoMovil(false)
+    }
+    document.addEventListener('keydown', alPresionar)
+    return () => document.removeEventListener('keydown', alPresionar)
+  }, [abiertoMovil])
 
   const seleccionar = (e: EstablecimientoMaqueta) => {
     setSeleccionado(e)
@@ -39,10 +51,12 @@ export default function SidePanel() {
 
   return (
     <aside
+      id="panel-lateral"
+      data-hoja
       aria-label="Panel de búsqueda e información"
-      className={`absolute inset-x-0 bottom-0 z-[1100] flex flex-col rounded-t-2xl bg-white shadow-[0_-4px_16px_rgba(0,0,0,0.15)] transition-[height] duration-200 md:static md:h-auto md:w-96 md:shrink-0 md:rounded-none md:border-r md:border-stone-200 md:shadow-none ${
-        abiertoMovil ? 'h-[60svh]' : 'h-14'
-      }`}
+      className={`absolute inset-x-0 bottom-0 z-[1100] flex flex-col rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.15)] transition-[height] duration-200 md:static md:h-auto md:w-96 md:shrink-0 md:rounded-none md:border-r md:border-stone-200 md:pb-0 md:shadow-none ${
+        abiertoMovil ? 'h-[60svh]' : 'h-[calc(3.5rem+env(safe-area-inset-bottom))]'
+      } ${visibleEscritorio ? '' : 'md:hidden'}`}
     >
       {/* Barra de la hoja móvil */}
       <button
@@ -75,7 +89,7 @@ export default function SidePanel() {
                 tabIndex={activa ? 0 : -1}
                 onClick={() => setPestana(p.id)}
                 onKeyDown={(ev) => alTeclear(ev, i)}
-                className={`-mb-px flex-1 border-b-2 px-3 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-emerald-700 ${
+                className={`-mb-px flex-1 border-b-2 px-3 py-2.5 text-sm font-medium tactil:min-h-11 focus-visible:outline-2 focus-visible:outline-emerald-700 ${
                   activa ? 'border-emerald-700 text-emerald-800' : 'border-transparent text-stone-500 hover:text-stone-800'
                 }`}
               >

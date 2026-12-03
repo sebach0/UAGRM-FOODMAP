@@ -1020,3 +1020,68 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 - Nota sobre las pruebas: el script cierra ahora Edge con todos sus procesos y usa un perfil nuevo en cada corrida; antes quedaban procesos con el mismo puerto y la consola mostraba mensajes de corridas anteriores.
 - Aprobación del usuario: plan y decisiones 1–6 aprobados.
 
+---
+
+## Tarea 6.8 — Adaptar interfaz a dispositivos móviles ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (el frontend corre sin Docker).
+
+Se hace antes de la 6.3, 6.4, 6.6 y 6.7 porque es lo único de la fase 6 que no necesita la API. Si esas tareas agregan controles, deben respetar estas reglas (documentadas en `docs/planning/diseno_interfaz.md`).
+
+### Situación inicial (medida en Edge)
+
+1. Celular en horizontal (844 × 390): usaba la distribución de escritorio; panel y leyenda abierta dejaban el mapa en 460 × 342 px con la mitad tapada, y el encuadre reservaba 250 px fijos para la leyenda.
+2. Controles chicos para el dedo: selector de zona 24 px de alto, zoom 30 × 30, mi ubicación 34 × 34, categorías 34 y botón de la leyenda 36 (cumplen el mínimo de WCAG 2.5.8, 24 px, pero no los 44 px recomendados).
+3. Buscador con letra de 14 px: Safari de iPhone amplía la página al tocarlo.
+4. Sin zonas seguras: la barra de inicio del iPhone puede tapar la barra de la hoja.
+
+Ya estaba bien: sin desplazamiento horizontal; en vertical el encabezado ocupa 80 px y la hoja abierta deja 40 % del mapa.
+
+### Decisiones aprobadas
+
+1. Leyenda plegada al abrir en pantallas de menos de 600 px de alto o 768 de ancho.
+2. Encuadre que mide lo que de verdad tapa el mapa.
+3. Botón para ocultar el panel lateral en pantallas anchas.
+4. Controles de 44 px en pantallas táctiles (`pointer: coarse`) y angostas; con mouse en escritorio, sin cambios.
+5. Buscador con letra de 16 px en móvil.
+6. Zonas seguras (`viewport-fit=cover`, `env(safe-area-inset-*)`).
+7. Escape cierra la hoja móvil y la leyenda.
+8. Sin arrastre de la hoja con el dedo (posible mejora).
+
+### Implementación
+
+- `index.css`: variante `@custom-variant tactil` (táctil o < 768 px); botones de zoom de Leaflet de 44 px en esos casos; escala y atribución por encima de la hoja, sumando la zona segura.
+- `index.html`: `viewport-fit=cover`.
+- `AppHeader.tsx`: márgenes de zona segura y botón para ocultar o mostrar el panel lateral (`aria-expanded`, `aria-controls`), solo en pantallas anchas. Estado en `App.tsx`.
+- `SidePanel.tsx`: se oculta en pantallas anchas según ese estado; Escape cierra la hoja móvil; alto y relleno inferior con la zona segura; pestañas de 44 px en táctil.
+- `MapLegend.tsx`: plegada al abrir en pantallas bajas o angostas; Escape la cierra si el foco está dentro; botón y casillas de 44 px en táctil; atributo `data-leyenda` para el encuadre.
+- `ZoneSelector.tsx`, `ExploreTab.tsx`, `LocateButton.tsx`: tamaños táctiles; el buscador pasa a 16 px; el botón de ubicación baja para quedar bajo los botones de zoom más grandes.
+- `layers/EncuadreZona.tsx`: márgenes medidos en el momento (leyenda: reserva su ancho o su alto, lo que quite menos mapa; zoom a la izquierda; hoja abajo).
+- `layers/AjusteTamano.tsx` (nuevo): `ResizeObserver` sobre el contenedor del mapa que llama a `invalidateSize()`; sin él, al ocultar el panel quedaban franjas sin teselas (Leaflet solo se entera de los cambios de tamaño de la ventana).
+- `MapView.tsx`: `zoomSnap` 0,25 (ver abajo).
+
+### Error encontrado y corregido durante las pruebas
+
+- En horizontal, con el panel oculto, Módulos ocupaba solo el **4 %** del mapa: con niveles de zoom enteros, si el predio no entra en uno, Leaflet baja un nivel completo y el predio se ve a la mitad de tamaño. Con `zoomSnap` 0,25 pasó al 12 % (Vallecitos, del 9 % al 25 %), y también mejoró en los demás tamaños (escritorio: Módulos del 26 % al 36 %). Los botones de zoom siguen saltando de a un nivel.
+
+### Evidencias
+
+- `tsc -b`, `oxlint` y `npm run build` (82 módulos): sin errores.
+- Pruebas en Edge sin interfaz por el protocolo de depuración, con pantalla táctil simulada (`pointer: coarse`) en los tamaños de celular:
+
+| Pantalla | Controles más chicos | Desplazamiento horizontal | Encuadre de las 4 zonas (completo y sin controles encima) |
+|---|---|---|---|
+| 360 × 640, táctil | 44 px (selector 51 × 44, zoom 44 × 44, ubicación 48 × 48, leyenda 240 × 44) | no | OK (Módulos 35 % del mapa) |
+| 390 × 844, táctil | igual | no | OK (33 %) |
+| 844 × 390, táctil | 44 px (además pestañas 122 × 44, categorías 88 × 44, buscador 351 × 44, botón del panel 44 × 44) | no | OK (22 %) |
+| 1366 × 800, mouse | sin cambios: selector 28, zoom 30, ubicación 34, leyenda 36 | no | OK (36 %) |
+
+  - Horizontal con el panel oculto: el mapa pasa de 460 × 326 a 844 × 326 px (84 % de la pantalla), con teselas cargadas hasta el borde derecho; el botón informa `aria-expanded="false"`; al mostrarlo vuelve a 460 px.
+  - Escape (tecla real): cierra la hoja móvil (de 506 a 56 px, `aria-expanded="false"`) y la leyenda.
+  - Buscador en móvil: letra de 16 px y 44 px de alto.
+  - "Reducir movimiento" (pendiente de la 6.5): con la preferencia simulada, la posición del predio a los 120 ms ya es la final; en la prueba de control, sin la preferencia, a los 120 ms todavía se está moviendo.
+  - Regresión de la 6.5 en escritorio: las cantidades por zona, el aviso de Campo, el teclado y el apagado de capas siguen iguales.
+- No probado: un iPhone real (las zonas seguras solo se notan en un equipo con muesca) ni el gesto táctil real; Edge simula `pointer: coarse` y eventos táctiles.
+- Durante las pruebas apareció un texto suelto (`wd`) en `App.tsx`, escrito sin querer en el editor; se borró con autorización del usuario.
+- Aprobación del usuario: plan y decisiones 1–8 aprobados.
+

@@ -29,9 +29,11 @@ export default function ExploreTab({ onSelect }: ExploreTabProps) {
         <label htmlFor="buscar" className="sr-only">Buscar establecimiento</label>
         <input
           id="buscar"
+          // En móvil la letra es de 16 px: con menos, Safari de iPhone amplía la
+          // página al tocar el campo.
           type="search"
           placeholder="Buscar por nombre o referencia…"
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm placeholder:text-stone-500 focus:border-emerald-700 focus:outline-2 focus:outline-emerald-700/30"
+          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm tactil:min-h-11 tactil:text-base placeholder:text-stone-500 focus:border-emerald-700 focus:outline-2 focus:outline-emerald-700/30"
         />
       </div>
 
@@ -46,7 +48,7 @@ export default function ExploreTab({ onSelect }: ExploreTabProps) {
                 type="button"
                 aria-pressed={activa}
                 onClick={() => alternar(c.codigo)}
-                className={`flex items-center gap-1.5 rounded-full border py-1 pr-3 pl-1 text-sm transition ${
+                className={`flex items-center gap-1.5 rounded-full border py-1 pr-3 pl-1 text-sm transition tactil:min-h-11 ${
                   activa ? 'border-stone-300 bg-white text-stone-900' : 'border-dashed border-stone-300 bg-stone-100 text-stone-500 opacity-70'
                 }`}
               >

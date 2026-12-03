@@ -62,7 +62,16 @@ Por eso el diseño es **primero móvil** y el mapa ocupa casi toda la pantalla.
 ```
 
 - **Encabezado:** nombre, selector de zona y avisos. En móvil el selector baja a una segunda fila y el estado de la API se oculta (es información técnica); el aviso de **datos ficticios** se ve siempre (política de datos de `CLAUDE.md`).
-- **Panel:** en escritorio es una columna fija a la izquierda; en móvil, una hoja que se desliza desde abajo. Plegada solo muestra su barra, así el mapa ocupa casi toda la pantalla.
+- **Panel:** en escritorio es una columna fija a la izquierda, que se oculta con el botón del encabezado; en móvil, una hoja que se desliza desde abajo. Plegada solo muestra su barra, así el mapa ocupa casi toda la pantalla. Escape la cierra.
+
+**Adaptación a móviles (tarea 6.8):**
+
+- **Pantallas táctiles o angostas** (variante `tactil:` de Tailwind: `pointer: coarse` o < 768 px): los controles miden al menos 44 px (selector de zona, zoom, mi ubicación, leyenda y sus casillas, pestañas, categorías, buscador). Con mouse en escritorio conservan su tamaño.
+- **Celular en horizontal** (≥ 768 px de ancho pero poco alto): usa la distribución de escritorio; la leyenda empieza plegada (pantallas de menos de 600 px de alto) y el panel se puede ocultar para que el mapa ocupe todo el ancho.
+- **Encuadre:** mide en el momento lo que tapa el mapa (leyenda, zoom, hoja) y usa niveles de zoom intermedios (de a 0,25), así el predio se ve lo más grande posible.
+- **Buscador:** letra de 16 px en móvil (con menos, Safari de iPhone amplía la página al tocarlo).
+- **Zonas seguras:** `viewport-fit=cover` y márgenes `env(safe-area-inset-*)` en el encabezado y la hoja (muesca y barra de inicio del iPhone).
+- No se implementa arrastrar la hoja con el dedo: se abre y se cierra tocando su barra (posible mejora).
 - **Mapa:** zoom y "mi ubicación" arriba a la izquierda; leyenda arriba a la derecha (plegada en móvil); escala métrica abajo a la izquierda y atribución abajo a la derecha. En móvil, la escala y la atribución suben 56 px para no quedar bajo la hoja.
 - **Vista inicial:** los límites de Módulos (`ZONAS[0]` en `mapConfig.ts`), donde están 11 de los 13 establecimientos. Vallecitos queda a ~10 km; con los tres predios a la vez, los establecimientos se verían demasiado pequeños.
 

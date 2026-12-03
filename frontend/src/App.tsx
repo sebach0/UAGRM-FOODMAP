@@ -8,13 +8,20 @@ import SidePanel from './features/panel/SidePanel'
 function App() {
   // Zona elegida en el encabezado; el mapa la usa para encuadrar y filtrar (tarea 6.5).
   const [zona, setZona] = useState<ZonaSeleccion>(ZONA_INICIAL)
+  // Panel lateral visible en pantallas anchas (en móvil es la hoja inferior).
+  const [panelVisible, setPanelVisible] = useState(true)
 
   return (
     <div className="flex h-svh flex-col">
-      <AppHeader zona={zona} onCambioZona={setZona} />
+      <AppHeader
+        zona={zona}
+        onCambioZona={setZona}
+        panelVisible={panelVisible}
+        onAlternarPanel={() => setPanelVisible((v) => !v)}
+      />
       {/* relative: en móvil el panel se superpone al mapa desde abajo. */}
       <div className="relative flex min-h-0 flex-1">
-        <SidePanel />
+        <SidePanel visibleEscritorio={panelVisible} />
         {/* Leaflet necesita una altura explícita: el mapa ocupa el resto del espacio. */}
         <main className="min-w-0 flex-1">
           <MapView zona={zona} />

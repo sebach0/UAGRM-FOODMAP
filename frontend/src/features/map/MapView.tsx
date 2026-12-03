@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { MapContainer, ScaleControl, TileLayer } from 'react-leaflet'
 import './fixLeafletIcons'
 import { CapaEstablecimientos, CapaSenderos, CapaSuperficies, CapaZonas } from './layers/Capas'
+import AjusteTamano from './layers/AjusteTamano'
 import EncuadreZona from './layers/EncuadreZona'
 import { type CapaId, type Establecimientos, NOMBRE_CAPA, type Senderos, type Superficies, type Zonas } from './layers/tipos'
 import { type EstadoCapa, useGeoJson } from './layers/useGeoJson'
@@ -84,10 +85,15 @@ export default function MapView({ zona }: { zona: ZonaSeleccion }) {
 
   return (
     <div className="relative h-full w-full">
-      <MapContainer bounds={INITIAL_BOUNDS} className="h-full w-full">
+      {/* zoomSnap 0,25: el encuadre puede usar niveles de zoom intermedios. Con
+          niveles enteros, si el predio no entra en uno, Leaflet baja uno entero
+          y el predio se ve a la mitad (en celulares en horizontal ocupaba el 4 %
+          del mapa, tarea 6.8). Los botones de zoom siguen saltando de a 1. */}
+      <MapContainer bounds={INITIAL_BOUNDS} zoomSnap={0.25} className="h-full w-full">
         <TileLayer url={OSM_TILE_URL} attribution={OSM_ATTRIBUTION} maxZoom={OSM_MAX_ZOOM} />
         {/* Escala métrica: en un SIG, el mapa debe indicar su escala. */}
         <ScaleControl position="bottomleft" imperial={false} />
+        <AjusteTamano />
         <EncuadreZona zona={zona} />
         {/* filtro={zona}: al cambiar de zona cada capa se redibuja con los datos filtrados. */}
         {visibles.zonas && zonas.estado === 'lista' && <CapaZonas datos={zonas.datos} seleccion={zona} />}

@@ -21,7 +21,7 @@ export default function ZoneSelector({ valor, onCambio }: ZoneSelectorProps) {
         <label
           key={o.valor}
           title={o.titulo}
-          className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition sm:text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-white ${
+          className={`flex cursor-pointer items-center rounded-md px-2.5 py-1 text-xs font-medium transition tactil:min-h-11 sm:text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-white ${
             valor === o.valor ? 'bg-white text-emerald-900 shadow-sm' : 'text-emerald-50 hover:bg-emerald-800/60'
           }`}
         >

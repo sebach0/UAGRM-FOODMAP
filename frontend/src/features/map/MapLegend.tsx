@@ -47,7 +47,7 @@ function Grupo({ titulo, visible, cantidad, onAlternar, children }: GrupoProps) 
   return (
     <fieldset className="space-y-1.5">
       <legend className="mb-1 w-full">
-        <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold uppercase tracking-wide text-stone-600">
+        <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold uppercase tracking-wide text-stone-600 tactil:min-h-11">
           <input type="checkbox" checked={visible} onChange={onAlternar} className="size-4 accent-emerald-700" />
           {titulo}
           <span className="font-normal normal-case tracking-normal text-stone-500">
@@ -79,17 +79,27 @@ interface MapLegendProps {
 export default function MapLegend({ visibles, conteos, onAlternar }: MapLegendProps) {
   const grupo = (id: CapaId) => ({ visible: visibles[id], cantidad: conteos[id], onAlternar: () => onAlternar(id) })
 
-  // Abierta en pantallas anchas; plegada en móvil para no tapar el mapa.
-  const [abierta, setAbierta] = useState(() => window.matchMedia('(min-width: 768px)').matches)
+  // Abierta solo en pantallas anchas y altas; plegada en móvil y en pantallas
+  // bajas (celular horizontal, laptop chica) para no tapar el mapa (tarea 6.8).
+  const [abierta, setAbierta] = useState(
+    () => window.matchMedia('(min-width: 768px) and (min-height: 600px)').matches,
+  )
 
   return (
-    <div className="absolute top-2 right-2 z-[1000] w-60 max-w-[calc(100vw-1rem)] rounded-lg bg-white/95 shadow-md">
+    <div
+      data-leyenda
+      // Escape cierra la leyenda si el foco está dentro de ella.
+      onKeyDown={(ev) => {
+        if (ev.key === 'Escape' && abierta) setAbierta(false)
+      }}
+      className="absolute top-2 right-2 z-[1000] w-60 max-w-[calc(100vw-1rem)] rounded-lg bg-white/95 shadow-md"
+    >
       <button
         type="button"
         onClick={() => setAbierta((v) => !v)}
         aria-expanded={abierta}
         aria-controls="leyenda-contenido"
-        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-stone-900 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-emerald-700"
+        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold tactil:min-h-11 text-stone-900 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-emerald-700"
       >
         Leyenda y capas
         <span aria-hidden="true">{abierta ? '▴' : '▾'}</span>
