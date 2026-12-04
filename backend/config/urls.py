@@ -5,6 +5,8 @@ Rutas principales de UAGRM FoodMap.
 - api/health/  Verificación de estado del backend y de PostGIS.
 - api/         API REST de solo lectura (tarea 5.5): zonas, senderos, establecimientos,
                superficies y categorías, en GeoJSON. La raíz lista los endpoints.
+- api/analisis/ Operaciones espaciales (tarea 5.7): cercanos, mas-cercano y
+               superficies por zona, medidas en EPSG:32720.
 - media/       Fotografías subidas, solo en desarrollo (DEBUG=True).
 
 Referencia: https://docs.djangoproject.com/en/5.2/topics/http/urls/
@@ -33,6 +35,7 @@ admin.site.index_title = "Gestión de datos"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health, name="health"),
+    path("api/analisis/", include("apps.spatial.urls")),
     path("api/", include(router.urls)),
 ]
 

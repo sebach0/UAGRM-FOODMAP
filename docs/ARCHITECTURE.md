@@ -72,6 +72,8 @@ erDiagram
 
 ## 5. Operaciones espaciales previstas
 
+Implementadas en la tarea 5.7 (`/api/analisis/`, ADR-52). `ST_DWithin` usa el índice GiST funcional `establecimiento_ubicacion_utm` sobre `ST_Transform(ubicacion, 32720)`.
+
 | Operación | Finalidad | CRS |
 |---|---|---|
 | ST_Transform | Convertir de 4326 a 32720 antes de medir. | 4326 → 32720 |
@@ -79,6 +81,7 @@ erDiagram
 | ST_Length | Longitud de senderos (m). | 32720 |
 | ST_Distance | Distancia usuario–establecimiento (m). | 32720 |
 | ST_DWithin | Establecimientos dentro de un radio (m). | 32720 |
+| SUM(ST_Area) | Superficie total de los establecimientos de cada zona (m²). | 32720 |
 | ST_Covers | Verificar que un establecimiento está dentro de su zona. | 4326 |
 | ST_IsValid | Validar geometrías importadas. | 4326 |
 | ST_AsGeoJSON | Serializar geometrías para la API. | 4326 |
@@ -147,3 +150,4 @@ Sincronización exclusivamente mediante GitHub.
 | ADR-49 | Importación con el comando `importar_gis` (actualiza por clave natural, todo o nada, validando con `full_clean()`) | Los datos pasan por las mismas reglas que el Admin. Una transacción evita estados a medias. Actualizar por clave natural en lugar de borrar y recargar mantiene estables los identificadores (API y frontend) y no pisa correcciones del Admin. Nada se borra automáticamente. `--simular` valida sin cambiar la base. Las categorías vienen de un *fixture* y las fotografías se importan solo si existe `gis/raw/fotos/` (reducidas y sin rostros). | 2026-12-03 |
 | ADR-50 | API REST de solo lectura con `djangorestframework-gis` 1.3.0 (+ `django-filter` 26.2) | GeoJSON estándar desde los modelos (`GeoFeatureModelSerializer`) y filtros geográficos para la 5.7, en lugar de serializar a mano (resuelve lo diferido en el ADR-20). Endpoints `/api/zonas/`, `/api/senderos/`, `/api/establecimientos/` (lista liviana y ficha por código), `/api/superficies/` y `/api/categorias/`. Códigos en las URL; propiedades con los nombres de los GeoJSON que usa el frontend; geometrías en 4326 con 7 decimales; medidas calculadas por PostGIS en cada petición; sin paginación. El `id` del Feature sale de un campo dedicado (`feature_id`), porque la librería saca de `properties` el campo usado como id. | 2026-12-03 |
 | ADR-51 | Filtros con `django-filter` y búsqueda sin tildes con la extensión `unaccent` | `?zona=`, `?categoria=a,b` (O dentro del parámetro, Y entre parámetros) y `?q=` en nombre y referencia de ubicación, con `__unaccent__icontains`: en español la gente escribe sin tildes ("cafe", "gabrieleno"). La extensión viene con la imagen de PostGIS y se instala con una migración (`UnaccentExtension`). Un código inexistente responde 400 (lo valida el formulario del filtro) para que un error del cliente no se confunda con "sin resultados". | 2026-12-03 |
+| ADR-52 | Operaciones espaciales en `/api/analisis/` (app `spatial`) con índice GiST funcional sobre `ST_Transform(ubicacion, 32720)` | Cada operación SIG (distancias, más cercano, radio, superficies por zona) es un endpoint defendible por separado y la lista de establecimientos queda simple. Las medidas se hacen en 32720 (ADR-02), pero transformar la columna impide usar su índice GiST en 4326: el índice sobre la expresión transformada lo permite (`EXPLAIN`: *Index Scan using establecimiento_ubicacion_utm*). Distancia en línea recta, no por senderos (pgRouting y navegación quedan fuera de alcance). `lat`/`lon` por nombre; `radio` de 1 a 1000 m; superficies sumadas por la zona asignada, sin recortar (ADR-36). Diferencia frente a la geodésica medida: ≤ 0,04 %. | 2026-12-03 |

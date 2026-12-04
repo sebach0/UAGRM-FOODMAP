@@ -127,6 +127,15 @@ docker compose run --rm -v ./gis:/repo/gis -w /repo backend python gis/scripts/c
 
 Filtros (tarea 5.6): `/api/establecimientos/?zona=MOD&categoria=cafeteria,comedor&q=cafe` (el texto se busca en el nombre y la referencia, sin distinguir tildes ni mayúsculas), `/api/senderos/?zona=VAL&tipo=peatonal` y `/api/superficies/?zona=VAL`. Un código inexistente responde 400.
 
+Análisis espacial (tarea 5.7, medidas en EPSG:32720, distancias en línea recta):
+
+| Endpoint | Resultado |
+|---|---|
+| `/api/analisis/cercanos/?lat=-17.7739&lon=-63.1928` | Establecimientos ordenados por distancia, con `distancia_m` |
+| `/api/analisis/cercanos/?lat=…&lon=…&radio=300` | Solo los que están a 300 m o menos (1 a 1000 m) |
+| `/api/analisis/mas-cercano/?lat=…&lon=…&categoria=cafeteria` | El más cercano (acepta `zona`, `categoria` y `q`) |
+| `/api/analisis/superficies/` | Por zona: área del predio y suma de las superficies de sus establecimientos (m²) |
+
 **Capas finales** (`gis/geojson/`: zonas, establecimientos, superficies y senderos; ver `gis/geojson/README.md`). Se generan validadas desde `gis/processed/` y no se editan a mano:
 
 ```bash

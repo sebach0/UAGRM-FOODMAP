@@ -18,11 +18,15 @@ Convenciones:
 from decimal import Decimal
 
 from django.contrib.gis.db import models
+from django.contrib.gis.db.models.functions import Transform
+from django.contrib.postgres.indexes import GistIndex
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db.models import Q
 
 from apps.zones.models import ZonaUniversitaria
+
+UTM_20S = 32720  # EPSG de los cálculos métricos (ADR-02)
 
 # Sectores del plan de recorrido (docs/planning/plan_recorrido.md). El prefijo
 # es el código de la zona a la que pertenece cada sector.
@@ -152,6 +156,13 @@ class Establecimiento(models.Model):
         verbose_name = "establecimiento"
         verbose_name_plural = "establecimientos"
         ordering = ["codigo"]
+        indexes = [
+            # Índice espacial funcional en UTM 20S (tarea 5.7, ADR-52). Las
+            # distancias y los radios se miden sobre ST_Transform(ubicacion, 32720);
+            # el índice GiST de la columna (en 4326) no sirve para esa expresión,
+            # este sí, porque indexa exactamente la expresión transformada.
+            GistIndex(Transform("ubicacion", UTM_20S), name="establecimiento_ubicacion_utm"),
+        ]
         constraints = [
             # Respaldo en la base de datos de la regla del código: aunque se
             # cargue sin pasar por clean(), el prefijo debe ser una zona válida.

@@ -1099,6 +1099,50 @@ Horarios, precios, fotografías y ambientes no tienen pantalla propia.
 
 ---
 
+## Tarea 5.7 — Implementar operaciones espaciales ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-52)
+
+1. Endpoints propios en `/api/analisis/` (app `apps.spatial`, módulo M05), separados de la lista de establecimientos; la respuesta es la misma FeatureCollection liviana más `distancia_m` (0,1 m).
+2. **Índice GiST funcional** sobre `ST_Transform(ubicacion, 32720)` (opción a). Corrección al plan de la 5.6: el índice GiST de la columna (EPSG:4326) no sirve cuando la consulta transforma la columna a 32720; este sí.
+3. Distancia en **línea recta**, no por los senderos (una distancia por red exigiría pgRouting y se acerca a la navegación, fuera de alcance).
+4. `lat` y `lon` obligatorios y por nombre (GeoJSON usa lon,lat y Leaflet lat,lng); `radio` de 1 a 1000 m (el deslizador del diseño va de 50 a 1000). No se exige que el punto esté dentro de un predio.
+5. Superficies por zona: se suman por la zona asignada a cada establecimiento, sin recortar con el límite del predio (ADR-36).
+
+### Endpoints
+
+| Endpoint | Operación en PostGIS | Tarea del frontend |
+|---|---|---|
+| `/api/analisis/cercanos/?lat=&lon=` | `ST_Distance` en 32720; todos ordenados por distancia, con `distancia_m` | 7.2 |
+| `/api/analisis/cercanos/?lat=&lon=&radio=300` | además `ST_DWithin` en 32720 (usa el índice funcional) | 7.4 |
+| `/api/analisis/mas-cercano/?lat=&lon=` | el primero por distancia, como un Feature; 404 si ninguno cumple los filtros | 7.3 |
+| `/api/analisis/superficies/` | `ST_Area` del predio y `SUM(ST_Area)` de las superficies de sus establecimientos, por zona | 7.5 |
+
+`cercanos` y `mas-cercano` aceptan los filtros de la 5.6 (`zona`, `categoria`, `q`): por ejemplo, la cafetería más cercana.
+
+- Implementado:
+  - `apps/establishments/models.py`: constante `UTM_20S` e índice `GistIndex(Transform("ubicacion", 32720), name="establecimiento_ubicacion_utm")`. Migración `0003_indice_ubicacion_utm` (`CREATE INDEX … USING gist ((ST_Transform("ubicacion", 32720)))`).
+  - `apps/spatial/serializers.py`: `PuntoSerializer` y `PuntoRadioSerializer` (validan los parámetros; error → 400 con el motivo), `EstablecimientoDistanciaSerializer` y `SuperficiesZonaSerializer`.
+  - `apps/spatial/views.py`: `DistanciasMixin` (anota `Transform` y `Distance`, filtra con `dwithin`, ordena por distancia y código), `CercanosView`, `MasCercanoView` y `SuperficiesPorZonaView` (`Count` y `Sum(Area(Transform(...)))`). `apps/spatial/urls.py` y ruta `api/analisis/` en `config/urls.py`.
+  - `apps/spatial/tests.py`: 10 pruebas. Un segundo establecimiento ficticio se crea **exactamente 100 m al este** de VAL-001, desplazándolo en coordenadas UTM, para conocer la distancia esperada sin depender de la API.
+  - ADR-52 y sección 5 de ARCHITECTURE; README (endpoints de análisis).
+- Probado:
+  - `migrate`: `Applying establishments.0003_indice_ubicacion_utm... OK`; `makemigrations --check`: sin cambios.
+  - SQL generado por el ORM: `ST_Distance(ST_Transform("ubicacion", 32720), ST_Transform(<punto>, 32720))`; GeoDjango transforma el punto porque su SRID (4326) no coincide con el de la expresión.
+  - `EXPLAIN` de la consulta del ORM con `radio=100`: **`Index Scan using establecimiento_ubicacion_utm`** con `Index Cond: st_transform(ubicacion, 32720) && st_expand(<punto>, 100)` (el planificador lo elige incluso con 13 filas).
+  - Con los **datos reales**, desde la ubicación de MOD-001:
+    - `cercanos`: MOD-001 0,0 m; MOD-002 32,4; MOD-003 42,7; MOD-004 92,4; MOD-005 105,9; MOD-006 306,8; MOD-008 419,9; MOD-011 461,3; MOD-010 484,8; MOD-009 514,4; MOD-007 645,5; VAL-001 9549,5; VAL-002 9656,7.
+    - `radio=100` → MOD-001 a 004; `mas-cercano&categoria=cafeteria` → MOD-001 (0,0 m); `mas-cercano&zona=CAM` → 404 "Ningún establecimiento cumple los filtros."
+    - Contraste con la distancia geodésica (`ST_Distance` sobre `geography`): diferencia máxima **0,040 %** (3,8 m a 9,55 km; 0,2 m a 645 m). UTM 20S es adecuado a esta escala.
+    - `superficies`: MOD 347 429,7 m² de predio, 11 establecimientos, 11 con superficie, 3031,1 m²; CAM 119 897,7 m², 0, 0, 0 m²; VAL 348 628,1 m², 2, 2, 482,7 m². Las sumas coinciden con `SUM(ST_Area(ST_Transform(superficie, 32720)))` ejecutado a mano.
+    - `lat=200`, `radio=0`, `radio=5000`, falta de `lon` y `zona=XYZ` → **400** con el motivo.
+  - `manage.py test`: **58 pruebas OK** (48 + 10), también con `-W error::ResourceWarning`. Las 10 nuevas: orden y 100,0 m exactos; igual a `ST_Distance` en PostGIS y a menos de 0,1 % de la geodésica; filtros; radio 150 (2) y 50 (1); uso del índice en el `EXPLAIN`; más cercano (10,0 m); más cercano con categoría y 404; superficies por zona; seis parámetros inválidos → 400; solo lectura (405).
+- Aprobación del usuario: plan y decisiones 1–5 aprobados (opción a en la 2). Commit y push a `origin/main` autorizados.
+
+---
+
 ## Tarea 6.1 — Diseñar interfaz gráfica ✅
 
 **Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (el frontend corre sin Docker).
