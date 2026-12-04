@@ -1,30 +1,19 @@
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { distancia, metros } from '../../lib/formato'
 import type { CategoriaBuscada, MasCercano } from '../analisis/useMasCercano'
+import type { Radio } from '../analisis/useRadio'
 import { CategoryMarker } from '../map/CategoryIcon'
 import { ZONAS } from '../map/mapConfig'
-import { CATEGORIAS, estiloDeCategoria } from '../map/symbology'
+import { estiloDeCategoria } from '../map/symbology'
 import { type EstadoUbicacion, PRECISION_BAJA_M, type Ubicacion } from '../ubicacion/useUbicacion'
+import { BOTON, BOTON_SECUNDARIO, PLURALES } from './analisisComun'
+import { Herramienta, NotaSinUbicacion, SelectorCategoria } from './Herramienta'
+import RadioHerramienta from './RadioHerramienta'
 
 // Pestaña "Análisis" (diseño de la tarea 6.1). Cada herramienta se implementa
 // en la fase 7; los cálculos los hace el backend en EPSG:32720 (tarea 5.7).
 // Desde la 7.1 muestra el estado de la ubicación del usuario y permite
 // activarla: las herramientas de distancia la necesitan.
-
-function Herramienta({ titulo, tarea, children }: { titulo: string; tarea: string; children: ReactNode }) {
-  return (
-    <section className="space-y-2 rounded-lg border border-stone-200 p-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold text-stone-900">{titulo}</h3>
-        <span className="text-xs text-stone-500">tarea {tarea}</span>
-      </div>
-      {children}
-    </section>
-  )
-}
-
-const BOTON =
-  'w-full rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-600'
 
 const formatoHora = new Intl.DateTimeFormat('es-BO', { hour: '2-digit', minute: '2-digit' })
 
@@ -73,15 +62,6 @@ function TuUbicacion({ ubicacion, ubicar }: Ubicacion) {
   )
 }
 
-// Para "No hay … relevados" cuando la categoría no tiene ningún local (hoy, los kioscos).
-const PLURALES: Record<CategoriaBuscada, string> = {
-  todas: 'establecimientos',
-  comedor: 'comedores universitarios',
-  cafeteria: 'cafeterías',
-  restaurante: 'restaurantes o pensiones',
-  kiosco: 'kioscos o snacks',
-}
-
 // Herramienta "Establecimiento más cercano" (tarea 7.3). Busca en las tres zonas
 // con PostGIS (/api/analisis/mas-cercano/); el resultado queda elegido y
 // resaltado en el mapa con una línea desde tu ubicación.
@@ -103,22 +83,7 @@ function MasCercanoHerramienta({
   return (
     <Herramienta titulo="Establecimiento más cercano" tarea="7.3">
       <p className="text-sm text-stone-600">Encuentra el lugar de comida más cercano a ti y lo resalta en el mapa.</p>
-      <label htmlFor="categoria-cercano" className="block text-sm text-stone-600">
-        Categoría
-      </label>
-      <select
-        id="categoria-cercano"
-        value={categoria}
-        onChange={(ev) => setCategoria(ev.target.value as CategoriaBuscada)}
-        className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 tactil:min-h-11 tactil:text-base focus:border-emerald-700 focus:outline-2 focus:outline-emerald-700/30"
-      >
-        <option value="todas">Cualquier categoría</option>
-        {CATEGORIAS.map((c) => (
-          <option key={c.codigo} value={c.codigo}>
-            {c.nombre}
-          </option>
-        ))}
-      </select>
+      <SelectorCategoria id="categoria-cercano" valor={categoria} onCambio={setCategoria} />
       <button
         type="button"
         onClick={() => buscar(categoria)}
@@ -127,7 +92,7 @@ function MasCercanoHerramienta({
       >
         {r.estado === 'buscando' ? 'Buscando…' : 'Buscar el más cercano'}
       </button>
-      {!hayUbicacion && <p className="text-xs text-stone-500">Activa tu ubicación arriba para usar esta herramienta.</p>}
+      {!hayUbicacion && <NotaSinUbicacion />}
 
       <div role="status">
         {r.estado === 'encontrado' && (
@@ -154,11 +119,7 @@ function MasCercanoHerramienta({
                 en línea recta
               </p>
             </div>
-            <button
-              type="button"
-              onClick={onVerFicha}
-              className="shrink-0 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-50 tactil:min-h-11 focus-visible:outline-2 focus-visible:outline-emerald-700"
-            >
+            <button type="button" onClick={onVerFicha} className={BOTON_SECUNDARIO}>
               Ver ficha
             </button>
           </div>
@@ -176,11 +137,24 @@ interface AnalysisTabProps {
   // Elegido actual: la tarjeta del resultado se marca mientras siga elegido.
   elegido: string | null
   onVerFicha: () => void
+  // Búsqueda por radio (tarea 7.4).
+  radio: Radio
+  visiblesEnMapa: ReadonlySet<string> | null
+  onElegir: (codigo: string) => void
 }
 
-export default function AnalysisTab({ ubicacion, masCercano, elegido, onVerFicha }: AnalysisTabProps) {
+export default function AnalysisTab({
+  ubicacion,
+  masCercano,
+  elegido,
+  onVerFicha,
+  radio,
+  visiblesEnMapa,
+  onElegir,
+}: AnalysisTabProps) {
   const u = ubicacion.ubicacion
   const posicion = u.estado === 'activa' || u.estado === 'buscando' ? u.posicion : null
+  const aproximada = (posicion?.precision ?? 0) > PRECISION_BAJA_M
   return (
     <div className="space-y-3">
       <p className="text-sm text-stone-600">
@@ -193,18 +167,18 @@ export default function AnalysisTab({ ubicacion, masCercano, elegido, onVerFicha
       <MasCercanoHerramienta
         masCercano={masCercano}
         hayUbicacion={posicion !== null}
-        aproximada={(posicion?.precision ?? 0) > PRECISION_BAJA_M}
+        aproximada={aproximada}
         elegido={elegido}
         onVerFicha={onVerFicha}
       />
 
-      <Herramienta titulo="Búsqueda por radio" tarea="7.4">
-        <label htmlFor="radio" className="flex justify-between text-sm text-stone-600">
-          Radio de búsqueda <output htmlFor="radio" className="font-medium text-stone-900 tabular-nums">300 m</output>
-        </label>
-        <input id="radio" type="range" min={50} max={1000} step={50} defaultValue={300} disabled className="w-full accent-emerald-700" />
-        <button type="button" disabled className={BOTON}>Buscar dentro del radio</button>
-      </Herramienta>
+      <RadioHerramienta
+        radio={radio}
+        hayUbicacion={posicion !== null}
+        aproximada={aproximada}
+        visiblesEnMapa={visiblesEnMapa}
+        onElegir={onElegir}
+      />
 
       <Herramienta titulo="Superficies" tarea="7.5">
         <p className="text-sm text-stone-600">Área de cada predio y de los establecimientos, en m².</p>

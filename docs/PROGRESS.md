@@ -1449,6 +1449,50 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 
 ---
 
+## Tarea 7.4 — Buscar establecimientos por radio ✅
+
+**Fecha:** 2026-12-04 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-61)
+
+1. Usar `/api/analisis/cercanos/?radio=` (ST_DWithin en EPSG:32720 con el índice GiST, ADR-52).
+2. Controles: deslizador de 50 a 1000 m (paso 50, 300 por defecto), selector de categoría y búsqueda solo al tocar el botón; sin ubicación, botón desactivado con la nota de la 7.3.
+3. Mapa: círculo del radio (`L.circle` en metros, punteado, etiqueta "Radio de 300 m") con encuadre; cambio de zona si los resultados son de otra; el círculo se quita con una lectura de ubicación nueva, otra búsqueda o "Quitar".
+4. Resultados en Análisis: "N resultados a menos de R m", lista ordenada por distancia y fila que abre la ficha; mensaje sin resultados; nota de los ocultos por los filtros de Explorar; "≈" y nota con precisión baja.
+5. Fuera de esta tarea: buscar desde un punto tocado en el mapa, radio a pie por senderos, radio mayor que 1 km y la tabla de superficies (7.5).
+
+- Implementado:
+  - `features/analisis/useRadio.ts` (nuevo): `buscar(radio, categoria)` pide `/analisis/cercanos/` con `lat`, `lon`, `radio` y `categoria` (sin ella si es "todas"), cancela la búsqueda anterior y guarda el resultado con el número de lectura de ubicación y un número de búsqueda; `quitar()` lo borra. `alEncontrar` permite a App cambiar de zona.
+  - `features/map/layers/CapaRadio.tsx` (nuevo): `Circle` en metros (pane 425, no interactivo, punteado) y etiqueta permanente en el borde norte; `fitBounds` del círculo tras 250 ms con 40 px de margen (zoom máx. 18).
+  - `features/panel/RadioHerramienta.tsx` (nuevo): deslizador, selector, botón, resumen con "Quitar", notas (ocultos, precisión baja) y lista de resultados.
+  - `features/panel/Herramienta.tsx` y `analisisComun.ts` (nuevos): piezas que comparten las herramientas de Análisis (marco de herramienta, selector de categoría, nota sin ubicación, clases de botones, plurales); `AnalysisTab.tsx` las usa en lugar de sus copias locales.
+  - `App.tsx`, `SidePanel.tsx` y `MapView.tsx`: conexión; los códigos visibles en el mapa salen de la lista de Explorar; el aviso "En desarrollo" queda solo para la 7.5.
+  - ADR-61 y `diseno_interfaz.md`.
+- Probado:
+  - `tsc -b`, `npm run lint` (0 avisos, 0 errores) y `npm run build` sin errores.
+  - Chrome sin ventana (protocolo de depuración, posición simulada en la entrada de MOD-006, -17.776162, -63.194456, ±15 m; ventana 1133×890):
+
+    | Búsqueda | Filas (API) | Círculo dibujado vs escala | Zoom |
+    |---|---|---|---|
+    | 50 m | 1: MOD-006 0 m | 88,0 px = 88,0 px | 18,00 |
+    | 300 m | 7: la última, MOD-002 a 275 m | 157,0 px = 157,0 px | 16,25 |
+    | 1000 m | 11: la última, MOD-010 a 776 m | 155,6 px = 155,6 px | 14,50 |
+    | 300 m, Cafetería | 2: MOD-008 155 m y MOD-009 241 m | 157,0 px = 157,0 px | 16,25 |
+
+    - Los conteos coinciden con la API (1, 7, 11 y 2). En los cuatro casos el círculo queda dentro del área libre del mapa (749×838) y la etiqueta dice el radio buscado.
+    - "Quitar": desaparecen el círculo y la lista.
+    - Tocar la última fila (Chicken Salsa Express) abre su ficha.
+    - Con el buscador de Explorar en "busch" (5 marcadores), 300 m da los 7 resultados y la nota "3 están ocultos en el mapa por los filtros de Explorar." (MOD-006, MOD-008 y MOD-009 no están en "busch", comprobado contra la API).
+  - Revisión del usuario en el navegador, con la posición simulada en la entrada de MOD-006 (confirmado por el usuario, 2026-12-04):
+    - 300 m: círculo con "Radio de 300 m" y 7 resultados, el último MOD-002 a 275 m.
+    - 300 m con Cafetería: 2 resultados.
+    - 50 m: 1 resultado.
+    - "Quitar" borra el círculo y la lista.
+    - Tocar una fila abre su ficha.
+- Aprobación del usuario: plan y decisiones 1–5 aprobados.
+
+---
+
 ## Tarea 7.3 — Encontrar establecimiento más cercano ✅
 
 **Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).

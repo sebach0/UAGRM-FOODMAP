@@ -8,6 +8,7 @@ import MapView from './features/map/MapView'
 import type { Seleccion } from './features/map/seleccion'
 import { CATEGORIAS, type CategoriaCodigo } from './features/map/symbology'
 import { useMasCercano } from './features/analisis/useMasCercano'
+import { useRadio } from './features/analisis/useRadio'
 import { useDistancias } from './features/ubicacion/useDistancias'
 import { posicionDe, useUbicacion } from './features/ubicacion/useUbicacion'
 
@@ -69,6 +70,14 @@ function App() {
   // resaltado en el mapa.
   const masCercano = useMasCercano(posicion, (codigo) => elegir(codigo, 'analisis'))
 
+  // Búsqueda por radio (tarea 7.4). Con un radio de hasta 1 km y los predios a
+  // ~10 km entre sí, los resultados son de una sola zona: si el selector está en
+  // otra, cambia a la suya para que sus marcadores se vean.
+  const radio = useRadio(posicion, (encontrados) => {
+    const zonaResultados = encontrados[0]?.properties.zona
+    if (zonaResultados && zona !== 'TODAS' && zona !== zonaResultados) setZona(zonaResultados)
+  })
+
   return (
     <div className="flex h-svh flex-col">
       <AppHeader
@@ -92,6 +101,7 @@ function App() {
           ubicacion={ubicacion}
           distancias={distancias}
           masCercano={masCercano}
+          radio={radio}
         />
         {/* Leaflet necesita una altura explícita: el mapa ocupa el resto del espacio. */}
         <main className="min-w-0 flex-1">
@@ -104,6 +114,7 @@ function App() {
             onElegir={(codigo) => elegir(codigo, 'mapa')}
             ubicacion={ubicacion}
             masCercano={masCercano.masCercano}
+            radio={radio.radio}
           />
         </main>
       </div>

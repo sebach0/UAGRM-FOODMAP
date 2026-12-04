@@ -8,6 +8,7 @@ import type { CategoriaCodigo } from '../map/symbology'
 import type { EstadoDistancias } from '../ubicacion/useDistancias'
 import type { Ubicacion } from '../ubicacion/useUbicacion'
 import type { MasCercano } from '../analisis/useMasCercano'
+import type { Radio } from '../analisis/useRadio'
 
 // Panel de la aplicación (diseño de la tarea 6.1).
 // - Escritorio (≥ 768 px): columna fija a la izquierda del mapa, que se puede
@@ -43,6 +44,8 @@ interface SidePanelProps {
   distancias: EstadoDistancias
   // Más cercano (tarea 7.3): la herramienta está en Análisis.
   masCercano: MasCercano
+  // Búsqueda por radio (tarea 7.4).
+  radio: Radio
 }
 
 export default function SidePanel({
@@ -52,6 +55,7 @@ export default function SidePanel({
   ubicacion,
   distancias,
   masCercano,
+  radio,
   ...explorar
 }: SidePanelProps) {
   const [pestana, setPestana] = useState<Pestana>('explorar')
@@ -146,7 +150,7 @@ export default function SidePanel({
         >
           {pestana === 'analisis' && (
             <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              En desarrollo: la búsqueda por radio y las superficies se activan en las tareas 7.4 y 7.5.
+              En desarrollo: la tabla de superficies se activa en la tarea 7.5.
             </p>
           )}
           {pestana === 'explorar' && (
@@ -166,6 +170,15 @@ export default function SidePanel({
               masCercano={masCercano}
               elegido={seleccion?.codigo ?? null}
               onVerFicha={() => setPestana('ficha')}
+              radio={radio}
+              // Códigos con marcador en el mapa: los resultados de Explorar, si
+              // ya corresponden a los filtros actuales (no mientras busca).
+              visiblesEnMapa={
+                explorar.busqueda.resultados.estado === 'lista' && !explorar.busqueda.buscando
+                  ? new Set(explorar.busqueda.resultados.datos.features.map((f) => f.properties.codigo))
+                  : null
+              }
+              onElegir={onElegir}
             />
           )}
         </div>
