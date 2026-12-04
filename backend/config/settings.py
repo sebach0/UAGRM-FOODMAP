@@ -77,6 +77,7 @@ INSTALLED_APPS = [
     "django.contrib.gis",
     # Terceros
     "rest_framework",
+    "rest_framework_gis",   # serializadores GeoJSON (tarea 5.5)
     "corsheaders",
     # Proyecto
     "apps.zones",           # M03 — Zonas universitarias y senderos
@@ -106,6 +107,19 @@ ROOT_URLCONF = "config.urls"
 # ---------------------------------------------------------------------------
 
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", default="http://localhost:5173")
+
+
+# ---------------------------------------------------------------------------
+# API REST (tarea 5.5): pública y de solo lectura; los datos se editan en el Admin.
+# ---------------------------------------------------------------------------
+
+REST_FRAMEWORK = {
+    # Los decimales (precios, medidas) se devuelven como números JSON, no como texto.
+    "COERCE_DECIMAL_TO_STRING": False,
+    # Sin paginación: la capa más grande (senderos) tiene 349 elementos y el mapa
+    # la necesita completa en una sola petición.
+    "DEFAULT_PAGINATION_CLASS": None,
+}
 
 TEMPLATES = [
     {

@@ -989,7 +989,72 @@ Horarios, precios, fotografías y ambientes no tienen pantalla propia.
     - longitudes de los 349 senderos iguales a `longitud_m` de la 4.4 (diferencia máxima 0,05 m, por el redondeo del archivo; total 25 919,8 m).
   - Repetición con los datos reales: 0 creados y todos actualizados; ids de los establecimientos iguales (16–28). No empiezan en 1 porque PostgreSQL no reutiliza números de secuencia: los consumieron los datos de prueba del Admin y la simulación.
 - Pendiente: **13 fotografías**. Cuando estén en `gis/raw/fotos/` (con MOD-004, MOD-006, MOD-010 y MOD-011 difuminadas), se vuelve a ejecutar `importar_gis`: solo agrega las fotos.
-- Aprobación del usuario: plan y decisiones 1–4 aprobados. Commit pendiente de autorización.
+- Aprobación del usuario: plan y decisiones 1–4 aprobados. Commit y push a `origin/main` autorizados (`d7b53ac`).
+
+---
+
+## Tarea 5.5 — Implementar API REST ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-50)
+
+1. Dependencias nuevas, verificadas en PyPI:
+   - `djangorestframework-gis==1.3.0`: Django ≥ 4.2, DRF ≥ 3.12 y < 3.19, Python 3.10–3.13;
+   - `django-filter==26.2`: requerida por la anterior; Django ≥ 5.2, Python ≥ 3.11.
+
+   Ambas compatibles con Django 5.2.19, DRF 3.18.3 y Python 3.12.
+2. API de **solo lectura**: los datos se editan en el Admin.
+3. **Códigos en las URL** (`/api/zonas/MOD/`, `/api/establecimientos/MOD-007/`).
+4. Nombres de propiedades compatibles con el frontend actual (`zona` y `categoria` como códigos; `codigo`, `tipo` y `confianza`).
+5. Sin paginación (la capa más grande, senderos, tiene 349 elementos).
+
+### Endpoints
+
+| Endpoint | Respuesta |
+|---|---|
+| `/api/zonas/` y `/api/zonas/{codigo}/` | FeatureCollection / Feature MultiPolygon: `zona`, `nombre`, `area_m2`, `estado`, `fuente`, `licencia`, `atribucion` |
+| `/api/senderos/` | 349 LineString (id numérico): `zona`, `tipo`, `highway`, `superficie`, `nombre`, `longitud_m`, `osm_id`, `osm_parte`, `licencia`, `atribucion` |
+| `/api/establecimientos/` | Puntos para el mapa: `codigo`, `nombre`, `categoria`, `zona`, `sector` |
+| `/api/establecimientos/{codigo}/` | Ficha: todos los atributos, `categoria_nombre`, `zona_nombre`, `superficie_m2`, `horarios[]` (con `dia_nombre`, `HH:MM`), `precios[]` (números) y `fotografias[]` (URL) |
+| `/api/superficies/` | MultiPolygon: `codigo`, `criterio`, `confianza`, `area_m2` |
+| `/api/categorias/` | Lista: `codigo`, `nombre`, `criterio`, `orden` |
+
+- Implementado:
+  - `requirements.txt` (2 dependencias); `settings.py`:
+    - `rest_framework_gis` en `INSTALLED_APPS`;
+    - `REST_FRAMEWORK`: `COERCE_DECIMAL_TO_STRING = False`, sin paginación.
+  - `apps/zones/serializers.py` y `views.py`; `apps/establishments/serializers.py` y `views.py` (`GeoFeatureModelSerializer` y `ReadOnlyModelViewSet`).
+  - Medidas anotadas en la consulta con `Area`/`Length` sobre `Transform(…, 32720)`: PostGIS las calcula en cada petición (ADR-38).
+  - Geometrías con `GeometryField(precision=7)`.
+  - `config/urls.py`: `DefaultRouter` en `/api/`; la raíz lista los endpoints.
+  - `apps/establishments/test_api.py`: 11 pruebas con los datos `[FICTICIO]` de la 5.4.
+  - ADR-50; README (endpoints).
+- Problemas encontrados y corregidos:
+  - `/api/zonas/` respondía **500** (`KeyError: 'codigo'`). Además, en establecimientos y superficies la propiedad `codigo` **desaparecía**: `djangorestframework-gis` saca de `properties` el campo que usa como `id` del Feature. Solución: un campo dedicado `feature_id` (fuente `codigo`) como `id_field`. El `id` es el código y se conservan `zona` y `codigo` en las propiedades.
+  - Los senderos salían sin `id`: se agregó `id` a los campos (pasa a ser el id del Feature).
+  - En las pruebas, una aserción siempre verdadera (`assertIn("ODbL", "ODbL " + …)`) se reemplazó por comprobaciones reales de `licencia` y `atribucion`, y un archivo abierto sin cerrar (`open("/dev/null")`) se reemplazó por `StringIO`.
+- Probado:
+  - Imagen reconstruida (`Successfully installed … django-filter-26.2 djangorestframework-gis-1.3.0`); `pip check` sin conflictos; `manage.py check` con 0 issues.
+  - Con los **datos reales** (curl): todos los endpoints responden 200; `/api/zonas/XXX/` → 404.
+    - Tamaños: senderos 153 KB; el resto, entre 1 y 5 KB.
+    - `area_m2` de las zonas: CAM 119 897,7, MOD 347 429,7 y VAL 348 628,1 (iguales a la 4.5).
+    - Suma de `longitud_m` de los senderos: 25 919,8 m (igual a la 4.4).
+    - Ficha de MOD-007: 1740,4 m² y 6 horarios.
+    - Precio de MOD-006: `12.0` (número).
+    - Coordenadas con 7 decimales.
+  - `manage.py test`: **42 pruebas OK** (31 + 11), también con `-W error::ResourceWarning`. Las 11 nuevas cubren:
+    - raíz;
+    - zonas (id, `zona`, `area_m2` = `ST_Area` en 32720);
+    - detalle y 404;
+    - senderos (id, `longitud_m`, licencia y atribución);
+    - lista liviana de establecimientos;
+    - ficha (horarios ordenados con su nombre, precio numérico, `superficie_m2` = `ST_Area`);
+    - superficies, categorías y precisión de las coordenadas;
+    - solo lectura (POST y DELETE → 405);
+    - CORS para el frontend.
+- Pendiente: fotografías (5.4). Los filtros son de la 5.6 y las operaciones espaciales de la 5.7.
+- Aprobación del usuario: plan y decisiones 1–5 aprobados. Commit pendiente de autorización.
 
 ---
 

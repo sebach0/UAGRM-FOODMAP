@@ -6,3 +6,5 @@ djangorestframework==3.18.3    # API REST
 psycopg[binary]==3.3.9         # Conector PostgreSQL/PostGIS (incluye libpq)
 django-cors-headers==4.9.0     # CORS: permite que el frontend (otro origen) consuma la API
 Pillow==13.0.0                 # Requerido por ImageField (fotografías de establecimientos, tarea 5.1)
+djangorestframework-gis==1.3.0 # API en GeoJSON (GeoFeatureModelSerializer) y filtros geográficos (tareas 5.5 y 5.7)
+django-filter==26.2            # Filtros de la API; lo requiere djangorestframework-gis (tarea 5.6)

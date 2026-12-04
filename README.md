@@ -114,6 +114,17 @@ Superficies en m² (EPSG:32720) de zonas y establecimientos (`gis/processed/supe
 docker compose run --rm -v ./gis:/repo/gis -w /repo backend python gis/scripts/calcular_superficies.py
 ```
 
+**API REST** (solo lectura; en el navegador, cada URL muestra la API navegable de DRF):
+
+| Endpoint | Contenido |
+|---|---|
+| http://localhost:8000/api/ | Lista de endpoints |
+| `/api/zonas/` · `/api/zonas/{codigo}/` | Predios (GeoJSON MultiPolygon, con `area_m2`) |
+| `/api/senderos/` | Vías internas (GeoJSON LineString, con `longitud_m`) |
+| `/api/establecimientos/` · `/api/establecimientos/{codigo}/` | Puntos para el mapa · ficha completa (horarios, precios, fotos, `superficie_m2`) |
+| `/api/superficies/` | Superficie de cada local (GeoJSON MultiPolygon, con `area_m2`) |
+| `/api/categorias/` | Categorías con su criterio |
+
 **Capas finales** (`gis/geojson/`: zonas, establecimientos, superficies y senderos; ver `gis/geojson/README.md`). Se generan validadas desde `gis/processed/` y no se editan a mano:
 
 ```bash

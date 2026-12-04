@@ -1,3 +1,51 @@
-from django.shortcuts import render
+"""
+API del módulo M02 — establecimientos, superficies y categorías (tarea 5.5). Solo lectura.
 
-# Create your views here.
+superficie_utm = ST_Area(ST_Transform(superficie, 32720)) en m², calculada por PostGIS
+en cada consulta (ADR-38); es NULL si el establecimiento no tiene superficie.
+"""
+
+from django.contrib.gis.db.models.functions import Area, Transform
+from rest_framework import viewsets
+
+from apps.establishments.models import Categoria, Establecimiento
+from apps.establishments.serializers import (
+    CategoriaSerializer,
+    EstablecimientoFichaSerializer,
+    EstablecimientoListaSerializer,
+    SuperficieSerializer,
+)
+
+UTM_20S = 32720
+
+
+class EstablecimientoViewSet(viewsets.ReadOnlyModelViewSet):
+    """Lista: puntos para el mapa. Detalle /api/establecimientos/{codigo}/: ficha completa."""
+
+    lookup_field = "codigo"
+    queryset = (
+        Establecimiento.objects.select_related("zona", "categoria")
+        .prefetch_related("horarios", "precios", "fotografias")
+        .annotate(superficie_utm=Area(Transform("superficie", UTM_20S)))
+    )
+
+    def get_serializer_class(self):
+        return EstablecimientoFichaSerializer if self.action == "retrieve" else EstablecimientoListaSerializer
+
+
+class SuperficieViewSet(viewsets.ReadOnlyModelViewSet):
+    """Superficie física de los establecimientos que la tienen (ADR-36)."""
+
+    serializer_class = SuperficieSerializer
+    lookup_field = "codigo"
+    queryset = Establecimiento.objects.filter(superficie__isnull=False).annotate(
+        superficie_utm=Area(Transform("superficie", UTM_20S)),
+    )
+
+
+class CategoriaViewSet(viewsets.ReadOnlyModelViewSet):
+    """Categorías con su criterio de clasificación (ficha, sección 1.7)."""
+
+    serializer_class = CategoriaSerializer
+    lookup_field = "codigo"
+    queryset = Categoria.objects.all()
