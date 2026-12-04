@@ -1,5 +1,5 @@
 """
-Pruebas de la API REST de solo lectura (tarea 5.5).
+Pruebas de la API REST de solo lectura (tarea 5.5) y de sus filtros (tarea 5.6).
 
 Cargan los datos FICTICIOS de datos_prueba/gis_ficticio/ con el comando importar_gis
 (tarea 5.4): 1 zona, 1 sendero, 1 establecimiento con superficie, 2 horarios y 1 precio.
@@ -7,11 +7,13 @@ Cargan los datos FICTICIOS de datos_prueba/gis_ficticio/ con el comando importar
 
 from io import StringIO
 
+from django.contrib.gis.geos import Point
 from django.core.management import call_command
 from django.db import connection
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
+from apps.establishments.models import Categoria, Establecimiento
 from apps.establishments.test_importacion import FICTICIO
 
 
@@ -111,3 +113,57 @@ class ApiTests(APITestCase):
     def test_cors_para_el_frontend(self):
         respuesta = self.client.get("/api/establecimientos/", HTTP_ORIGIN="http://localhost:5173")
         self.assertEqual(respuesta.headers.get("Access-Control-Allow-Origin"), "http://localhost:5173")
+
+
+class FiltrosTests(APITestCase):
+    """Filtros de la tarea 5.6, con los datos ficticios más un segundo establecimiento."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("importar_gis", origen=FICTICIO, stdout=StringIO())
+        base = Establecimiento.objects.get(codigo="VAL-001")
+        Establecimiento.objects.create(
+            codigo="VAL-002", zona=base.zona, sector="VAL-E", nombre="[FICTICIO] Café Ñandú",
+            categoria=Categoria.objects.get(codigo="cafeteria"), referencia_ubicacion="[FICTICIO] Biblioteca",
+            ubicacion=Point(-63.1420, -17.6970, srid=4326), fecha_levantamiento=base.fecha_levantamiento,
+        )
+
+    def codigos(self, url: str) -> list[str]:
+        respuesta = self.client.get(url, HTTP_ACCEPT="application/json")
+        self.assertEqual(respuesta.status_code, 200, url)
+        return sorted(f["id"] for f in respuesta.json()["features"])
+
+    def error(self, url: str) -> dict:
+        respuesta = self.client.get(url, HTTP_ACCEPT="application/json")
+        self.assertEqual(respuesta.status_code, 400, url)
+        return respuesta.json()
+
+    def test_por_zona(self):
+        self.assertEqual(self.codigos("/api/establecimientos/?zona=VAL"), ["VAL-001", "VAL-002"])
+        self.assertEqual(self.codigos("/api/establecimientos/?zona=MOD"), [])
+
+    def test_por_una_o_varias_categorias(self):
+        self.assertEqual(self.codigos("/api/establecimientos/?categoria=cafeteria"), ["VAL-002"])
+        self.assertEqual(self.codigos("/api/establecimientos/?categoria=cafeteria,comedor"), ["VAL-001", "VAL-002"])
+
+    def test_texto_sin_distinguir_mayusculas_ni_tildes(self):
+        for texto in ("cafe", "CAFÉ", "nandu", "Ñandú"):
+            self.assertEqual(self.codigos(f"/api/establecimientos/?q={texto}"), ["VAL-002"], texto)
+        self.assertEqual(self.codigos("/api/establecimientos/?q=biblioteca"), ["VAL-002"])  # referencia
+        self.assertEqual(self.codigos("/api/establecimientos/?q=no-existe"), [])
+
+    def test_filtros_combinados(self):
+        self.assertEqual(self.codigos("/api/establecimientos/?zona=VAL&categoria=comedor&q=local"), ["VAL-001"])
+        self.assertEqual(self.codigos("/api/establecimientos/?zona=VAL&categoria=comedor&q=cafe"), [])
+
+    def test_codigos_inexistentes_responden_400(self):
+        self.assertIn("zona", self.error("/api/establecimientos/?zona=XYZ"))
+        self.assertIn("categoria", self.error("/api/establecimientos/?categoria=pizzeria"))
+        self.assertIn("categoria", self.error("/api/establecimientos/?categoria=cafeteria,pizzeria"))
+        self.assertIn("tipo", self.error("/api/senderos/?tipo=xyz"))
+        self.assertIn("zona", self.error("/api/superficies/?zona=XYZ"))
+
+    def test_senderos_y_superficies_por_zona(self):
+        self.assertEqual(len(self.codigos("/api/senderos/?zona=VAL&tipo=peatonal")), 1)
+        self.assertEqual(self.codigos("/api/senderos/?tipo=vehicular%20interno"), [])
+        self.assertEqual(self.codigos("/api/superficies/?zona=VAL"), ["VAL-001"])  # VAL-002 no tiene superficie

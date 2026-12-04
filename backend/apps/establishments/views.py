@@ -6,8 +6,10 @@ en cada consulta (ADR-38); es NULL si el establecimiento no tiene superficie.
 """
 
 from django.contrib.gis.db.models.functions import Area, Transform
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 
+from apps.establishments.filters import EstablecimientoFilter, SuperficieFilter
 from apps.establishments.models import Categoria, Establecimiento
 from apps.establishments.serializers import (
     CategoriaSerializer,
@@ -20,9 +22,14 @@ UTM_20S = 32720
 
 
 class EstablecimientoViewSet(viewsets.ReadOnlyModelViewSet):
-    """Lista: puntos para el mapa. Detalle /api/establecimientos/{codigo}/: ficha completa."""
+    """Lista: puntos para el mapa. Detalle /api/establecimientos/{codigo}/: ficha completa.
+
+    Filtros de la lista (tarea 5.6): ?zona=MOD, ?categoria=cafeteria,comedor, ?q=texto.
+    """
 
     lookup_field = "codigo"
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = EstablecimientoFilter
     queryset = (
         Establecimiento.objects.select_related("zona", "categoria")
         .prefetch_related("horarios", "precios", "fotografias")
@@ -34,10 +41,12 @@ class EstablecimientoViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class SuperficieViewSet(viewsets.ReadOnlyModelViewSet):
-    """Superficie física de los establecimientos que la tienen (ADR-36)."""
+    """Superficie física de los establecimientos que la tienen (ADR-36). Filtro: ?zona=."""
 
     serializer_class = SuperficieSerializer
     lookup_field = "codigo"
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = SuperficieFilter  # ?zona=MOD
     queryset = Establecimiento.objects.filter(superficie__isnull=False).annotate(
         superficie_utm=Area(Transform("superficie", UTM_20S)),
     )

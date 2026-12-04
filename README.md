@@ -125,6 +125,8 @@ docker compose run --rm -v ./gis:/repo/gis -w /repo backend python gis/scripts/c
 | `/api/superficies/` | Superficie de cada local (GeoJSON MultiPolygon, con `area_m2`) |
 | `/api/categorias/` | Categorías con su criterio |
 
+Filtros (tarea 5.6): `/api/establecimientos/?zona=MOD&categoria=cafeteria,comedor&q=cafe` (el texto se busca en el nombre y la referencia, sin distinguir tildes ni mayúsculas), `/api/senderos/?zona=VAL&tipo=peatonal` y `/api/superficies/?zona=VAL`. Un código inexistente responde 400.
+
 **Capas finales** (`gis/geojson/`: zonas, establecimientos, superficies y senderos; ver `gis/geojson/README.md`). Se generan validadas desde `gis/processed/` y no se editan a mano:
 
 ```bash

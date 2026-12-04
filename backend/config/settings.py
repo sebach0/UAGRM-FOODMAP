@@ -75,9 +75,12 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # GeoDjango: campos geométricos, consultas espaciales y mapas en Django Admin
     "django.contrib.gis",
+    # Búsquedas de PostgreSQL, p. ej. nombre__unaccent__icontains (tarea 5.6)
+    "django.contrib.postgres",
     # Terceros
     "rest_framework",
     "rest_framework_gis",   # serializadores GeoJSON (tarea 5.5)
+    "django_filters",       # filtros de la API y su formulario en la API navegable (tarea 5.6)
     "corsheaders",
     # Proyecto
     "apps.zones",           # M03 — Zonas universitarias y senderos

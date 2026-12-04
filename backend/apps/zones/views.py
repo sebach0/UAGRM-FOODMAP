@@ -7,8 +7,10 @@ Las medidas se calculan en PostGIS en cada consulta (ADR-38):
 """
 
 from django.contrib.gis.db.models.functions import Area, Length, Transform
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 
+from apps.zones.filters import SenderoFilter
 from apps.zones.models import Sendero, ZonaUniversitaria
 from apps.zones.serializers import SenderoSerializer, ZonaSerializer
 
@@ -24,9 +26,11 @@ class ZonaViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class SenderoViewSet(viewsets.ReadOnlyModelViewSet):
-    """Vías internas de los predios (OpenStreetMap, ODbL)."""
+    """Vías internas de los predios (OpenStreetMap, ODbL). Filtros: ?zona=, ?tipo=."""
 
     serializer_class = SenderoSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = SenderoFilter
     queryset = Sendero.objects.select_related("zona").annotate(
         longitud_utm=Length(Transform("geom", UTM_20S)),
     )

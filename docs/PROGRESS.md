@@ -1054,7 +1054,48 @@ Horarios, precios, fotografías y ambientes no tienen pantalla propia.
     - solo lectura (POST y DELETE → 405);
     - CORS para el frontend.
 - Pendiente: fotografías (5.4). Los filtros son de la 5.6 y las operaciones espaciales de la 5.7.
-- Aprobación del usuario: plan y decisiones 1–5 aprobados. Commit pendiente de autorización.
+- Aprobación del usuario: plan y decisiones 1–5 aprobados. Commit y push a `origin/main` autorizados (`95d72f7`).
+
+---
+
+## Tarea 5.6 — Implementar filtros y búsquedas ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-51)
+
+1. Búsqueda sin distinguir tildes ni mayúsculas con la extensión **`unaccent`** de PostgreSQL (incluida en la imagen `postgis/postgis`; antes: disponible pero no instalada). Prueba previa: `ILIKE '%gabrieleno%'` no encontraba "Comedor Gabrieleño".
+2. Varias categorías separadas por coma (`?categoria=a,b`).
+3. Un código inexistente responde **400** con el motivo; una combinación válida sin resultados responde una FeatureCollection vacía.
+4. `?zona=` también en senderos y superficies, y `?tipo=` en senderos.
+
+### Filtros
+
+| Endpoint | Parámetros |
+|---|---|
+| `/api/establecimientos/` | `zona` (MOD, CAM, VAL) · `categoria` (uno o varios códigos, se combinan con O) · `q` (nombre o referencia de ubicación, sin tildes ni mayúsculas). Los distintos filtros se combinan con Y |
+| `/api/senderos/` | `zona` · `tipo` (`peatonal`, `vehicular interno`) |
+| `/api/superficies/` | `zona` |
+
+- Implementado:
+  - `settings.py`: `django.contrib.postgres` (búsqueda `__unaccent`) y `django_filters` (formulario de filtros en la API navegable) en `INSTALLED_APPS`.
+  - `apps/establishments/migrations/0002_unaccent.py`: `UnaccentExtension()` (`CREATE EXTENSION unaccent`).
+  - `apps/establishments/filters.py`: `EstablecimientoFilter` (`ChoiceFilter` de zona; `ModelMultipleChoiceFilter` de categoría con `CSVWidget` y `to_field_name="codigo"`; `q` con `nombre__unaccent__icontains` O `referencia_ubicacion__unaccent__icontains`) y `SuperficieFilter`. `apps/zones/filters.py`: `SenderoFilter`.
+  - Vistas con `DjangoFilterBackend` y `filterset_class`.
+  - `test_api.py`: clase `FiltrosTests`, con 6 pruebas y un segundo establecimiento ficticio, "[FICTICIO] Café Ñandú".
+  - ADR-51; README (ejemplos de filtros).
+- Problema encontrado y corregido: `?categoria=cafeteria` respondía **500** (`ValueError: Field 'id' expected a number but got 'cafeteria'`). Con `to_field_name`, django-filter compara `field_name` con el valor del código; el `field_name` tenía que ser `categoria__codigo`, no la clave foránea `categoria`.
+- Probado:
+  - `manage.py check`: 0 issues. `migrate`: `Applying establishments.0002_unaccent... OK`; `unaccent` instalada (1.1); `makemigrations --check`: sin cambios.
+  - Con los **datos reales**:
+    - `?zona=VAL` → 2; `MOD` → 11; `CAM` → 0.
+    - `?categoria=cafeteria` → 6 (igual que la 4.6); `cafeteria,comedor` → 9; `comedor` → 3.
+    - `?q=gabrieleno` → MOD-006 (la ñ escrita como n); `?q=CAFE` → MOD-008; `?q=Busch` → MOD-001 a 005 (referencia); `?q=rafael` → VAL-002.
+    - `?zona=MOD&categoria=cafeteria&q=cafe` → MOD-008; `?q=pizzeria-inexistente` → vacío (200).
+    - `?zona=XYZ`, `?categoria=pizzeria`, `?categoria=cafeteria,pizzeria`, `senderos/?tipo=xyz` y `superficies/?zona=XYZ` → **400** "Escoja una opción válida. … no es una de las opciones disponibles."
+    - `senderos/?zona=VAL` → 24; `&tipo=peatonal` → 2; `?tipo=vehicular interno` → 93 (iguales a la 4.4); `superficies/?zona=VAL` → 2.
+  - `manage.py test`: **48 pruebas OK** (42 + 6), también con `-W error::ResourceWarning`. Las 6 nuevas: por zona; por una y por varias categorías; texto con `cafe`, `CAFÉ`, `nandu` y `Ñandú` (mismo resultado), búsqueda en la referencia y sin resultados; combinados; 400 en los cinco casos inválidos; senderos y superficies por zona.
+- Aprobación del usuario: plan y decisiones 1–4 aprobados. Commit y push a `origin/main` autorizados.
 
 ---
 
