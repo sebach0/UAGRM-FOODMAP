@@ -15,6 +15,21 @@ from apps.zones.models import Sendero, ZonaUniversitaria
 DECIMALES = 7
 
 
+class TextoONulo(serializers.CharField):
+    """Texto opcional que sale como null cuando está vacío (tarea 5.8, ADR-53).
+
+    En la base, un texto desconocido se guarda vacío (ADR-42); en el GeoJSON se entrega
+    null, igual que en gis/geojson/. El frontend muestra "Sin nombre visible" con
+    `nombre ?? …`, que no actúa sobre una cadena vacía.
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__(read_only=True, **kwargs)
+
+    def to_representation(self, value):
+        return super().to_representation(value) or None
+
+
 class ZonaSerializer(GeoFeatureModelSerializer):
     # djangorestframework-gis saca de "properties" el campo que usa como "id" del Feature.
     # Un campo dedicado (feature_id) deja el código como id y conserva "zona" en las
@@ -35,6 +50,7 @@ class ZonaSerializer(GeoFeatureModelSerializer):
 
 
 class SenderoSerializer(GeoFeatureModelSerializer):
+    nombre = TextoONulo()  # la mayoría de los tramos de OSM no tienen nombre
     zona = serializers.CharField(source="zona.codigo", read_only=True)
     longitud_m = serializers.SerializerMethodField()
     geom = GeometryField(precision=DECIMALES)

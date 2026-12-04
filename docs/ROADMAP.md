@@ -53,7 +53,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 4.6 Clasificar establecimientos | ✅ | Categorías asignadas. |
 | 4.7 Exportar archivos GeoJSON | ✅ | GeoJSON en EPSG:4326 en `gis/geojson/`. |
 
-## Fase 5 — Desarrollo backend 🔄
+## Fase 5 — Desarrollo backend ✅
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
@@ -64,7 +64,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 5.5 Implementar API REST | ✅ 🐳 | Endpoints GeoJSON para zonas, establecimientos y senderos (además superficies y categorías), de solo lectura, con pruebas. |
 | 5.6 Implementar filtros y búsquedas | ✅ 🐳 | Filtros por categoría, zona y texto (sin distinguir tildes ni mayúsculas), con pruebas. |
 | 5.7 Implementar operaciones espaciales | ✅ 🐳 | Más cercano, radio, superficies y distancias en EPSG:32720 (`/api/analisis/`), con índice GiST funcional en UTM y pruebas. |
-| 5.8 Realizar pruebas de API | ⏳ | Pruebas automatizadas ejecutadas con evidencias. |
+| 5.8 Realizar pruebas de API | ✅ 🐳 | 80 pruebas OK (55 de la API, 9 con datos reales), cobertura 97 % (API 100 %); informe en `docs/tests/pruebas_api.md`. |
 
 ## Fase 6 — Desarrollo frontend 🔄
 

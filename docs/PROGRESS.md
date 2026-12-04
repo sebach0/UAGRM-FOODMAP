@@ -1143,6 +1143,37 @@ Horarios, precios, fotografías y ambientes no tienen pantalla propia.
 
 ---
 
+## Tarea 5.8 — Realizar pruebas de API ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-53)
+
+1. Pruebas de **contrato** con el frontend (`tipos.ts`). Diferencia corregida en la API: el `nombre` vacío se entrega como `null` (establecimientos y senderos). `nombre` frente a `nombre_zona` en las zonas: se ajusta el tipo del frontend en la 6.3 (hoy no se lee).
+2. Cobertura con `coverage.py` 7.18.0 en `requirements-dev.txt`, instalado en la imagen de desarrollo; se informa el porcentaje sin umbral.
+3. Pruebas con los **datos reales** de `gis/`, que verifican invariantes y se omiten si `gis/` no está montado.
+4. Casos complementarios: 404, ficha sin superficie, fotografía con URL absoluta, API navegable en HTML y número de consultas SQL.
+5. Informe `docs/tests/pruebas_api.md` (catálogo P-API-01 a 55, cobertura, tiempos y tamaños).
+
+- Implementado:
+  - `backend/requirements-dev.txt` (`-r requirements.txt` + `coverage==7.18.0`; versión verificada con `pip index versions` en el contenedor, Python 3.12.16) y `backend/.coveragerc` (mide `apps/` y `config/` sin migraciones ni pruebas). `Dockerfile`: instala `requirements-dev.txt`; imagen reconstruida.
+  - `apps/zones/serializers.py`: campo `TextoONulo` (`""` → `null`), usado en `nombre` de senderos y de establecimientos (lista, ficha y análisis, que heredan del serializador de lista).
+  - `apps/establishments/views.py`: `prefetch_related` de horarios, precios y fotografías solo en la ficha.
+  - `apps/establishments/test_contrato.py` (13 pruebas) y `config/test_datos_reales.py` (9 pruebas).
+  - `docs/tests/pruebas_api.md`; ADR-53; README (cómo ejecutar las pruebas, la cobertura y las de datos reales).
+- Problemas encontrados por las pruebas y corregidos:
+  - El nombre vacío llegaba como `""`: con `nombre ?? 'Sin nombre visible'`, MOD-001 se habría mostrado sin texto al consumir la API (6.3). Ahora llega `null`.
+  - La lista de establecimientos hacía **4** consultas SQL (cargaba relaciones que solo usa la ficha): ahora **1**. La ficha hace 4 (1 + horarios, precios, fotografías).
+- Probado:
+  - Cobertura inicial (antes de las nuevas pruebas): 98 %, aunque esa medición todavía contaba los archivos de prueba (luego se excluyeron en `.coveragerc`). La API ya estaba al 100 %; lo no cubierto está en ramas de error de `importar_gis`, `__str__`, la miniatura del Admin y el error de variable de entorno.
+  - Suite completa con `gis/` montado: **80 pruebas OK** (`Ran 80 tests in 23.554s`). Sin montar: 71 OK y 9 omitidas (`skipped 'sin datos reales en /gis …'`). También con `-W error::ResourceWarning`.
+  - Cobertura final: **97 %** (811 sentencias, 22 sin ejecutar); serializadores, vistas, filtros y rutas de las tres apps al **100 %**.
+  - Con los datos reales en el servidor de desarrollo: MOD-001 responde `nombre: null`. Medianas de 5 peticiones: senderos 467 ms (153 KB), el resto entre 25 y 84 ms (0,2 a 5 KB). Detalle en el informe.
+  - `makemigrations --check`: sin cambios.
+- Aprobación del usuario: plan y decisiones 1–5 aprobados. Commit y push a `origin/main` autorizados. Con esta tarea se cierra la fase 5.
+
+---
+
 ## Tarea 6.1 — Diseñar interfaz gráfica ✅
 
 **Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (el frontend corre sin Docker).

@@ -1,0 +1,6 @@
+# UAGRM FoodMap — Dependencias de DESARROLLO del backend (no van a producción).
+# Incluye las de producción y agrega herramientas de pruebas.
+
+-r requirements.txt
+
+coverage==7.18.0               # Cobertura de las pruebas (tarea 5.8): coverage run manage.py test

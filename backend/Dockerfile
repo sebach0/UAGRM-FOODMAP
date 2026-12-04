@@ -17,8 +17,10 @@ RUN apt-get update \
 WORKDIR /app
 
 # Instalar dependencias primero para aprovechar la caché de capas de Docker.
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# requirements-dev.txt incluye requirements.txt y agrega coverage (tarea 5.8); la
+# imagen de producción (tarea 8.6) instalará solo requirements.txt.
+COPY requirements.txt requirements-dev.txt ./
+RUN pip install --no-cache-dir -r requirements-dev.txt
 
 COPY . .
 

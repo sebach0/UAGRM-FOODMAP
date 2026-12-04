@@ -95,7 +95,7 @@ docker compose down           # detener (los datos persisten en el volumen postg
 >
 > El encabezado del frontend muestra el estado de la API ("API conectada · PostGIS x.y.z"). En Docker, Vite vigila los archivos por sondeo (`WATCH_POLLING`) para detectar los cambios hechos desde Windows.
 >
-> Pruebas del backend: `docker compose exec backend python manage.py test`.
+> Pruebas del backend: `docker compose exec backend python manage.py test` (80 pruebas; las 9 con datos reales se ejecutan solo si se monta `gis/`: `docker compose run --rm -v ./gis:/gis backend python manage.py test`). Cobertura: `docker compose run --rm backend sh -c "coverage run --data-file=/tmp/.coverage manage.py test && coverage report --data-file=/tmp/.coverage"`. Informe con el catálogo de casos y los resultados: [docs/tests/pruebas_api.md](docs/tests/pruebas_api.md).
 
 ### Proyecto QGIS
 

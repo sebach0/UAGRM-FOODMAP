@@ -30,11 +30,17 @@ class EstablecimientoViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = "codigo"
     filter_backends = [DjangoFilterBackend]
     filterset_class = EstablecimientoFilter
-    queryset = (
-        Establecimiento.objects.select_related("zona", "categoria")
-        .prefetch_related("horarios", "precios", "fotografias")
-        .annotate(superficie_utm=Area(Transform("superficie", UTM_20S)))
+    queryset = Establecimiento.objects.select_related("zona", "categoria").annotate(
+        superficie_utm=Area(Transform("superficie", UTM_20S)),
     )
+
+    def get_queryset(self):
+        # Horarios, precios y fotografías solo los usa la ficha: en la lista serían
+        # 3 consultas de más (tarea 5.8). La ficha hace 1 + 3 consultas, sin N+1.
+        queryset = super().get_queryset()
+        if self.action == "retrieve":
+            queryset = queryset.prefetch_related("horarios", "precios", "fotografias")
+        return queryset
 
     def get_serializer_class(self):
         return EstablecimientoFichaSerializer if self.action == "retrieve" else EstablecimientoListaSerializer

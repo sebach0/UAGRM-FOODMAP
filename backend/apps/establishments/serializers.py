@@ -14,6 +14,7 @@ from rest_framework_gis.fields import GeometryField
 from rest_framework_gis.serializers import GeoFeatureModelSerializer
 
 from apps.establishments.models import Categoria, Establecimiento, Fotografia, Horario, PrecioReferencial
+from apps.zones.serializers import TextoONulo
 
 DECIMALES = 7
 
@@ -59,6 +60,7 @@ class EstablecimientoListaSerializer(GeoFeatureModelSerializer):
     # un campo dedicado (feature_id) deja el código como id y conserva "codigo" en las
     # propiedades, que es lo que usa el frontend.
     feature_id = serializers.CharField(source="codigo", read_only=True)
+    nombre = TextoONulo()  # null si el local no tiene nombre visible
     categoria = serializers.CharField(source="categoria.codigo", read_only=True)
     zona = serializers.CharField(source="zona.codigo", read_only=True)
     ubicacion = GeometryField(precision=DECIMALES)
