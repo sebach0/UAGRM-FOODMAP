@@ -66,7 +66,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 5.7 Implementar operaciones espaciales | ✅ 🐳 | Más cercano, radio, superficies y distancias en EPSG:32720 (`/api/analisis/`), con índice GiST funcional en UTM y pruebas. |
 | 5.8 Realizar pruebas de API | ✅ 🐳 | 80 pruebas OK (55 de la API, 9 con datos reales), cobertura 97 % (API 100 %); informe en `docs/tests/pruebas_api.md`. |
 
-## Fase 6 — Desarrollo frontend 🔄
+## Fase 6 — Desarrollo frontend ✅
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
@@ -79,11 +79,11 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 6.7 Mostrar información y fotografías | ✅ 🐳 | Ficha con atributos, horarios, precios y fotos. |
 | 6.8 Adaptar interfaz a dispositivos móviles | ✅ | Interfaz usable en móvil vertical y horizontal: controles táctiles ≥ 44 px, sin desplazamiento horizontal, predio encuadrado sin controles encima, zonas seguras. |
 
-## Fase 7 — Análisis espacial ⏳
+## Fase 7 — Análisis espacial 🔄
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
-| 7.1 Implementar geolocalización | ⏳ | Ubicación obtenida con autorización del usuario. |
+| 7.1 Implementar geolocalización | ✅ 🐳 | Ubicación obtenida con autorización del usuario. |
 | 7.2 Calcular distancias | ⏳ | Distancias en metros. |
 | 7.3 Encontrar establecimiento más cercano | ⏳ | Resultado correcto y resaltado en el mapa. |
 | 7.4 Buscar establecimientos por radio | ⏳ | Resultados dentro del radio indicado. |

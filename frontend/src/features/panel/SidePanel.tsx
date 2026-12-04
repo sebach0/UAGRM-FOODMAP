@@ -5,6 +5,7 @@ import ExploreTab from './ExploreTab'
 import type { Busqueda, Filtros } from '../busqueda/useBusqueda'
 import type { Seleccion } from '../map/seleccion'
 import type { CategoriaCodigo } from '../map/symbology'
+import type { Ubicacion } from '../ubicacion/useUbicacion'
 
 // Panel de la aplicación (diseño de la tarea 6.1).
 // - Escritorio (≥ 768 px): columna fija a la izquierda del mapa, que se puede
@@ -34,9 +35,11 @@ interface SidePanelProps {
   // Establecimiento elegido (en el mapa o en la lista), guardado en App (tarea 6.4).
   seleccion: Seleccion | null
   onElegir: (codigo: string) => void
+  // Ubicación del usuario (tarea 7.1), guardada en App: la usa Análisis.
+  ubicacion: Ubicacion
 }
 
-export default function SidePanel({ visibleEscritorio, seleccion, onElegir, ...explorar }: SidePanelProps) {
+export default function SidePanel({ visibleEscritorio, seleccion, onElegir, ubicacion, ...explorar }: SidePanelProps) {
   const [pestana, setPestana] = useState<Pestana>('explorar')
   const [abiertoMovil, setAbiertoMovil] = useState(false)
   // Cada elección nueva muestra la Ficha; si vino del mapa, en móvil abre la hoja.
@@ -127,14 +130,14 @@ export default function SidePanel({ visibleEscritorio, seleccion, onElegir, ...e
         >
           {pestana === 'analisis' && (
             <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              En desarrollo: las herramientas de análisis se activan en la fase 7.
+              En desarrollo: el más cercano, la búsqueda por radio y las superficies se activan en las tareas 7.3 a 7.5.
             </p>
           )}
           {pestana === 'explorar' && (
             <ExploreTab {...explorar} elegido={seleccion?.codigo ?? null} onSelect={onElegir} />
           )}
           {pestana === 'ficha' && <DetailTab codigo={seleccion?.codigo ?? null} />}
-          {pestana === 'analisis' && <AnalysisTab />}
+          {pestana === 'analisis' && <AnalysisTab ubicacion={ubicacion} />}
         </div>
       </div>
     </aside>

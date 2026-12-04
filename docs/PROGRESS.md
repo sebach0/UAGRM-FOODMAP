@@ -1448,6 +1448,37 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 
 ---
 
+## Tarea 7.1 — Implementar geolocalización ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-58)
+
+1. Estado compartido en `App` con el hook `useUbicacion` (inactiva, buscando, activa, error), como la selección de la 6.4.
+2. Permiso solo a pedido del usuario ("Mi ubicación" en el mapa o "Activar mi ubicación" en Análisis), nunca al cargar. Una lectura por pedido con alta precisión, 15 s de límite y 30 s de antigüedad máxima; sin seguimiento continuo. La posición no se guarda.
+3. En el mapa, punto oscuro con borde blanco y círculo de precisión; tooltip "Tu ubicación · precisión ±N m" (aviso si es > 100 m); el mapa se acerca con los márgenes de la 6.4; el botón cambia mientras busca y con la ubicación activa.
+4. Errores en español, sobre el mapa y en Análisis: permiso denegado, conexión no segura (HTTPS), sin señal o tiempo agotado.
+5. Fuera de esta tarea: distancias (7.2), "estás en tal predio" (se puede proponer en la 7.3) y HTTPS en desarrollo para el celular (despliegue, 8.6).
+
+- Implementado:
+  - `features/ubicacion/useUbicacion.ts` (nuevo): `useUbicacion()` devuelve `ubicacion`, `ubicar` y `descartarError`; comprueba `window.isSecureContext` y la existencia de `navigator.geolocation` antes de pedir; ignora un segundo toque mientras busca; mientras actualiza conserva la lectura anterior; cada lectura lleva un número `n` para volver a acercar el mapa. `posicionDe()` y `PRECISION_BAJA_M` (100 m).
+  - `features/map/layers/CapaUbicacion.tsx` (nuevo): `Circle` (radio en metros, pane 440, debajo de los marcadores y sin interacción) y `CircleMarker` de 7 px (pane 640, encima de los marcadores) con tooltip; `fitBounds` del círculo (mínimo 40 m de radio, zoom máx. 18) con `opcionesDeEncuadre` y sin animación si el sistema pide reducir el movimiento.
+  - `LocateButton.tsx`: activo; `aria-label`/`title` según el estado ("Mostrar…", "Buscando…", "Actualizar mi ubicación"); ícono que late mientras busca (`motion-safe`) y con el centro relleno en verde cuando está activa.
+  - `MapView.tsx`: dibuja la ubicación (no está en la leyenda ni se filtra por zona) y el aviso de error con botón para cerrarlo.
+  - `AnalysisTab.tsx`: bloque "Tu ubicación" con el estado (`role="status"`), la precisión y la hora de la lectura, y el botón "Activar / Actualizar mi ubicación" o "Intentar de nuevo". `SidePanel.tsx`: aviso "En desarrollo" ajustado a las tareas 7.3 a 7.5. `App.tsx`: estado compartido.
+  - ADR-58, `diseno_interfaz.md`; ROADMAP: fase 6 ✅ (sus 8 tareas ya lo estaban) y fase 7 🔄.
+- Probado:
+  - `tsc -b`, `npm run lint` (0 avisos, 0 errores) y `npm run build` sin errores.
+  - Revisión del usuario en Chrome, en `http://localhost:5173`:
+    - Al recargar la página no aparece ningún aviso de ubicación (confirmado por el usuario): el permiso se pide solo al tocar el botón.
+    - Permiso bloqueado (captura): aviso sobre el mapa con botón para cerrarlo; en Análisis, el mismo mensaje y "Intentar de nuevo".
+    - Posición simulada con DevTools → Sensors en la entrada de MOD-006, tomada de la base (-17.776162, -63.194456), precisión 15 m (capturas): punto encima del marcador y círculo de ±15 m debajo; el mapa se acercó; botón con el centro relleno en verde; tooltip "Tu ubicación · Precisión: ±15 m"; Análisis "Activa · precisión ±15 m · 11:42 p. m." y botón "Actualizar mi ubicación".
+  - Problema encontrado en la revisión y corregido: el aviso decía "desde el candado de la barra de direcciones", pero en `localhost` y en las versiones recientes de Chrome el ícono no es un candado. Ahora dice "desde el ícono a la izquierda de la dirección (configuración del sitio)"; `tsc` y lint sin errores tras el cambio, y la captura de Análisis ya muestra el texto nuevo.
+  - No probado: el celular por HTTP (aviso de conexión segura). La prueba real en el celular queda para el despliegue con HTTPS (8.6).
+- Aprobación del usuario: plan y decisiones 1–5 aprobados.
+
+---
+
 ## Tarea 6.8 — Adaptar interfaz a dispositivos móviles ✅
 
 **Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (el frontend corre sin Docker).

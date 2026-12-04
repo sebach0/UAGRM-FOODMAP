@@ -147,7 +147,7 @@ La leyenda también es el **control de capas**: cada grupo tiene su casilla para
 | Control | Ubicación | Tarea |
 |---|---|---|
 | Zoom | Arriba a la izquierda (el de Leaflet) | ya existe |
-| Mi ubicación | Debajo del zoom, mismo aspecto | 7.1 |
+| Mi ubicación | Debajo del zoom, mismo aspecto. Pide la ubicación (el navegador pregunta el permiso); late mientras busca y el centro se rellena en verde cuando está activa; tocarlo de nuevo la actualiza. El mapa se acerca al punto y su círculo de precisión | 7.1 |
 | Leyenda y capas | Arriba a la derecha; abierta en escritorio, plegada en móvil | 6.1 (leyenda), 6.2 (capas) |
 | Escala métrica | Abajo a la izquierda, sin unidades imperiales | 6.1 |
 | Atribución | Abajo a la derecha. OSM siempre; Esri cuando se muestran las superficies (ADR-36) | 6.1, 6.4 |
@@ -161,7 +161,8 @@ La leyenda también es el **control de capas**: cada grupo tiene su casilla para
 | Error de la API | Mensaje en rojo sobre el mapa con lo que falló y sin datos inventados (como hoy con la capa de prueba). |
 | Sin resultados | "No hay establecimientos con esos filtros" y botón para limpiarlos (6.6). |
 | Ficha sin elegir | "Elige un establecimiento en la lista o en el mapa para ver su ficha." |
-| Ubicación denegada | Las herramientas de análisis explican que hace falta el permiso y no muestran distancias (7.1). |
+| Ubicación denegada o no disponible | Aviso sobre el mapa, que se puede cerrar, y el mismo mensaje en el bloque "Tu ubicación" de Análisis, con el botón "Intentar de nuevo". Casos: permiso denegado (cómo activarlo desde el ícono de configuración del sitio, a la izquierda de la dirección; en `localhost` y en las versiones recientes de Chrome no es un candado), conexión no segura (celular por HTTP en desarrollo), sin señal o tiempo agotado. No se muestran distancias (7.1). |
+| Ubicación con precisión baja (> 100 m) | Tooltip del punto y Análisis avisan que las distancias serán aproximadas (p. ej. una computadora sin GPS). |
 
 ## 7. Estilo visual
 
@@ -173,7 +174,7 @@ La leyenda también es el **control de capas**: cada grupo tiene su casilla para
 
 ## 8. Accesibilidad
 
-- Contraste de textos ≥ 4,5:1: el gris más claro usado en textos es `stone-500` (4,8:1 sobre blanco) y el blanco sobre `emerald-700` da 5,5:1. Solo el botón desactivado de "mi ubicación" usa un gris más claro (WCAG no exige contraste a los controles desactivados).
+- Contraste de textos ≥ 4,5:1: el gris más claro usado en textos es `stone-500` (4,8:1 sobre blanco) y el blanco sobre `emerald-700` da 5,5:1. Los botones desactivados usan un gris más claro (WCAG no exige contraste a los controles desactivados).
 - Todo se usa con teclado: las pestañas siguen el patrón de WAI-ARIA (`tablist`, flechas izquierda y derecha), el selector de zona son botones de radio y los filtros indican su estado con `aria-pressed`.
 - Contorno de foco visible en todos los controles.
 - Íconos decorativos ocultos a los lectores de pantalla (`aria-hidden`); el texto lleva la información.
@@ -192,8 +193,11 @@ App
 │   └── AnalysisTab
 └── MapView                      features/map/
     ├── MapLegend  (usa CategoryMarker y symbology.ts)
-    └── LocateButton
+    ├── LocateButton
+    └── CapaUbicacion            features/map/layers/ (punto y círculo de precisión, 7.1)
 ```
+
+La ubicación (`features/ubicacion/useUbicacion.ts`, tarea 7.1) se guarda en `App`, como la selección: la usan el mapa, Análisis y, desde la 7.2, las distancias.
 
 Los datos ficticios de la maqueta (`features/panel/maqueta.ts`) se eliminaron en la tarea 6.3: desde entonces la lista de Explorar y la Ficha se cargan desde la API (`/api/establecimientos/` y `/api/establecimientos/{codigo}/`).
 

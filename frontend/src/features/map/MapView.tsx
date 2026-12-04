@@ -4,6 +4,7 @@ import { MapContainer, ScaleControl, TileLayer } from 'react-leaflet'
 import './fixLeafletIcons'
 import { CapaEstablecimientos, CapaSenderos, CapaSuperficies, CapaZonas, type InfoEstablecimiento } from './layers/Capas'
 import AjusteTamano from './layers/AjusteTamano'
+import CapaUbicacion from './layers/CapaUbicacion'
 import EncuadreZona from './layers/EncuadreZona'
 import EnfoqueSeleccion from './layers/EnfoqueSeleccion'
 import { type CapaId, type Establecimientos, NOMBRE_CAPA, type Senderos, type Superficies, type Zonas } from './layers/tipos'
@@ -12,6 +13,7 @@ import LocateButton from './LocateButton'
 import MapLegend from './MapLegend'
 import { CAPAS_URL, INITIAL_BOUNDS, OSM_ATTRIBUTION, OSM_MAX_ZOOM, OSM_TILE_URL, ZONAS, type ZonaSeleccion } from './mapConfig'
 import type { Seleccion } from './seleccion'
+import { posicionDe, type Ubicacion } from '../ubicacion/useUbicacion'
 
 export type Visibilidad = Record<CapaId, boolean>
 
@@ -48,9 +50,19 @@ interface MapViewProps {
   // Establecimiento elegido y cómo elegir otro desde el mapa (tarea 6.4).
   seleccion: Seleccion | null
   onElegir: (codigo: string) => void
+  // Ubicación del usuario (tarea 7.1), guardada en App.
+  ubicacion: Ubicacion
 }
 
-export default function MapView({ zona, establecimientosTodos, resultados, relevadosEnZona, seleccion, onElegir }: MapViewProps) {
+export default function MapView({
+  zona,
+  establecimientosTodos,
+  resultados,
+  relevadosEnZona,
+  seleccion,
+  onElegir,
+  ubicacion,
+}: MapViewProps) {
   // Capas de la API (tarea 6.3): cada una se pide una vez, completa.
   const zonas = useGeoJson<Zonas>(CAPAS_URL.zonas)
   const senderosTodos = useGeoJson<Senderos>(CAPAS_URL.senderos)
@@ -88,6 +100,7 @@ export default function MapView({ zona, establecimientosTodos, resultados, relev
     return mapa
   }, [establecimientosTodos])
   const elegido = seleccion?.codigo ?? null
+  const posicion = posicionDe(ubicacion.ubicacion)
 
   const estados = { establecimientos, superficies, senderos, zonas }
   const conteos = {
@@ -144,14 +157,30 @@ export default function MapView({ zona, establecimientosTodos, resultados, relev
         {visibles.establecimientos && establecimientos.estado === 'lista' && (
           <CapaEstablecimientos datos={establecimientos.datos} elegido={elegido} onElegir={onElegir} filtro={zona} />
         )}
+        {/* La ubicación no es una capa de datos: no está en la leyenda ni se filtra por zona. */}
+        {posicion && <CapaUbicacion posicion={posicion} />}
       </MapContainer>
       <MapLegend visibles={visibles} conteos={conteos} onAlternar={alternar} />
-      <LocateButton />
+      <LocateButton estado={ubicacion.ubicacion.estado} onUbicar={ubicacion.ubicar} />
       {/* Avisos sobre el mapa: en móvil, por encima de la escala y la atribución. */}
       <div className="pointer-events-none absolute bottom-38 left-1/2 z-[1000] flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-col items-center gap-2 md:bottom-8">
         {errores.length > 0 && (
           <div role="alert" className="rounded bg-red-100 px-4 py-2 text-sm text-red-800 shadow">
             No se pudo cargar: {errores.join('; ')}.
+          </div>
+        )}
+        {/* Error de ubicación (tarea 7.1): se puede cerrar; Análisis también lo muestra. */}
+        {ubicacion.ubicacion.estado === 'error' && (
+          <div role="alert" className="pointer-events-auto flex items-start gap-2 rounded bg-white/95 py-2 pr-2 pl-4 text-sm text-stone-800 shadow">
+            <span>{ubicacion.ubicacion.mensaje}</span>
+            <button
+              type="button"
+              onClick={ubicacion.descartarError}
+              aria-label="Cerrar aviso de ubicación"
+              className="-my-1 shrink-0 rounded px-1.5 text-lg leading-none text-stone-500 hover:bg-stone-100 hover:text-stone-800 tactil:min-h-11 tactil:min-w-11 focus-visible:outline-2 focus-visible:outline-emerald-700"
+            >
+              ×
+            </button>
           </div>
         )}
         <div role="status" aria-live="polite">

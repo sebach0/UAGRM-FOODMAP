@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react'
+import { metros } from '../../lib/formato'
+import { type EstadoUbicacion, PRECISION_BAJA_M, type Ubicacion } from '../ubicacion/useUbicacion'
 
 // Pestaña "Análisis" (diseño de la tarea 6.1). Cada herramienta se implementa
 // en la fase 7; los cálculos los hace el backend en EPSG:32720 (tarea 5.7).
+// Desde la 7.1 muestra el estado de la ubicación del usuario y permite
+// activarla: las herramientas de distancia la necesitan.
 
 function Herramienta({ titulo, tarea, children }: { titulo: string; tarea: string; children: ReactNode }) {
   return (
@@ -18,13 +22,66 @@ function Herramienta({ titulo, tarea, children }: { titulo: string; tarea: strin
 const BOTON =
   'w-full rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-600'
 
-export default function AnalysisTab() {
+const formatoHora = new Intl.DateTimeFormat('es-BO', { hour: '2-digit', minute: '2-digit' })
+
+const TEXTO_BOTON: Record<EstadoUbicacion['estado'], string> = {
+  inactiva: 'Activar mi ubicación',
+  buscando: 'Buscando…',
+  activa: 'Actualizar mi ubicación',
+  error: 'Intentar de nuevo',
+}
+
+// Estado de la ubicación y botón para pedirla (tarea 7.1). El texto cambia con
+// role="status", así el lector de pantalla anuncia el resultado.
+function TuUbicacion({ ubicacion, ubicar }: Ubicacion) {
+  const u = ubicacion
+  return (
+    <section aria-labelledby="ubicacion-titulo" className="space-y-2 rounded-lg border border-stone-200 p-3">
+      <h3 id="ubicacion-titulo" className="text-sm font-semibold text-stone-900">
+        Tu ubicación
+      </h3>
+      <div role="status" className="text-sm">
+        {u.estado === 'inactiva' && (
+          <p className="text-stone-600">
+            Sin activar. El más cercano y la búsqueda por radio la necesitan; el navegador te pedirá permiso.
+          </p>
+        )}
+        {u.estado === 'buscando' && <p className="text-stone-600">Buscando tu ubicación…</p>}
+        {u.estado === 'activa' && (
+          <>
+            <p className="text-stone-800">
+              <span className="font-medium text-emerald-800">Activa</span> · precisión ±
+              {metros(Math.round(u.posicion.precision))} · {formatoHora.format(u.posicion.momento)}
+            </p>
+            {u.posicion.precision > PRECISION_BAJA_M && (
+              <p className="mt-1 text-xs text-amber-900">
+                Precisión baja: las distancias serán aproximadas. Con el GPS del celular, al aire libre, mejora.
+              </p>
+            )}
+          </>
+        )}
+        {u.estado === 'error' && <p className="text-red-800">{u.mensaje}</p>}
+      </div>
+      <button type="button" onClick={ubicar} disabled={u.estado === 'buscando'} className={BOTON}>
+        {TEXTO_BOTON[u.estado]}
+      </button>
+    </section>
+  )
+}
+
+interface AnalysisTabProps {
+  ubicacion: Ubicacion
+}
+
+export default function AnalysisTab({ ubicacion }: AnalysisTabProps) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-stone-600">
         Las herramientas que usan tu ubicación piden permiso antes de obtenerla. Las distancias y superficies se
         calculan en metros (UTM 20S, EPSG:32720).
       </p>
+
+      <TuUbicacion {...ubicacion} />
 
       <Herramienta titulo="Establecimiento más cercano" tarea="7.3">
         <p className="text-sm text-stone-600">Encuentra el lugar de comida más cercano a ti y lo resalta en el mapa.</p>
