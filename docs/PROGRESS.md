@@ -919,7 +919,7 @@ Horarios, precios, fotografías y ambientes no tienen pantalla propia.
   - Limpieza: el usuario borró el establecimiento, la zona y la categoría (registro del Admin: 3 altas y 3 bajas; la base quedó con 0 filas). El archivo de la foto **quedó en el disco**, porque Django no borra archivos al borrar el registro; el asistente lo eliminó.
   - `PROTECT`/`CASCADE`: la captura del intento de borrar la zona no llegó, y Django no registra los borrados rechazados. Se verificó en `manage.py shell`, dentro de una transacción revertida: borrar la zona o la categoría con un establecimiento → `ProtectedError` (protege a VAL-999); borrar el establecimiento → `CASCADE` de 2 registros (establecimiento + horario); después, la zona y la categoría se borran. Base en 0 al terminar.
 - Observación: los títulos de las apps en el Admin aparecen en inglés ("ESTABLISHMENTS", "ZONES"); se pueden traducir con `verbose_name` en cada `apps.py` (cambio cosmético, no aplicado).
-- Aprobación del usuario: corrección de la política de Referer aprobada; revisión manual realizada. Commit pendiente de autorización.
+- Aprobación del usuario: corrección de la política de Referer aprobada; revisión manual realizada. Commit y push a `origin/main` autorizados (`adfa261`, junto con la 5.2).
 
 ---
 
@@ -949,7 +949,47 @@ Horarios, precios, fotografías y ambientes no tienen pantalla propia.
     - `pg_constraint`: las 6 restricciones de los modelos (3 `u`, 3 `c`).
   - **Reversión:** con 0 filas en las tablas nuevas, `migrate establishments zero` y `migrate zones zero` dejaron 0 tablas y 0 entradas en `geometry_columns`. `migrate` las recreó: 8 tablas, 4 columnas geométricas y 4 índices GiST.
   - `manage.py test -v 2`: **24 pruebas OK**. Valida las reglas y restricciones de la 5.1 y la parte automática de la 5.3.
-- Aprobación del usuario: plan y decisiones 1–2 aprobados. Commit pendiente de autorización.
+- Aprobación del usuario: plan y decisiones 1–2 aprobados. Commit y push a `origin/main` autorizados (`adfa261`).
+
+---
+
+## Tarea 5.4 — Importar información geográfica ✅ (fotografías pendientes)
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-49)
+
+1. Comando `python manage.py importar_gis` en la app `establishments`.
+2. Al repetirlo, **actualiza** por clave natural (`codigo`, `osm_id` + `osm_parte`, etc.) y no borra y recarga: los identificadores internos no cambian y no se pierden correcciones hechas en el Admin. Nada se borra; lo que está en la base y no en los archivos solo se informa.
+3. **Fotografías fuera por ahora**: el comando las importa desde `gis/raw/fotos/` cuando esa carpeta exista con las fotos reducidas y sin rostros (las 4 por difuminar están en la laptop).
+4. Categorías como *fixture* de Django (`fixtures/categorias.json`, criterios de la ficha, sección 1.7).
+
+- Implementado:
+  - `backend/apps/establishments/fixtures/categorias.json`: las 5 categorías con su nombre, criterio y orden.
+  - `backend/apps/establishments/management/commands/importar_gis.py`:
+    - todo en una transacción;
+    - cada registro pasa por `full_clean()` (las reglas del Admin: punto dentro de la zona, prefijos de código y sector, restricciones);
+    - `s/d` → `NULL` o texto vacío según el campo;
+    - el día en texto (sin tildes) pasa a número;
+    - la superficie se une al establecimiento por código;
+    - la foto `fachada (detalle)` se separa en `tipo` y `descripcion`;
+    - los campos derivados (`partes`, `longitud_m`) no se importan;
+    - opciones `--origen` (carpeta `gis/`, montada con `-v ./gis:/gis`) y `--simular` (revierte al final y no copia archivos).
+  - `backend/apps/establishments/test_importacion.py` y `datos_prueba/gis_ficticio/` (datos `[FICTICIO]`: 1 zona, 1 sendero, 1 establecimiento con superficie, 2 horarios, 1 precio, 1 ambiente y 1 foto). Son 6 pruebas: importa todo, traduce los campos, se puede repetir sin duplicar (mismos ids), `--simular` no cambia la base, un error revierte todo (incluidas las categorías y la zona ya cargadas) y las fotos se importan si existe la carpeta (imagen generada con Pillow y `MEDIA_ROOT` temporal).
+  - ADR-49; README (comando de importación).
+- Probado:
+  - `--simular` con los datos reales: 444 registros validados (5 categorías, 3 zonas, 349 senderos, 13 establecimientos, 73 horarios, 2 precios), las 13 fotos omitidas con aviso; base en 0 filas después.
+  - `manage.py test`: **31 pruebas OK** (25 anteriores + 6 nuevas). Las pruebas no dejan archivos en `backend/media/`.
+  - Importación real: exit 0; las mismas cantidades, todas creadas.
+  - **Verificación en PostGIS contra los archivos de origen:**
+    - conteos 5 / 3 / 349 / 13 (13 con superficie) / 73 / 2;
+    - **`ST_IsValid`: 0 geometrías inválidas** en zonas, senderos, ubicaciones y superficies;
+    - 0 establecimientos fuera de su zona (`ST_Covers`);
+    - áreas en EPSG:32720 de las 3 zonas y las 13 superficies iguales a los CSV de la 4.5 (diferencia 0,0 m²);
+    - longitudes de los 349 senderos iguales a `longitud_m` de la 4.4 (diferencia máxima 0,05 m, por el redondeo del archivo; total 25 919,8 m).
+  - Repetición con los datos reales: 0 creados y todos actualizados; ids de los establecimientos iguales (16–28). No empiezan en 1 porque PostgreSQL no reutiliza números de secuencia: los consumieron los datos de prueba del Admin y la simulación.
+- Pendiente: **13 fotografías**. Cuando estén en `gis/raw/fotos/` (con MOD-004, MOD-006, MOD-010 y MOD-011 difuminadas), se vuelve a ejecutar `importar_gis`: solo agrega las fotos.
+- Aprobación del usuario: plan y decisiones 1–4 aprobados. Commit pendiente de autorización.
 
 ---
 

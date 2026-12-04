@@ -1,0 +1,57 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "VAL",
+      "properties": {
+        "zona": "VAL",
+        "nombre_zona": "[FICTICIO] Vallecitos de prueba",
+        "partes": 1,
+        "fuentes_osm": [
+          {
+            "nombre_osm": "[FICTICIO]",
+            "osm_tipo": "way",
+            "osm_id": 1,
+            "osm_version": 1
+          }
+        ],
+        "fuente": "[FICTICIO]",
+        "fecha_descarga": "2026-12-02T05:35:33Z",
+        "licencia": "[FICTICIO]",
+        "atribucion": "[FICTICIO]",
+        "estado": "validado",
+        "validacion": "[FICTICIO] datos de prueba"
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                -63.15,
+                -17.7
+              ],
+              [
+                -63.14,
+                -17.7
+              ],
+              [
+                -63.14,
+                -17.695
+              ],
+              [
+                -63.15,
+                -17.695
+              ],
+              [
+                -63.15,
+                -17.7
+              ]
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

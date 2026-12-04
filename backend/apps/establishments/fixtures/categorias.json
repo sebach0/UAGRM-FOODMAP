@@ -1,0 +1,47 @@
+[
+  {
+    "model": "establishments.categoria",
+    "fields": {
+      "codigo": "comedor",
+      "nombre": "Comedor universitario",
+      "criterio": "Servicio principal de almuerzo (menú del día), en horario de mediodía, con mesas para comer en el lugar; orientado a la comunidad universitaria.",
+      "orden": 1
+    }
+  },
+  {
+    "model": "establishments.categoria",
+    "fields": {
+      "codigo": "cafeteria",
+      "nombre": "Cafetería",
+      "criterio": "Bebidas y snacks o repostería, con horario extendido (de mañana a tarde o noche); puede servir comidas ligeras.",
+      "orden": 2
+    }
+  },
+  {
+    "model": "establishments.categoria",
+    "fields": {
+      "codigo": "restaurante",
+      "nombre": "Restaurante o pensión",
+      "criterio": "Platos preparados de un rubro específico (pollo, hamburguesas, pizza…) o a la carta; local comercial con nombre propio.",
+      "orden": 3
+    }
+  },
+  {
+    "model": "establishments.categoria",
+    "fields": {
+      "codigo": "kiosco",
+      "nombre": "Kiosco o snack",
+      "criterio": "Local pequeño, generalmente sin mesas o con muy pocas; productos envasados o snacks con poca preparación.",
+      "orden": 4
+    }
+  },
+  {
+    "model": "establishments.categoria",
+    "fields": {
+      "codigo": "puesto",
+      "nombre": "Puesto de comida sin local fijo",
+      "criterio": "Sin local fijo. No se registra (decisión del plan de recorrido: se excluyen los ambulantes).",
+      "orden": 5
+    }
+  }
+]

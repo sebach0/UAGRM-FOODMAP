@@ -1,0 +1,44 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "codigo": "VAL-001",
+        "criterio": "contorno de techo visible",
+        "confianza": "alta",
+        "fuente_imagen": "[FICTICIO]",
+        "observaciones": null
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                -63.1456,
+                -17.6976
+              ],
+              [
+                -63.1454,
+                -17.6976
+              ],
+              [
+                -63.1454,
+                -17.6974
+              ],
+              [
+                -63.1456,
+                -17.6974
+              ],
+              [
+                -63.1456,
+                -17.6976
+              ]
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

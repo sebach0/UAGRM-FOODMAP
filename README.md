@@ -120,6 +120,13 @@ docker compose run --rm -v ./gis:/repo/gis -w /repo backend python gis/scripts/c
 docker compose run --rm -v ./gis:/repo/gis -w /repo backend python gis/scripts/exportar_geojson.py
 ```
 
+**Importar los datos a PostGIS** (tarea 5.4; se puede repetir, actualiza sin duplicar):
+
+```bash
+docker compose run --rm -v ./gis:/gis backend python manage.py importar_gis --origen /gis --simular   # validar sin cambiar la base
+docker compose run --rm -v ./gis:/gis backend python manage.py importar_gis --origen /gis
+```
+
 Las superficies de los establecimientos (`gis/processed/superficies_establecimientos.geojson`) se digitalizan y editan directamente en QGIS sobre Esri World Imagery. Al exportar, usar la opción `RFC7946=YES`. Cada polígono indica su `criterio` (contorno visible o estimado) y su `confianza`.
 
 La capa de establecimientos (`gis/processed/establecimientos.geojson`) se **genera** desde `gis/raw/levantamiento/establecimientos.csv`. Los cambios se hacen en el CSV, no en QGIS. Para regenerarla (valida antes de convertir):

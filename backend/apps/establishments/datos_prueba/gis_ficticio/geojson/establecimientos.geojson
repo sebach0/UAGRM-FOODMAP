@@ -1,0 +1,36 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "VAL-001",
+      "properties": {
+        "codigo": "VAL-001",
+        "fecha_levantamiento": "2026-12-02",
+        "zona": "VAL",
+        "sector": "VAL-O",
+        "nombre": "[FICTICIO] Local de prueba",
+        "categoria": "comedor",
+        "referencia_ubicacion": "[FICTICIO]",
+        "precision_gps_m": null,
+        "app_gps": "[FICTICIO]",
+        "largo_m": null,
+        "ancho_m": null,
+        "metodo_medicion": null,
+        "cobertura": null,
+        "capacidad_personas": null,
+        "tipo_oferta": null,
+        "atiende_vacaciones": false,
+        "estado_validacion": "pendiente",
+        "observaciones": "Dato ficticio para probar la importación"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -63.1455,
+          -17.6975
+        ]
+      }
+    }
+  ]
+}

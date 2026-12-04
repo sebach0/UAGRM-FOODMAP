@@ -1,0 +1,38 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "VAL-1-1",
+      "properties": {
+        "zona": "VAL",
+        "tipo": "peatonal",
+        "highway": "footway",
+        "superficie": null,
+        "nombre": null,
+        "osm_id": 1,
+        "osm_parte": 1,
+        "osm_version": 3,
+        "osm_fecha_edicion": "2025-05-12T15:27:21Z",
+        "longitud_m": 500.0,
+        "fuente": "[FICTICIO]",
+        "fecha_descarga": "2026-12-02T05:35:33Z",
+        "licencia": "[FICTICIO]",
+        "atribucion": "[FICTICIO]"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -63.149,
+            -17.699
+          ],
+          [
+            -63.141,
+            -17.696
+          ]
+        ]
+      }
+    }
+  ]
+}
