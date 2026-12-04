@@ -387,7 +387,7 @@ Node 26.13.0 cumple todos los requisitos.
 
 ---
 
-## Tareas 3.3–3.5 — Preparación del levantamiento en campo 🔄
+## Tareas 3.3–3.5 — Preparación del levantamiento en campo ✅ (cerradas en la 8.2)
 
 **Fecha:** 2026-12-02 · **Equipo:** laptop del trabajo.
 
@@ -431,7 +431,7 @@ Node 26.13.0 cumple todos los requisitos.
 
 ---
 
-## Tarea 3.3 — Transcripción del primer levantamiento 🔄
+## Tarea 3.3 — Transcripción del primer levantamiento ✅ (cerrada en la 8.2)
 
 **Fecha:** 2026-12-02 · **Equipo:** laptop del trabajo. Levantamiento realizado por un compañero que ayuda al autor en campo (el proyecto sigue siendo individual).
 
@@ -467,7 +467,7 @@ Node 26.13.0 cumple todos los requisitos.
 - Validador: **0 errores**; 13 avisos (precisión GPS sin dato).
 - Pendiente:
   - Fotos con caras difuminadas (MOD-004, MOD-006, MOD-010, MOD-011) y copia de las 13 a `gis/raw/fotos/`.
-  - Horario del sábado de MOD-008: el usuario confirmó que abre los sábados, pero falta la hora (queda en observaciones). MOD-005 confirmado: no ofrece desayunos; su horario 18:00–23:00 se mantiene.
+  - ~~Horario del sábado de MOD-008: el usuario confirmó que abre los sábados, pero falta la hora (queda en observaciones).~~ Hecho en la 8.2: de 09:00 a 13:00. MOD-005 confirmado: no ofrece desayunos; su horario 18:00–23:00 se mantiene.
   - Oferta y ambientes (3.4): sin datos.
   - ~~Lista de pistas de OSM (PC) para el control cruzado.~~ Hecho: ver "Control cruzado OSM vs. levantamiento".
 - Aprobación del usuario: correcciones y columna `sector` aprobadas. Commit y push a `origin/main` autorizados (`42da8b9`).
@@ -1446,6 +1446,44 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
   - Las fotos son verticales y la ficha las recorta a 16:9 para no alargarla en el celular; al tocarlas se abren completas.
   - En los datos de origen (`establecimientos.csv`), la nota "Ubicación corregida…" (tareas 4.2 y 4.3) quedó unida a la observación de campo sin punto (MOD-001, 002, 003, 008…). La interfaz muestra el texto tal cual; corregirlo es un cambio de datos pendiente de decisión.
 - Aprobación del usuario: plan y decisiones 1–5 aprobados.
+
+---
+
+## Tarea 8.2 — Validar información geográfica ✅
+
+**Fecha:** 2026-12-04 · **Equipo:** PC de escritorio (Docker). Informe completo en `docs/tests/validacion_geografica.md`.
+
+### Decisiones aprobadas (ADR-64)
+
+1. Comando `python manage.py validar_datos` en el backend: comprobaciones en PostGIS con informe ERROR / AVISO / INFO y código de salida 1 si hay errores. No modifica datos. Grupos: geometría, topología, atributos, consistencia con `gis/geojson/` y los CSV, y exactitud posicional del GPS de campo.
+2. Pruebas con datos ficticios que siembran cada tipo de error.
+3. Ejecutarlo sobre los datos reales y decidir con el usuario el estado de validación de cada establecimiento.
+4. Comprobación independiente en QGIS ("Comprobar validez") sobre las 4 capas de PostGIS, hecha por el usuario.
+5. Cerrar en el roadmap las tareas 3.3–3.6, cuyos datos ya existían, citando las evidencias.
+6. Informe `docs/tests/validacion_geografica.md`.
+
+- Implementado:
+  - `backend/apps/spatial/management/commands/validar_datos.py` (nuevo, con los `__init__.py` del paquete). Opciones `--origen` (por defecto `gis/` del repositorio; en Docker, `-v ./gis:/gis`) y `--sin-fuentes`. Las operaciones de superposición omiten las geometrías inválidas, que ya son ERROR (PostGIS fallaría con ellas).
+  - `backend/apps/spatial/test_validacion.py` (nuevo): 15 pruebas (P-VAL-01 a 15).
+  - `backend/apps/spatial/tests.py`: P-API-41 hace el `EXPLAIN` sin las uniones con zona y categoría (ver "Problema encontrado").
+  - Datos, por decisión del usuario (2026-12-04):
+    - `horarios.csv`: MOD-008 atiende los sábados de 09:00 a 13:00 (dato informado por el autor). Su observación dice ahora "horario del sábado de 09:00 a 13:00, informado por el autor el 2026-12-04".
+    - `establecimientos.csv`: los 13 en `estado_validacion = validado` (el único candidato a `con_dudas` era MOD-008, por el horario); punto agregado antes de "Ubicación corregida…" en 7 observaciones. El diff solo trae esos cambios.
+    - Flujo regenerado: `establecimientos_a_geojson.py` (0 errores, 13 avisos de precisión GPS), `exportar_geojson.py` (378 geometrías válidas en PostGIS; el manifiesto solo cambia la fecha) e `importar_gis` (1 horario creado).
+  - `docs/tests/validacion_geografica.md` (nuevo); `pruebas_api.md` (sección 4.7 y problema de P-API-41); ADR-64; ROADMAP (Fase 3 y 8.2).
+- Probado:
+  - Backend: `Ran 95 tests … OK` con `gis/` montado; sin montarlo, 86 OK y 9 omitidas en 6 ejecuciones seguidas.
+  - `validar_datos` con los datos reales, antes de las decisiones: **0 errores**, 5 avisos, 27 informativos.
+  - Después de las decisiones: **0 errores**, 4 avisos (MOD-002 a 005 con el 88–94 % de la superficie fuera del límite OSM, permitido por ADR-36; las observaciones dicen que están sobre la acera), 27 informativos; código de salida 0.
+    - 378 geometrías válidas con SRID 4326; sin duplicados; las 13 entradas dentro de su zona; superficies sin superposición.
+    - Base igual a `gis/geojson/` (diferencia máxima 0,00 cm) y a los CSV (74 horarios, 2 precios, 13 fotos, 13 códigos).
+    - GPS de campo a 3,10–21,04 m de la ubicación corregida (media 11,22 m, 10 establecimientos); coincide con el desplazamiento anotado al corregir en las tareas 4.2 y 4.3.
+  - API: `/api/establecimientos/MOD-008/` devuelve `validado`, el sábado de 09:00 a 13:00 y la observación nueva.
+  - QGIS "Comprobar validez" (GEOS) en las 4 capas de PostGIS (`localhost:5434`), ejecutado por el usuario: todas válidas y 0 errores (3 zonas, 349 senderos, 13 ubicaciones, 13 superficies; confirmado por el usuario, sin captura).
+  - Regresión e2e (Playwright) con los datos nuevos: `65 passed (3.5m)`, 1 omitida (la de siempre). Las capturas que regeneró se descartaron: la evidencia de la 8.1 queda la de su commit.
+- Problema encontrado: al agregar las pruebas nuevas, P-API-41 (índice espacial en el radio, tarea 5.7) falló en 3 de 5 ejecuciones de la suite completa. Aislada pasaba, y sin las pruebas nuevas, 4 de 4. Con las uniones a zona y categoría, el planificador podía recorrer la tabla por el índice de `categoria_id`, según las estadísticas del momento. Se hizo el `EXPLAIN` sin esas uniones: así comprueba que el filtro de radio usa el índice espacial. Después, 7 de 7 ejecuciones OK. No es un defecto de la API.
+- Fase 3 cerrada: 3.3–3.6 ✅ en el roadmap, con las evidencias de la tarea 3.3, el control cruzado OSM y esta tarea.
+- Aprobación del usuario: plan y decisiones 1–6 aprobados; horario de MOD-008 y corrección de erratas indicados por el usuario.
 
 ---
 

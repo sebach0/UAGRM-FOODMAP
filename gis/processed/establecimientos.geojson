@@ -21,8 +21,8 @@
         "capacidad_personas": null,
         "tipo_oferta": null,
         "atiende_vacaciones": false,
-        "estado_validacion": "pendiente",
-        "observaciones": "Sin nombre visible; en campo se identificó como \"Puesto-1\" Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS: el punto GPS de campo caía en la calzada y el local está sobre la acera, dentro del predio. Coordenada GPS de campo: -17.773933, -63.192696. Corrección tomada en EPSG:32720 (E 479567.02, N 8034817.63) y transformada a EPSG:4326 con PostGIS; desplazamiento 8.3 m. Categoría de campo: restaurante; reclasificada a cafeteria en la tarea 4.6 (decisión del autor según los criterios de la ficha, sección 1.7)."
+        "estado_validacion": "validado",
+        "observaciones": "Sin nombre visible; en campo se identificó como \"Puesto-1\". Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS: el punto GPS de campo caía en la calzada y el local está sobre la acera, dentro del predio. Coordenada GPS de campo: -17.773933, -63.192696. Corrección tomada en EPSG:32720 (E 479567.02, N 8034817.63) y transformada a EPSG:4326 con PostGIS; desplazamiento 8.3 m. Categoría de campo: restaurante; reclasificada a cafeteria en la tarea 4.6 (decisión del autor según los criterios de la ficha, sección 1.7)."
       },
       "geometry": {
         "type": "Point",
@@ -52,8 +52,8 @@
         "capacidad_personas": null,
         "tipo_oferta": null,
         "atiende_vacaciones": false,
-        "estado_validacion": "pendiente",
-        "observaciones": "Nombre según el cartel (foto MOD-002_01); en campo se anotó \"Chicken-Salsa\" Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS: el punto GPS de campo caía en la calzada y el local está sobre la acera, dentro del predio. Coordenada GPS de campo: -17.774180, -63.192875. Corrección tomada en EPSG:32720 (E 479552.91, N 8034788.38) y transformada a EPSG:4326 con PostGIS; desplazamiento 3.1 m."
+        "estado_validacion": "validado",
+        "observaciones": "Nombre según el cartel (foto MOD-002_01); en campo se anotó \"Chicken-Salsa\". Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS: el punto GPS de campo caía en la calzada y el local está sobre la acera, dentro del predio. Coordenada GPS de campo: -17.774180, -63.192875. Corrección tomada en EPSG:32720 (E 479552.91, N 8034788.38) y transformada a EPSG:4326 con PostGIS; desplazamiento 3.1 m."
       },
       "geometry": {
         "type": "Point",
@@ -83,8 +83,8 @@
         "capacidad_personas": null,
         "tipo_oferta": null,
         "atiende_vacaciones": false,
-        "estado_validacion": "pendiente",
-        "observaciones": "Nombre según el cartel (foto MOD-003_01); en campo se anotó \"ABC-BURGER\" Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS: el punto GPS de campo caía en la calzada y el local está sobre la acera, dentro del predio. Coordenada GPS de campo: -17.774261, -63.192890. Corrección tomada en EPSG:32720 (E 479560.08, N 8034775.43) y transformada a EPSG:4326 con PostGIS; desplazamiento 6.5 m."
+        "estado_validacion": "validado",
+        "observaciones": "Nombre según el cartel (foto MOD-003_01); en campo se anotó \"ABC-BURGER\". Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS: el punto GPS de campo caía en la calzada y el local está sobre la acera, dentro del predio. Coordenada GPS de campo: -17.774261, -63.192890. Corrección tomada en EPSG:32720 (E 479560.08, N 8034775.43) y transformada a EPSG:4326 con PostGIS; desplazamiento 6.5 m."
       },
       "geometry": {
         "type": "Point",
@@ -114,7 +114,7 @@
         "capacidad_personas": null,
         "tipo_oferta": null,
         "atiende_vacaciones": false,
-        "estado_validacion": "pendiente",
+        "estado_validacion": "validado",
         "observaciones": "Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS: el punto GPS de campo caía en la calzada y el local está sobre la acera, dentro del predio. Coordenada GPS de campo: -17.774694, -63.193073. Corrección tomada en EPSG:32720 (E 479538.92, N 8034729.64) y transformada a EPSG:4326 con PostGIS; desplazamiento 4.0 m."
       },
       "geometry": {
@@ -145,7 +145,7 @@
         "capacidad_personas": null,
         "tipo_oferta": null,
         "atiende_vacaciones": false,
-        "estado_validacion": "pendiente",
+        "estado_validacion": "validado",
         "observaciones": "Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS: el punto GPS de campo caía en la calzada y el local está sobre la acera, dentro del predio. Coordenada GPS de campo: -17.774874, -63.193173. Corrección tomada en EPSG:32720 (E 479534.18, N 8034716.92) y transformada a EPSG:4326 con PostGIS; desplazamiento 11.6 m."
       },
       "geometry": {
@@ -176,7 +176,7 @@
         "capacidad_personas": null,
         "tipo_oferta": null,
         "atiende_vacaciones": false,
-        "estado_validacion": "pendiente",
+        "estado_validacion": "validado",
         "observaciones": "Nombre según el cartel (foto MOD-006_01); en campo se anotó \"Comedor Gabrileños\""
       },
       "geometry": {
@@ -207,7 +207,7 @@
         "capacidad_personas": null,
         "tipo_oferta": null,
         "atiende_vacaciones": false,
-        "estado_validacion": "pendiente",
+        "estado_validacion": "validado",
         "observaciones": "Anotado en campo como MOD-SO; sus coordenadas caen en MOD-NO, a unos 40 m del corte entre sectores"
       },
       "geometry": {
@@ -238,8 +238,8 @@
         "capacidad_personas": null,
         "tipo_oferta": null,
         "atiende_vacaciones": false,
-        "estado_validacion": "pendiente",
-        "observaciones": "Atiende también los sábados (cartel de horarios en la puerta, confirmado por el usuario); horario del sábado sin dato Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.776140, -63.196075. Corrección tomada en EPSG:32720 (E 479234.11, N 8034561.58) y transformada a EPSG:4326 con PostGIS; desplazamiento 19.3 m."
+        "estado_validacion": "validado",
+        "observaciones": "Atiende también los sábados (cartel de horarios en la puerta, confirmado por el usuario); horario del sábado de 09:00 a 13:00, informado por el autor el 2026-12-04. Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.776140, -63.196075. Corrección tomada en EPSG:32720 (E 479234.11, N 8034561.58) y transformada a EPSG:4326 con PostGIS; desplazamiento 19.3 m."
       },
       "geometry": {
         "type": "Point",
@@ -269,7 +269,7 @@
         "capacidad_personas": null,
         "tipo_oferta": null,
         "atiende_vacaciones": false,
-        "estado_validacion": "pendiente",
+        "estado_validacion": "validado",
         "observaciones": null
       },
       "geometry": {
@@ -300,8 +300,8 @@
         "capacidad_personas": null,
         "tipo_oferta": null,
         "atiende_vacaciones": false,
-        "estado_validacion": "pendiente",
-        "observaciones": "Sin nombre visible; en campo se identificó como \"Cafeteria-1\"; código de campo MODH-001 Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.769695, -63.191818. Corrección tomada en EPSG:32720 (E 479666.44, N 8035292.09) y transformada a EPSG:4326 con PostGIS; desplazamiento 8.4 m."
+        "estado_validacion": "validado",
+        "observaciones": "Sin nombre visible; en campo se identificó como \"Cafeteria-1\"; código de campo MODH-001. Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.769695, -63.191818. Corrección tomada en EPSG:32720 (E 479666.44, N 8035292.09) y transformada a EPSG:4326 con PostGIS; desplazamiento 8.4 m."
       },
       "geometry": {
         "type": "Point",
@@ -331,8 +331,8 @@
         "capacidad_personas": null,
         "tipo_oferta": null,
         "atiende_vacaciones": false,
-        "estado_validacion": "pendiente",
-        "observaciones": "Código de campo MODH-002; Nombre según el cartel (foto MOD-011_01); en campo se anotó \"FIT-BAR\" Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.769957, -63.192162. Corrección tomada en EPSG:32720 (E 479641.96, N 8035272.78) y transformada a EPSG:4326 con PostGIS; desplazamiento 21.0 m."
+        "estado_validacion": "validado",
+        "observaciones": "Código de campo MODH-002; Nombre según el cartel (foto MOD-011_01); en campo se anotó \"FIT-BAR\". Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.769957, -63.192162. Corrección tomada en EPSG:32720 (E 479641.96, N 8035272.78) y transformada a EPSG:4326 con PostGIS; desplazamiento 21.0 m."
       },
       "geometry": {
         "type": "Point",
@@ -362,7 +362,7 @@
         "capacidad_personas": null,
         "tipo_oferta": null,
         "atiende_vacaciones": false,
-        "estado_validacion": "pendiente",
+        "estado_validacion": "validado",
         "observaciones": "Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.699015, -63.148094. Corrección tomada en EPSG:32720 (E 484286.06, N 8043119.66) y transformada a EPSG:4326 con PostGIS; desplazamiento 15.6 m."
       },
       "geometry": {
@@ -393,8 +393,8 @@
         "capacidad_personas": null,
         "tipo_oferta": null,
         "atiende_vacaciones": false,
-        "estado_validacion": "pendiente",
-        "observaciones": "Sin nombre visible; en campo se identificó como \"Comedor 1\" Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.697996, -63.147976. Corrección tomada en EPSG:32720 (E 484322.64, N 8043222.07) y transformada a EPSG:4326 con PostGIS; desplazamiento 14.3 m. Categoría de campo: comedor; reclasificada a cafeteria en la tarea 4.6 (decisión del autor según los criterios de la ficha, sección 1.7)."
+        "estado_validacion": "validado",
+        "observaciones": "Sin nombre visible; en campo se identificó como \"Comedor 1\". Ubicación corregida el 2026-12-02 sobre imagen satelital (Esri World Imagery) en QGIS, según el conocimiento del lugar del autor. Coordenada GPS de campo: -17.697996, -63.147976. Corrección tomada en EPSG:32720 (E 484322.64, N 8043222.07) y transformada a EPSG:4326 con PostGIS; desplazamiento 14.3 m. Categoría de campo: comedor; reclasificada a cafeteria en la tarea 4.6 (decisión del autor según los criterios de la ficha, sección 1.7)."
       },
       "geometry": {
         "type": "Point",

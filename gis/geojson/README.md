@@ -1,6 +1,6 @@
 # Capas finales — UAGRM FoodMap
 
-Generadas por `gis/scripts/exportar_geojson.py` (tarea 4.7) el 2026-12-03, a partir de `gis/processed/`, después de validarlas (estructura RFC 7946 y `ST_IsValid` en PostGIS).
+Generadas por `gis/scripts/exportar_geojson.py` (tarea 4.7) el 2026-12-04, a partir de `gis/processed/`, después de validarlas (estructura RFC 7946 y `ST_IsValid` en PostGIS).
 
 **No editar estos archivos a mano**: se editan las capas de `gis/processed/` (o sus fuentes) y se vuelve a ejecutar el script.
 

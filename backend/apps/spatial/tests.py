@@ -93,11 +93,14 @@ class OperacionesEspacialesTests(APITestCase):
     def test_radio_usa_el_indice_espacial_en_utm(self):
         # Con 2 filas el planificador prefiere recorrer la tabla; se desactiva ese
         # recorrido solo para comprobar que el índice funcional es utilizable.
+        # Sin las uniones con zona y categoría (select_related(None)): con ellas, y
+        # según las estadísticas del momento, puede recorrer la tabla por el índice
+        # de categoria_id, y la prueba fallaba de forma intermitente (tarea 8.2).
         vista = CercanosView()
         vista.request = type("Peticion", (), {"query_params": {"lat": self.origen.y, "lon": self.origen.x, "radio": 100}})
         with connection.cursor() as cur:
             cur.execute("SET LOCAL enable_seqscan = off")
-        self.assertIn("establecimiento_ubicacion_utm", vista.get_queryset().explain())
+        self.assertIn("establecimiento_ubicacion_utm", vista.get_queryset().select_related(None).explain())
 
     # --- Más cercano (7.3) -----------------------------------------------------------
 

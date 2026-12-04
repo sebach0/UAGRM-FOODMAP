@@ -28,18 +28,20 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 2.8 Configurar y probar GeoDjango | ✅ 🐳 | Django conectado a PostGIS; migraciones iniciales aplicadas. |
 | 2.9 Verificar comunicación entre servicios | ✅ 🐳 | Frontend consume un endpoint de prueba del backend. |
 
-## Fase 3 — Levantamiento de información geográfica 🔄
+## Fase 3 — Levantamiento de información geográfica ✅
 
 > La tarea 3.2 se adelantó con autorización del usuario mientras 2.7–2.9 esperaban la PC con Docker (completadas el 2026-12-02).
+>
+> Las tareas 3.3–3.6 se cerraron en la 8.2 (2026-12-04), con la validación de los datos ya cargados: sus datos se usaban desde la Fase 4, pero el roadmap no se había actualizado. Evidencias: `docs/PROGRESS.md` (tarea 3.3, control cruzado OSM y tarea 8.2) y `docs/tests/validacion_geografica.md`.
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
 | 3.1 Delimitar los tres predios universitarios | ✅ | Límites de Módulos, Campo Universitario y Vallecitos con fuente documentada. |
 | 3.2 Preparar ficha de levantamiento | ✅ | Ficha con instructivo, reglas de privacidad y secciones A–H; plantillas CSV solo con encabezados; correspondencia con el modelo de datos. |
-| 3.3 Identificar establecimientos reales | 🔄 | Lista de establecimientos verificada en campo. |
-| 3.4 Recolectar coordenadas y atributos | ⏳ | Coordenadas EPSG:4326 y atributos por establecimiento. |
-| 3.5 Recolectar fotografías | ⏳ | Fotografías reducidas asociadas a cada establecimiento. |
-| 3.6 Validar información | 🔄 | Datos revisados y sin inconsistencias. |
+| 3.3 Identificar establecimientos reales | ✅ | Lista de establecimientos verificada en campo. 13 establecimientos (MOD 11, VAL 2; CAM sin locales) y control cruzado con OSM. |
+| 3.4 Recolectar coordenadas y atributos | ✅ | Coordenadas EPSG:4326 y atributos por establecimiento. 13 puntos (10 corregidos sobre imagen), 74 horarios, 2 precios; sin datos de medidas, oferta ni ambientes. |
+| 3.5 Recolectar fotografías | ✅ | Fotografías reducidas asociadas a cada establecimiento. 13 fotos de fachada, sin EXIF, con caras difuminadas. |
+| 3.6 Validar información | ✅ 🐳 | Datos revisados y sin inconsistencias. Validador del levantamiento (0 errores) y `validar_datos` (8.2): 0 errores; los 13 en `validado`. |
 
 ## Fase 4 — Digitalización SIG ✅
 
@@ -94,7 +96,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
 | 8.1 Realizar pruebas funcionales | ✅ 🐳 | Casos de uso probados con evidencias. |
-| 8.2 Validar información geográfica | ⏳ | Geometrías y atributos validados. |
+| 8.2 Validar información geográfica | ✅ 🐳 | Geometrías y atributos validados. |
 | 8.3 Elaborar plano digital | ⏳ | Plano con simbología, leyenda, escala y norte. |
 | 8.4 Elaborar tabla de infraestructura | ⏳ | Tabla con superficies y clasificación de ambientes. |
 | 8.5 Preparar documentación | ⏳ | Documentación final completa. |

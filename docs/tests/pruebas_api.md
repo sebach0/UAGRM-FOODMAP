@@ -2,7 +2,7 @@
 
 **Fecha de ejecución:** 2026-12-03 · **Equipo:** PC de escritorio (Docker) · **Backend:** Django 5.2.19, DRF 3.18.3, djangorestframework-gis 1.3.0, PostGIS (imagen `postgis/postgis`).
 
-Este informe documenta las pruebas automatizadas de la API de solo lectura (tareas 5.5 a 5.7): qué verifica cada una, cómo se ejecutan y el resultado obtenido. Todos los resultados que se indican corresponden a ejecuciones reales. Las pruebas funcionales de los casos de uso desde la interfaz corresponden a la tarea 8.1.
+Este informe documenta las pruebas automatizadas de la API de solo lectura (tareas 5.5 a 5.7): qué verifica cada una, cómo se ejecutan y el resultado obtenido. La tarea 8.2 agregó las pruebas del comando `validar_datos` (sección 4.7; resultado de la validación en `validacion_geografica.md`). Todos los resultados que se indican corresponden a ejecuciones reales. Las pruebas funcionales de los casos de uso desde la interfaz corresponden a la tarea 8.1.
 
 ## 1. Cómo se ejecutan
 
@@ -37,7 +37,9 @@ Ran 80 tests in 23.554s
 OK
 ```
 
-Sin `gis/` montado: 71 OK y 9 omitidas (`skipped`). También pasan con `python -W error::ResourceWarning`, que convierte en error cualquier archivo o conexión sin cerrar.
+Sin `gis/` montado: 71 OK y 9 omitidas (`skipped`).
+
+**Tarea 8.2 (2026-12-04):** con las 15 pruebas de `validar_datos`, `Ran 95 tests … OK` con `gis/` montado; sin montarlo, 86 OK y 9 omitidas, en 6 ejecuciones seguidas. También pasan con `python -W error::ResourceWarning`, que convierte en error cualquier archivo o conexión sin cerrar.
 
 | Archivo | Pruebas | Ámbito |
 |---|---|---|
@@ -49,7 +51,9 @@ Sin `gis/` montado: 71 OK y 9 omitidas (`skipped`). También pasan con `python -
 | **API** | **55** | |
 | `apps/zones/tests.py`, `apps/establishments/tests.py` | 19 | Admin, reglas del modelo y restricciones de la base (5.3) |
 | `apps/establishments/test_importacion.py` | 6 | Comando `importar_gis` (5.4) |
-| **Total** | **80** | |
+| **Total hasta la 7.5** | **80** | |
+| `apps/spatial/test_validacion.py` | 15 | Comando `validar_datos` (8.2) |
+| **Total** | **95** | |
 
 ## 4. Catálogo de casos de la API
 
@@ -144,6 +148,28 @@ Se comprueban invariantes, no cantidades: siguen valiendo cuando el levantamient
 | P-API-54 | `radio` y `mas-cercano` | Con 50, 300 y 1000 m, el radio devuelve exactamente los de `cercanos` con distancia menor o igual al radio; `mas-cercano` es el primero |
 | P-API-55 | `analisis/superficies` | Área del predio igual a `/api/zonas/`; suma igual a la de `/api/superficies/` por zona |
 
+### 4.7 Validación de la información geográfica (`apps/spatial/test_validacion.py`, tarea 8.2)
+
+Datos ficticios importados con `importar_gis` (con su foto). Cada caso siembra un error y comprueba el mensaje y que el comando termine con error (`CommandError`, código 1). Resultado: **OK** (2026-12-04).
+
+| ID | Caso | Verifica |
+|---|---|---|
+| P-VAL-01 | Datos correctos | 0 errores; los 5 grupos; compara con las fuentes (0,00 cm; CSV iguales); `pendiente` es AVISO |
+| P-VAL-02 | `--sin-fuentes` | Avisa que no compara y no compara |
+| P-VAL-03 | Origen sin `geojson/` | Avisa que no compara, sin error |
+| P-VAL-04 | Polígono en corbata | `geometría inválida: Self-intersection` |
+| P-VAL-05 | Latitud y longitud invertidas | Fuera del área del proyecto |
+| P-VAL-06 | Entrada fuera de la zona | `ST_Covers` falso; no se confunde con "fuera del área" |
+| P-VAL-07 | Superficies superpuestas | Área común en m²; entradas duplicadas; código ausente del GeoJSON |
+| P-VAL-08 | Sendero fuera de la zona | Sale de su zona (tolerancia 5 cm) |
+| P-VAL-09 | Código y sector de otra zona | Dos errores de atributo |
+| P-VAL-10 | Foto sin archivo | Falta el archivo en `MEDIA_ROOT` |
+| P-VAL-11 | Fecha futura | Fecha de levantamiento futura |
+| P-VAL-12 | Superficie sin criterio | Superficie sin criterio o sin confianza |
+| P-VAL-13 | Punto movido 1,1 m | Hausdorff contra el GeoJSON > 1 cm; único error |
+| P-VAL-14 | Estado distinto del GeoJSON | Atributo distinto |
+| P-VAL-15 | GPS de campo en las observaciones | Distancia de ~10,6 m (INFO), sin error |
+
 ## 5. Problemas encontrados por las pruebas y corregidos
 
 | Caso | Problema | Corrección |
@@ -151,6 +177,7 @@ Se comprueban invariantes, no cantidades: siguen valiendo cuando el levantamient
 | P-API-28 | El nombre vacío llegaba como `""`. El frontend muestra "Sin nombre visible" con `nombre ?? …`, que no actúa sobre una cadena vacía: MOD-001 se habría mostrado sin texto al pasar el frontend a la API (tarea 6.3) | Campo `TextoONulo` en los serializadores: `""` se entrega como `null`, igual que en `gis/geojson/`. Con datos reales, MOD-001 responde `nombre: null` |
 | P-API-35 | La lista de establecimientos hacía **4** consultas: cargaba horarios, precios y fotografías que no muestra | `prefetch_related` solo en la ficha (`get_queryset`). La lista hace **1** consulta |
 | (5.6) | `?categoria=cafeteria` respondía 500 | Corregido en la 5.6 (`field_name="categoria__codigo"`) |
+| P-API-41 (8.2) | Fallo intermitente al agregar las pruebas de la 8.2 (3 de 5 ejecuciones de la suite completa; aislada pasaba, y sin las pruebas nuevas pasaba 4 de 4). Con las uniones a zona y categoría, el planificador recorría la tabla por el índice de `categoria_id` según las estadísticas del momento. No es un defecto de la API | El `EXPLAIN` se hace sin las uniones (`select_related(None)`): comprueba que el filtro de radio usa el índice espacial. 7 de 7 ejecuciones OK |
 
 Pendiente para la tarea 6.3: el frontend declara `nombre_zona` para las zonas y la API entrega `nombre`. Hoy el frontend no lee ese campo; se ajusta el tipo al consumir la API.
 
