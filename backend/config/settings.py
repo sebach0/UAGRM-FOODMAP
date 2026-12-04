@@ -53,6 +53,13 @@ DEBUG = env_bool("DJANGO_DEBUG", default=False)
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", default="localhost,127.0.0.1")
 
+# Política de Referer: al pedir recursos de otros sitios (teselas de OSM en los
+# mapas del Admin) el navegador envía solo el origen (p. ej. http://localhost:8000),
+# sin ruta ni parámetros. OSM exige que las aplicaciones web se identifiquen; con
+# 'same-origin' (valor por defecto de Django) no se envía nada y OSM bloquea las
+# teselas (403 "Access blocked"). Es el valor por defecto de los navegadores.
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
 
 # ---------------------------------------------------------------------------
 # Aplicaciones

@@ -862,11 +862,11 @@ Ajuste al implementar: en `fotografias.csv`, `descripcion` empieza con `fachada`
   - `-v 3`, campos geométricos: `ZonaUniversitaria.geom` MultiPolygon, `Sendero.geom` LineString, `Establecimiento.ubicacion` Point y `Establecimiento.superficie` MultiPolygon (null); **todos `srid=4326`**.
   - No se escribió ningún archivo de migración (las carpetas `migrations/` solo tienen `__init__.py`): eso es de la tarea 5.2.
   - Las pruebas de `clean()` y de las restricciones necesitan las tablas: se ejecutan después de la 5.2 (junto con las de la 5.3).
-- Aprobación del usuario: validación de la 5.1 en la PC realizada. Commit pendiente de autorización.
+- Aprobación del usuario: validación de la 5.1 en la PC realizada. Commit y push a `origin/main` autorizados (`61f7182`).
 
 ---
 
-## Tarea 5.3 — Configurar Django Admin 🔄 (validación pendiente en la PC)
+## Tarea 5.3 — Configurar Django Admin ✅ (validada en la PC el 2026-12-03)
 
 **Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (sin Docker ni GDAL: solo se escribe el código).
 
@@ -900,9 +900,56 @@ Horarios, precios, fotografías y ambientes no tienen pantalla propia.
   - `py_compile` de los 5 archivos: sin errores.
   - Revisión estática con `ast`: los 103 nombres usados en `list_display`, `list_filter`, `search_fields`, `fieldsets`, etc. existen en su modelo o son métodos del Admin; todos los campos de zonas, senderos y establecimientos aparecen en algún `fieldset`. 0 problemas.
   - **No ejecutado:** `manage.py check` y `manage.py test` (necesitan GDAL y PostGIS).
-- Pendiente en la PC con Docker, después de la 5.2:
-  - `python manage.py check` y `python manage.py test apps.zones apps.establishments`.
-  - Revisión manual con un superusuario: dibujar y editar un punto y un polígono, mapa centrado en la UAGRM, rechazo de un punto fuera de su zona y miniatura de una foto subida.
+- Validación automática en la PC (2026-12-03, después de la 5.2):
+  - `manage.py check`: 0 issues (tarea 5.1).
+  - `manage.py test -v 2`: **24 pruebas OK** en 2,8 s:
+    - 14 de `establishments`: Admin, reglas de `clean()` y restricciones de la base;
+    - 5 de `zones`: Admin, mapa centrado y medidas que coinciden con `ST_Area`/`ST_Length` en EPSG:32720;
+    - 5 del endpoint de estado.
+- **Revisión manual en el navegador (usuario, con un superusuario creado por él):**
+  - **Problema encontrado:** el mapa del Admin mostraba las teselas de OSM bloqueadas (403 "Access blocked… tile usage policy").
+    - Diagnóstico: el Admin respondía con `Referrer-Policy: same-origin` (valor por defecto del `SecurityMiddleware` de Django), así que el navegador no enviaba `Referer` a `tile.openstreetmap.org`, y OSM exige que las aplicaciones web se identifiquen. El frontend (Leaflet, misma URL de teselas, sin esa cabecera: el navegador envía el origen) sí cargaba. Con curl no se pudo reproducir: OSM usa señales del navegador real.
+    - Corrección aprobada (ADR-48): `SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"` en `settings.py`, que envía solo el origen, sin ruta. Prueba nueva `PoliticaDeReferrerTests` (verifica la cabecera). Tras reiniciar: cabecera correcta, **25 pruebas OK** y, con Ctrl+F5, el usuario confirmó que el mapa carga.
+  - Datos `[FICTICIO]`, creados para la revisión y borrados al terminar:
+    - **Mapa centrado en la UAGRM** ✅ (la etiqueta "Universidad Autónoma Gabriel René Moreno" en el centro).
+    - **Polígono** (zona de prueba): guardado; el Admin muestra 1182 m² y PostGIS da `ST_Area(ST_Transform(geom, 32720))` = 1182,3 m², `ST_IsValid` verdadero, SRID 4326. Al guardar sin "Fuente", "Licencia" y "Atribución", el formulario los marcó como requeridos y no guardó.
+    - **Punto fuera de la zona**: el Admin no guardó y mostró "La ubicación queda fuera de la zona VAL." (`clean()` con `covers`) ✅.
+    - **Punto dentro de la zona y superficie**: guardado; `ST_Covers` verdadero. La superficie (1310 m², igual en el Admin y en PostGIS) es mayor que la zona y queda fuera de ella. Se permite a propósito: la pertenencia se decide por la entrada (ADR-36).
+    - **Foto**: subida como `ImageField` a `backend/media/fotos/` (ignorada por Git); **miniatura visible** en la ficha del establecimiento ✅.
+  - Limpieza: el usuario borró el establecimiento, la zona y la categoría (registro del Admin: 3 altas y 3 bajas; la base quedó con 0 filas). El archivo de la foto **quedó en el disco**, porque Django no borra archivos al borrar el registro; el asistente lo eliminó.
+  - `PROTECT`/`CASCADE`: la captura del intento de borrar la zona no llegó, y Django no registra los borrados rechazados. Se verificó en `manage.py shell`, dentro de una transacción revertida: borrar la zona o la categoría con un establecimiento → `ProtectedError` (protege a VAL-999); borrar el establecimiento → `CASCADE` de 2 registros (establecimiento + horario); después, la zona y la categoría se borran. Base en 0 al terminar.
+- Observación: los títulos de las apps en el Admin aparecen en inglés ("ESTABLISHMENTS", "ZONES"); se pueden traducir con `verbose_name` en cada `apps.py` (cambio cosmético, no aplicado).
+- Aprobación del usuario: corrección de la política de Referer aprobada; revisión manual realizada. Commit pendiente de autorización.
+
+---
+
+## Tarea 5.2 — Ejecutar migraciones ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (PostGIS en Docker).
+
+### Decisiones aprobadas
+
+1. Nombres por defecto (`0001_initial`).
+2. Probar que las migraciones se pueden revertir antes de cargar datos (la base no tenía filas en las tablas nuevas).
+
+- Implementado:
+  - `manage.py makemigrations` escribió `apps/zones/migrations/0001_initial.py` (ZonaUniversitaria y Sendero, con `sendero_osm_unico` dentro del `CreateModel`) y `apps/establishments/migrations/0001_initial.py` (6 modelos y 5 restricciones; depende de `zones.0001_initial`). Ambos con LF.
+  - `manage.py migrate`: `Applying zones.0001_initial... OK`, `Applying establishments.0001_initial... OK`.
+- Probado:
+  - `sqlmigrate`, revisado antes de aplicar:
+    - columnas `geometry(MULTIPOLYGON,4326)`, `geometry(LINESTRING,4326)` y `geometry(POINT,4326)`;
+    - 4 índices `USING GIST`;
+    - los `CHECK` (`codigo ~ '^(MOD|CAM|VAL)-[0-9]{3}$'`, `hora_cierre > hora_apertura`, `precio_bs > 0`) y los `UNIQUE`;
+    - las claves foráneas, `DEFERRABLE INITIALLY DEFERRED` y **sin `ON DELETE`**: `PROTECT` y `CASCADE` los aplica Django en el ORM, no PostgreSQL.
+  - `showmigrations`: `[X] 0001_initial` en `zones` y en `establishments`; `makemigrations --check --dry-run` → `No changes detected`.
+  - En la base (psql):
+    - 8 tablas;
+    - `geometry_columns` registra 4 columnas en SRID 4326 y 2 dimensiones (`zonauniversitaria.geom` MULTIPOLYGON, `sendero.geom` LINESTRING, `establecimiento.ubicacion` POINT, `establecimiento.superficie` MULTIPOLYGON);
+    - `pg_indexes`: 4 índices GiST;
+    - `pg_constraint`: las 6 restricciones de los modelos (3 `u`, 3 `c`).
+  - **Reversión:** con 0 filas en las tablas nuevas, `migrate establishments zero` y `migrate zones zero` dejaron 0 tablas y 0 entradas en `geometry_columns`. `migrate` las recreó: 8 tablas, 4 columnas geométricas y 4 índices GiST.
+  - `manage.py test -v 2`: **24 pruebas OK**. Valida las reglas y restricciones de la 5.1 y la parte automática de la 5.3.
+- Aprobación del usuario: plan y decisiones 1–2 aprobados. Commit pendiente de autorización.
 
 ---
 

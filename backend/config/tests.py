@@ -1,5 +1,5 @@
 """
-Pruebas del endpoint de estado (tarea 2.9).
+Pruebas del endpoint de estado (tarea 2.9) y de cabeceras de seguridad (tarea 5.3).
 
 Se ejecutan con: python manage.py test
 Django crea una base de datos de prueba temporal con PostGIS y la elimina al terminar.
@@ -50,3 +50,13 @@ class HealthEndpointTests(APITestCase):
         response = self.client.post(self.url)
 
         self.assertEqual(response.status_code, 405)
+
+
+class PoliticaDeReferrerTests(APITestCase):
+    """Los mapas del Admin usan teselas de OSM, que exigen identificar la aplicación
+    con el Referer. Con 'same-origin' (valor por defecto de Django) OSM las bloquea."""
+
+    def test_envia_solo_el_origen_a_otros_sitios(self):
+        response = self.client.get(reverse("admin:login"))
+
+        self.assertEqual(response.headers.get("Referrer-Policy"), "strict-origin-when-cross-origin")
