@@ -79,7 +79,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 6.7 Mostrar información y fotografías | ✅ 🐳 | Ficha con atributos, horarios, precios y fotos. |
 | 6.8 Adaptar interfaz a dispositivos móviles | ✅ | Interfaz usable en móvil vertical y horizontal: controles táctiles ≥ 44 px, sin desplazamiento horizontal, predio encuadrado sin controles encima, zonas seguras. |
 
-## Fase 7 — Análisis espacial 🔄
+## Fase 7 — Análisis espacial ✅
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
@@ -87,7 +87,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 7.2 Calcular distancias | ✅ 🐳 | Distancias en metros. |
 | 7.3 Encontrar establecimiento más cercano | ✅ 🐳 | Resultado correcto y resaltado en el mapa. |
 | 7.4 Buscar establecimientos por radio | ✅ 🐳 | Resultados dentro del radio indicado. |
-| 7.5 Visualizar superficies | ⏳ | Superficies mostradas en m². |
+| 7.5 Visualizar superficies | ✅ 🐳 | Superficies mostradas en m². |
 
 ## Fase 8 — Pruebas y entrega ⏳
 

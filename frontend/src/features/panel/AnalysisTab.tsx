@@ -3,12 +3,15 @@ import { distancia, metros } from '../../lib/formato'
 import type { CategoriaBuscada, MasCercano } from '../analisis/useMasCercano'
 import type { Radio } from '../analisis/useRadio'
 import { CategoryMarker } from '../map/CategoryIcon'
-import { ZONAS } from '../map/mapConfig'
+import type { Establecimientos } from '../map/layers/tipos'
+import type { EstadoCapa } from '../map/layers/useGeoJson'
+import { type ZonaSeleccion, ZONAS } from '../map/mapConfig'
 import { estiloDeCategoria } from '../map/symbology'
 import { type EstadoUbicacion, PRECISION_BAJA_M, type Ubicacion } from '../ubicacion/useUbicacion'
 import { BOTON, BOTON_SECUNDARIO, PLURALES } from './analisisComun'
 import { Herramienta, NotaSinUbicacion, SelectorCategoria } from './Herramienta'
 import RadioHerramienta from './RadioHerramienta'
+import SuperficiesHerramienta from './SuperficiesHerramienta'
 
 // Pestaña "Análisis" (diseño de la tarea 6.1). Cada herramienta se implementa
 // en la fase 7; los cálculos los hace el backend en EPSG:32720 (tarea 5.7).
@@ -141,6 +144,9 @@ interface AnalysisTabProps {
   radio: Radio
   visiblesEnMapa: ReadonlySet<string> | null
   onElegir: (codigo: string) => void
+  // Tabla de superficies (tarea 7.5).
+  zona: ZonaSeleccion
+  establecimientos: EstadoCapa<Establecimientos>
 }
 
 export default function AnalysisTab({
@@ -151,6 +157,8 @@ export default function AnalysisTab({
   radio,
   visiblesEnMapa,
   onElegir,
+  zona,
+  establecimientos,
 }: AnalysisTabProps) {
   const u = ubicacion.ubicacion
   const posicion = u.estado === 'activa' || u.estado === 'buscando' ? u.posicion : null
@@ -180,27 +188,7 @@ export default function AnalysisTab({
         onElegir={onElegir}
       />
 
-      <Herramienta titulo="Superficies" tarea="7.5">
-        <p className="text-sm text-stone-600">Área de cada predio y de los establecimientos, en m².</p>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-xs text-stone-500">
-              <th scope="col" className="pb-1 text-left font-medium">Zona</th>
-              <th scope="col" className="pb-1 text-right font-medium">Predio</th>
-              <th scope="col" className="pb-1 text-right font-medium">Establecimientos</th>
-            </tr>
-          </thead>
-          <tbody className="text-stone-500">
-            {['Módulos', 'Campo', 'Vallecitos'].map((z) => (
-              <tr key={z} className="border-t border-stone-100">
-                <td className="py-1 text-stone-800">{z}</td>
-                <td className="py-1 text-right">— m²</td>
-                <td className="py-1 text-right">— m²</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Herramienta>
+      <SuperficiesHerramienta zonaSeleccionada={zona} establecimientos={establecimientos} onElegir={onElegir} />
     </div>
   )
 }

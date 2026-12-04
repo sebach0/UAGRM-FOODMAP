@@ -4,6 +4,8 @@ import DetailTab from './DetailTab'
 import ExploreTab from './ExploreTab'
 import type { Busqueda, Filtros } from '../busqueda/useBusqueda'
 import type { Seleccion } from '../map/seleccion'
+import type { Establecimientos } from '../map/layers/tipos'
+import type { EstadoCapa } from '../map/layers/useGeoJson'
 import type { CategoriaCodigo } from '../map/symbology'
 import type { EstadoDistancias } from '../ubicacion/useDistancias'
 import type { Ubicacion } from '../ubicacion/useUbicacion'
@@ -46,6 +48,8 @@ interface SidePanelProps {
   masCercano: MasCercano
   // Búsqueda por radio (tarea 7.4).
   radio: Radio
+  // Todos los establecimientos (los carga App): el detalle de superficies (7.5).
+  establecimientos: EstadoCapa<Establecimientos>
 }
 
 export default function SidePanel({
@@ -56,6 +60,7 @@ export default function SidePanel({
   distancias,
   masCercano,
   radio,
+  establecimientos,
   ...explorar
 }: SidePanelProps) {
   const [pestana, setPestana] = useState<Pestana>('explorar')
@@ -148,11 +153,6 @@ export default function SidePanel({
           aria-labelledby={`tab-${pestana}`}
           className="min-h-0 flex-1 overflow-y-auto p-4"
         >
-          {pestana === 'analisis' && (
-            <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              En desarrollo: la tabla de superficies se activa en la tarea 7.5.
-            </p>
-          )}
           {pestana === 'explorar' && (
             <ExploreTab {...explorar} elegido={seleccion?.codigo ?? null} onSelect={onElegir} distancias={distancias} />
           )}
@@ -179,6 +179,8 @@ export default function SidePanel({
                   : null
               }
               onElegir={onElegir}
+              zona={explorar.filtros.zona}
+              establecimientos={establecimientos}
             />
           )}
         </div>

@@ -1449,6 +1449,51 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 
 ---
 
+## Tarea 7.5 — Visualizar superficies ✅
+
+**Fecha:** 2026-12-04 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-62)
+
+1. Fuente: `/api/analisis/superficies/`, pedida una vez al abrir Análisis; sin depender de la ubicación; siempre las tres zonas, con la del selector resaltada.
+2. Columnas: zona (con cuántos establecimientos tienen superficie), área del predio (m² y ha), superficie ocupada (m²) y % del predio, más una fila Total; Campo, "Sin establecimientos relevados".
+3. Detalle por zona: al tocarla, sus establecimientos ordenados por área (`/api/superficies/?zona=`), con "estimado" según el criterio (ADR-36); tocar uno abre su ficha.
+4. Notas de método (EPSG:32720, suma sin recortar con el límite del predio, contornos estimados) y mensaje si la API falla.
+5. Fuera de esta tarea: gráficos, exportar a CSV, áreas por sector, medir sobre el mapa y cambiar el selector desde la tabla.
+
+- Implementado:
+  - `features/analisis/useSuperficies.ts` (nuevo): `useSuperficiesPorZona()` y `useSuperficiesDeZona(zona)`; cada respuesta se guarda en memoria para la sesión (la pestaña se desmonta al cambiar) y los errores no, para reintentar.
+  - `features/panel/SuperficiesHerramienta.tsx` (nuevo): tabla con fila Total, zonas desplegables (botón con `aria-expanded`), detalle ordenado por área y notas.
+  - `lib/formato.ts`: `numero`, `hectareas` y `porcentaje`.
+  - `AnalysisTab.tsx`: reemplaza la tabla de muestra. `SidePanel.tsx`: quita el aviso "En desarrollo" y pasa la zona y los establecimientos. `App.tsx`: pasa los establecimientos ya cargados.
+  - ADR-62 y `diseno_interfaz.md`.
+- Ajuste tras la primera captura sin ventana: las cifras se partían ("347.429,7" / "m²") y el triángulo ▶ se veía como emoji en Windows. La unidad pasó al encabezado ("Predio (m²)", "Ocupada (m²)"), las celdas no se parten, hay separación entre columnas y la flecha es un SVG.
+- Probado:
+  - `tsc -b`, `npm run lint` (0 avisos, 0 errores) y `npm run build` sin errores.
+  - Chrome sin ventana (1133×890):
+
+    | Zona | Predio | Ocupada | % | API | % a mano |
+    |---|---|---|---|---|---|
+    | Módulos (resaltada) | 347.429,7 · 34,7 ha | 3.031,1 | 0,87 % | igual | 0,8724 % |
+    | Campo | 119.897,7 · 12,0 ha | — | — | 0 establecimientos | — |
+    | Vallecitos | 348.628,1 · 34,9 ha | 482,7 | 0,14 % | igual | 0,1385 % |
+    | Total | 815.955,5 · 81,6 ha | 3.513,8 | 0,43 % | suma de las filas | 0,4306 % |
+
+    - Detalle de Módulos: 11 filas de MOD-007 (1.740,4 m²) a MOD-001 (21,3 m²); suman 3.031,0 m² frente a 3.031,1 m² de la fila: cada área llega redondeada a 0,1 m² y la fila es la suma sin redondear (la suma de `/api/superficies/?zona=MOD` da también 3.031,0). Cuatro marcados "estimado" (MOD-001, 006, 008 y 009, igual que la API) y la nota "4 contornos estimados…".
+    - Detalle de Vallecitos: 2 filas que suman 482,7 m². Abrir una zona cierra la otra; Campo no se despliega.
+    - Con el selector en Vallecitos, se resalta su fila.
+    - Tocar Comedor Universitario (MOD-007) abre su ficha con el mismo valor, 1.740,4 m².
+    - Peticiones: al volver de Explorar a Análisis no se repite ninguna. En desarrollo cada una aparece dos veces porque `StrictMode` (en `main.tsx`) monta los efectos dos veces y cancela la primera; pasa igual con las capas del mapa.
+  - Revisión del usuario en el navegador (confirmado por el usuario, 2026-12-04):
+    - La tabla muestra las tres zonas y el Total, con Módulos resaltada.
+    - Campo dice "Sin establecimientos relevados".
+    - El detalle de Módulos lista sus 11 establecimientos ordenados por área, con los cuatro "estimado" y la nota.
+    - Tocar uno abre su ficha y el área coincide con la de la lista.
+- Con la 7.5 se completa la fase 7 (análisis espacial: tareas 7.1 a 7.5).
+- Aprobación del usuario: plan y decisiones 1–5 aprobados.
+
+---
+
 ## Tarea 7.4 — Buscar establecimientos por radio ✅
 
 **Fecha:** 2026-12-04 · **Equipo:** PC de escritorio (Docker).

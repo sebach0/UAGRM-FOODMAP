@@ -102,6 +102,7 @@ function App() {
           distancias={distancias}
           masCercano={masCercano}
           radio={radio}
+          establecimientos={establecimientos}
         />
         {/* Leaflet necesita una altura explícita: el mapa ocupa el resto del espacio. */}
         <main className="min-w-0 flex-1">
