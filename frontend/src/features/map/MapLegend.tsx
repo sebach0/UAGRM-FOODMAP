@@ -112,8 +112,8 @@ export default function MapLegend({ visibles, conteos, onAlternar }: MapLegendPr
             ))}
           </Grupo>
           <Grupo titulo="Superficies" {...grupo('superficies')}>
-            <Item muestra={<AreaMuestra estilo={estiloSuperficie('cafeteria', 'alta')} />} texto="Contorno visible" />
-            <Item muestra={<AreaMuestra estilo={estiloSuperficie('cafeteria', 'media')} />} texto="Contorno estimado" />
+            <Item muestra={<AreaMuestra estilo={estiloSuperficie('cafeteria', 'visible')} />} texto="Contorno visible" />
+            <Item muestra={<AreaMuestra estilo={estiloSuperficie('cafeteria', 'estimado')} />} texto="Contorno estimado" />
             <p className="text-xs text-stone-500">Del color de su categoría.</p>
           </Grupo>
           <Grupo titulo="Senderos" {...grupo('senderos')}>

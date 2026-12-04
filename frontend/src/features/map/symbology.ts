@@ -62,15 +62,28 @@ export const ESTILO_SENDERO = {
 export const MARCADOR_PX = { normal: 32, elegido: 40 } as const
 export const GROSOR_SUPERFICIE_ELEGIDA = 4
 
+// Cómo se obtuvo el contorno de una superficie (ADR-36, corregido en la tarea
+// 6.7): "visible" si se trazó sobre un techo que se ve en la imagen satelital,
+// "estimado" si se dibujó según el conocimiento del lugar. Es un dato distinto
+// de la confianza: MOD-008 y MOD-009 tienen contorno estimado con confianza alta.
+// El criterio es texto libre en la base; hoy tiene dos valores ("contorno de
+// techo visible" y "estimado según conocimiento del lugar …") y se reconoce por
+// su comienzo. Ante un texto desconocido se asume "estimado", el caso prudente.
+export type Contorno = 'visible' | 'estimado'
+
+export function contornoDe(criterio: string): Contorno {
+  return criterio.trim().toLowerCase().startsWith('contorno de techo visible') ? 'visible' : 'estimado'
+}
+
 // Superficie física: color de su categoría, relleno semitransparente. Si el
-// contorno es estimado (confianza media o baja) el borde es punteado (ADR-36).
-export function estiloSuperficie(codigo: CategoriaCodigo, confianza: 'alta' | 'media' | 'baja'): PathOptions {
+// contorno es estimado el borde es punteado (ADR-36).
+export function estiloSuperficie(codigo: CategoriaCodigo, contorno: Contorno): PathOptions {
   const { color } = estiloDeCategoria(codigo)
   return {
     color,
     weight: 2,
     fillColor: color,
     fillOpacity: 0.25,
-    dashArray: confianza === 'alta' ? undefined : '5 4',
+    dashArray: contorno === 'visible' ? undefined : '5 4',
   }
 }

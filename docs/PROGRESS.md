@@ -1404,6 +1404,50 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 
 ---
 
+## Tarea 6.7 — Mostrar información y fotografías ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-57)
+
+1. Fotos: el código queda listo ahora y la tarea se cierra cuando se vean las reales. No se sube una foto ficticia a la base real. Las 4 con caras (MOD-004, 006, 010 y 011) se difuminan en la laptop antes de copiarlas a `gis/raw/fotos/`.
+2. Horarios agrupados por días seguidos con las mismas franjas; los días sin registro se resumen en "Otros días: sin horario registrado" (nunca "Cerrado").
+3. Superficie según su criterio de trazado, no según la confianza, en la ficha, el tooltip y el borde punteado del mapa (MOD-008 y MOD-009: contorno estimado con confianza alta).
+4. Detalles solo con valor ("Atiende en vacaciones: No"), fuente con la fecha del levantamiento y notas del levantamiento en un desplegable cerrado.
+5. Fuera de esta tarea: "abierto ahora" (fase 7) y la distancia (7.2).
+
+- Implementado:
+  - `features/panel/horarios.ts` (nuevo): `agruparHorarios()` agrupa los días seguidos con las mismas franjas ("Lunes a viernes", "Lunes y martes", "Sábado"), ordena las franjas por hora de apertura y avisa si faltan días.
+  - `features/map/symbology.ts`: `contornoDe(criterio)` ("visible" si el criterio empieza con "contorno de techo visible"; si no, "estimado") y `estiloSuperficie(categoria, contorno)`.
+  - `features/map/layers/tipos.ts` y `Capas.tsx`: la superficie trae `criterio`; el punteado y el tooltip ("Contorno visible" o "Contorno estimado" y la confianza) salen del criterio. `MapLegend.tsx` adaptado a la nueva firma.
+  - `features/panel/ficha.ts`: tipos de `superficie_criterio`, `tipo_oferta`, `cobertura`, `capacidad_personas`, `atiende_vacaciones`, `fecha_levantamiento` y `observaciones`.
+  - `features/panel/DetailTab.tsx`: foto de la fachada (si no hay, la primera) con texto alternativo y enlace a la imagen completa, o "Sin fotografía disponible"; horarios agrupados; superficie con "contorno visible en la imagen" o "estimado según conocimiento del lugar" y la confianza; sección Detalles con los atributos que tienen valor; "Notas del levantamiento" plegadas; fuente con la fecha del levantamiento.
+  - `lib/formato.ts`: `fechaCorta()` ("2026-12-02" → "2 dic 2026"), en UTC.
+  - ADR-57, aclaración en ADR-36 y `diseno_interfaz.md`.
+- Probado:
+  - `tsc -b`, `npm run lint` y `npm run build` sin errores.
+  - `agruparHorarios()` en el contenedor con 7 casos: MOD-002 → "Lunes a sábado · 11:00–23:00" y faltan días; MOD-010 → "Lunes a viernes · 07:00–20:00" y "Sábado · 07:00–14:00"; un miércoles sin filas corta el grupo; dos franjas el mismo día se unen con ", "; semana completa sin aviso de días faltantes.
+  - `fechaCorta()` con `TZ=America/La_Paz`: "2026-12-02" → "2 dic 2026" (sin correrse al día anterior).
+  - Ficha de MOD-002, MOD-008 y MOD-010 a través del proxy: llegan `superficie_criterio`, `atiende_vacaciones` (false), `fecha_levantamiento` (2026-12-02) y `observaciones`; `cobertura`, `tipo_oferta` vacíos y `capacidad_personas` null; 0 fotos.
+- Fotografías reales (pasos 1 a 4 aprobados):
+  - El usuario difuminó las caras de MOD-004, 006, 010 y 011 y copió las 13 fotos a `gis/raw/fotos/`. Revisión visual: ninguna cara reconocible.
+  - Las 4 difuminadas llegaron en PNG de 941×1672 px y 2,2 a 3,0 MB (el CSV espera `.jpeg`, límite 500 KB, lado mayor 1600 px). Se convirtieron con Pillow (ya instalada en el backend) a JPEG 900×1600, calidad 85, sin metadatos: 228, 371, 270 y 338 KB. Las PNG se movieron a `gis/raw/fotos_originales/` (ignorada por Git). Revisión visual tras la conversión: el difuminado se conserva.
+  - `gis/raw/fotos/` tiene exactamente los 13 archivos de `fotografias.csv`; las 13 en RGB, sin EXIF, de 109 a 371 KB.
+  - `importar_gis --simular`: 13 fotografías creadas, sin avisos; el resto solo actualizado. Importación real: igual, "Importación completada".
+  - API: `/api/establecimientos/MOD-006/` devuelve la fachada con descripción "cartel en el acceso"; `GET /media/fotos/MOD-006_01.jpeg` por el proxy de Vite → 200, `image/jpeg`. Los archivos quedan en `backend/media/fotos/` (montaje de `./backend`, ignorado por Git).
+- Revisión del usuario en el navegador (capturas):
+  - Fotos: MOD-006, MOD-002, MOD-010 y MOD-008 muestran su foto; MOD-006 con "cartel en el acceso · 2 dic 2026"; caras difuminadas.
+  - MOD-002: "Lunes a sábado · 11:00–23:00" y "Otros días: sin horario registrado.".
+  - MOD-010: "Lunes a viernes · 07:00–20:00" y "Sábado · 07:00–14:00".
+  - MOD-008: ficha con "contorno estimado según conocimiento del lugar · confianza alta"; en el mapa (con la capa de establecimientos apagada, porque el marcador tapa sus 50 m²) contorno punteado y tooltip "Contorno estimado (confianza alta)"; Notas del levantamiento con "Atiende también los sábados…". Pie "Fuente: levantamiento en campo del 2 dic 2026".
+  - Clasificación de las 13 superficies con la regla nueva (API): punteadas MOD-001, 006 (confianza media), 008 y 009 (confianza alta); las demás, contorno visible.
+- Observaciones (sin cambios en esta tarea):
+  - Las fotos son verticales y la ficha las recorta a 16:9 para no alargarla en el celular; al tocarlas se abren completas.
+  - En los datos de origen (`establecimientos.csv`), la nota "Ubicación corregida…" (tareas 4.2 y 4.3) quedó unida a la observación de campo sin punto (MOD-001, 002, 003, 008…). La interfaz muestra el texto tal cual; corregirlo es un cambio de datos pendiente de decisión.
+- Aprobación del usuario: plan y decisiones 1–5 aprobados.
+
+---
+
 ## Tarea 6.8 — Adaptar interfaz a dispositivos móviles ✅
 
 **Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (el frontend corre sin Docker).

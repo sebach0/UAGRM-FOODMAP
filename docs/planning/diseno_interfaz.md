@@ -80,15 +80,17 @@ Por eso el diseño es **primero móvil** y el mapa ocupa casi toda la pantalla.
 | Pestaña | Contenido | Tarea que lo implementa |
 |---|---|---|
 | **Explorar** | Buscador (nombre o referencia), filtros por categoría (botones que se activan y desactivan) y lista de resultados con marcador, nombre, categoría, zona y distancia. Al elegir uno se abre su ficha. | 6.6 (buscar y filtrar), 6.3 (datos), 7.2 (distancia) |
-| **Ficha** | Marcador y nombre (o "Sin nombre visible"), categoría y código, foto de la fachada, referencia, zona y sector, distancia, horarios, precios referenciales con fecha de consulta, superficie en m² con su confianza, estado de validación y fuente. | 6.7 |
+| **Ficha** | Marcador y nombre (o "Sin nombre visible"), categoría y código, foto de la fachada (o "Sin fotografía disponible"), referencia, zona y sector, distancia, horarios agrupados, precios referenciales con fecha de consulta, superficie en m² con su tipo de contorno y confianza, detalles con valor (oferta, cobertura, capacidad, atiende en vacaciones), notas del levantamiento (plegadas), estado de validación y fuente con la fecha del levantamiento. | 6.3, 6.7 |
 | **Análisis** | Más cercano, búsqueda por radio (50 a 1000 m) y tabla de superficies por zona. Aviso: la ubicación se pide con permiso y las medidas se calculan en EPSG:32720. | 7.1 a 7.5 |
 
 Reglas de contenido:
 
 - **Dato desconocido**: se escribe en gris e itálica ("Horario sin datos.", "No se registraron precios."), nunca se inventa (política de datos).
-- **Horarios**: se agrupan los días seguidos con el mismo horario ("Lunes a viernes · 11:30–14:30") para que la tabla sea corta; el modelo guarda una franja por día (tarea 5.1).
+- **Horarios**: se agrupan los días seguidos con el mismo horario ("Lunes a viernes · 11:30–14:30") para que la tabla sea corta; el modelo guarda una franja por día (tarea 5.1). Un día sin franjas corta el grupo y se resume en "Otros días: sin horario registrado." — nunca "Cerrado", porque no se sabe (tarea 6.7, `features/panel/horarios.ts`).
 - **Precios**: siempre con la fecha de consulta y la nota "Pueden cambiar".
-- **Superficie**: el área va acompañada de cómo se obtuvo ("contorno visible en la imagen" o "estimado") para no dar una precisión que no tiene (ADR-36).
+- **Superficie**: el área va acompañada de cómo se obtuvo ("contorno visible en la imagen" o "estimado") para no dar una precisión que no tiene (ADR-36). Visible o estimado sale del **criterio** de trazado, no de la confianza: MOD-008 y MOD-009 son estimados con confianza alta (tarea 6.7).
+- **Detalles**: solo se listan los atributos con valor; un campo vacío del levantamiento no se muestra.
+- **Fotografía**: se muestra la de la fachada (si no hay, la primera), con texto alternativo "Fachada de …"; al tocarla se abre completa en otra pestaña.
 
 ## 4. Simbología del mapa
 
@@ -116,7 +118,7 @@ Definida en `frontend/src/features/map/symbology.ts`, que usan la leyenda y las 
 | Capa | Estilo | Motivo |
 |---|---|---|
 | Superficie (contorno visible) | Relleno del color de su categoría al 25 %, borde continuo de 2 px | Se asocia al punto por color sin tapar el mapa base. |
-| Superficie (contorno estimado) | Igual, con borde punteado | Muestra con honestidad que el contorno es estimado (confianza media o baja, ADR-36). |
+| Superficie (contorno estimado) | Igual, con borde punteado | Muestra con honestidad que el contorno es estimado: criterio "estimado según conocimiento del lugar", sea cual sea la confianza (ADR-36; corregido en la 6.7, antes se deducía de la confianza). |
 | Sendero peatonal | Línea gris oscura de 2 px | — |
 | Sendero vehicular interno | Línea gris más oscura de 4,5 px, 70 % de opacidad | El **ancho** distingue el tipo, así se mantiene en escala de grises o impreso. |
 | Zona universitaria | Solo contorno verde (`#065f46`, el de la marca), 2,5 px, sin relleno | No tapa el mapa base ni los establecimientos. |
@@ -197,4 +199,4 @@ Los datos ficticios de la maqueta (`features/panel/maqueta.ts`) se eliminaron en
 
 ## 10. Fuera de este diseño
 
-Pedidos, pagos, calificaciones, navegación giro a giro y cuentas de usuario (fuera de alcance, `CLAUDE.md` sección 8). Un indicador de "abierto ahora" sería útil, pero no está en el ROADMAP: se puede proponer en la tarea 6.7.
+Pedidos, pagos, calificaciones, navegación giro a giro y cuentas de usuario (fuera de alcance, `CLAUDE.md` sección 8). Un indicador de "abierto ahora" sería útil, pero no está en el ROADMAP; en la 6.7 se dejó para la fase 7. Con días sin horario registrado no debe decir "cerrado" sin saberlo.

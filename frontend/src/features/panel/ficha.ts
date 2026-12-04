@@ -5,7 +5,8 @@ import type { EstablecimientoProps } from '../map/layers/tipos'
 
 // Ficha de un establecimiento: GET /api/establecimientos/{codigo}/ (tarea 6.3).
 // La lista del mapa es liviana; horarios, precios y fotos solo vienen aquí.
-// Solo se declaran los atributos que usa la interfaz (la 6.7 suma los demás).
+// Solo se declaran los atributos que usa la interfaz (tareas 6.3 y 6.7). Un
+// dato desconocido llega como texto vacío o null (ADR-42).
 
 export interface Horario {
   dia: number // 1 = lunes … 7 = domingo
@@ -32,7 +33,14 @@ export interface FichaProps extends EstablecimientoProps {
   zona_nombre: string
   referencia_ubicacion: string
   superficie_m2: number | null
+  superficie_criterio: string
   superficie_confianza: 'alta' | 'media' | 'baja' | ''
+  tipo_oferta: string // valores separados por ";" (p. ej. "desayuno;almuerzo")
+  cobertura: 'techado' | 'parcialmente techado' | 'abierto' | ''
+  capacidad_personas: number | null
+  atiende_vacaciones: boolean | null
+  fecha_levantamiento: string // AAAA-MM-DD
+  observaciones: string
   estado_validacion: 'pendiente' | 'validado' | 'con_dudas'
   horarios: Horario[]
   precios: Precio[]

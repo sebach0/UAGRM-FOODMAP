@@ -24,6 +24,9 @@ export interface SenderoProps {
 
 export interface SuperficieProps {
   codigo: string
+  // Cómo se obtuvo el contorno (visible o estimado) y la confianza son datos
+  // distintos (ver contornoDe en symbology.ts).
+  criterio: string
   confianza: 'alta' | 'media' | 'baja'
   area_m2: number
 }

@@ -6,6 +6,7 @@ import {
   ESTILO_SENDERO,
   ESTILO_ZONA,
   estiloDeCategoria,
+  contornoDe,
   estiloSuperficie,
   GROSOR_SUPERFICIE_ELEGIDA,
   MARCADOR_PX,
@@ -123,13 +124,13 @@ export function CapaSuperficies({ datos, establecimientos, elegido, onElegir, fi
     const categoria = establecimientos.get(codigo)?.categoria
     // Sin categoría conocida (aún cargando o código sin establecimiento): gris neutro.
     if (!categoria) return { color: '#78716c', weight: 1.5, fillOpacity: 0.15 }
-    const estilo = estiloSuperficie(categoria, feature?.properties.confianza ?? 'media')
+    const estilo = estiloSuperficie(categoria, contornoDe(feature?.properties.criterio ?? ''))
     return codigo === elegido ? { ...estilo, weight: GROSOR_SUPERFICIE_ELEGIDA } : estilo
   }
   const alCrear = (feature: Feature<Geometry, SuperficieProps>, capa: Layer) => {
-    const { codigo, area_m2, confianza } = feature.properties
+    const { codigo, area_m2, criterio, confianza } = feature.properties
     const nombre = establecimientos.get(codigo)?.nombre ?? SIN_NOMBRE
-    const contorno = confianza === 'alta' ? 'Contorno visible' : 'Contorno estimado'
+    const contorno = contornoDe(criterio) === 'visible' ? 'Contorno visible' : 'Contorno estimado'
     capa.bindTooltip(
       contenidoTooltip(`${nombre} (${codigo})`, `Superficie: ${metrosCuadrados(area_m2)}`, `${contorno} (confianza ${confianza})`),
       TOOLTIP_TRAZO,

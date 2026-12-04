@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react'
 import { CategoryMarker } from '../map/CategoryIcon'
 import { ZONAS } from '../map/mapConfig'
-import { estiloDeCategoria } from '../map/symbology'
-import { metrosCuadrados } from '../../lib/formato'
-import { useFicha } from './ficha'
+import { contornoDe, estiloDeCategoria } from '../map/symbology'
+import { fechaCorta, metrosCuadrados } from '../../lib/formato'
+import { type FichaProps, type Fotografia, useFicha } from './ficha'
+import { agruparHorarios } from './horarios'
 
 // Pestaña "Ficha" (diseño de la tarea 6.1). Desde la tarea 6.3 los datos vienen
-// de GET /api/establecimientos/{codigo}/; la 6.7 agrega las fotos, agrupa los
-// horarios y suma los demás atributos.
+// de GET /api/establecimientos/{codigo}/. La 6.7 completa la ficha: fotografía,
+// horarios agrupados, superficie según el criterio de trazado, detalles del
+// relevamiento y notas de campo. Un dato vacío no se muestra o se dice que falta:
+// nunca se rellena con un valor supuesto (política de datos, ADR-42).
 
 const formatoBs = new Intl.NumberFormat('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -28,6 +31,28 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
 
 function SinDato({ children }: { children: ReactNode }) {
   return <p className="text-sm text-stone-500 italic">{children}</p>
+}
+
+const COBERTURAS: Record<Exclude<FichaProps['cobertura'], ''>, string> = {
+  techado: 'Techado',
+  'parcialmente techado': 'Parcialmente techado',
+  abierto: 'Abierto',
+}
+
+// Primero la fachada (la foto que identifica el local); si no hay, la primera.
+function fotoPrincipal(fotos: readonly Fotografia[]): Fotografia | undefined {
+  return fotos.find((f) => f.tipo === 'fachada') ?? fotos[0]
+}
+
+// Atributos del relevamiento que tienen valor; los vacíos se omiten.
+function detalles(e: FichaProps): [string, string][] {
+  const filas: [string, string][] = []
+  const oferta = e.tipo_oferta.split(';').map((t) => t.trim()).filter(Boolean)
+  if (oferta.length) filas.push(['Oferta', oferta.join(', ')])
+  if (e.cobertura) filas.push(['Cobertura', COBERTURAS[e.cobertura]])
+  if (e.capacidad_personas !== null) filas.push(['Capacidad', `${e.capacidad_personas} personas`])
+  if (e.atiende_vacaciones !== null) filas.push(['Atiende en vacaciones', e.atiende_vacaciones ? 'Sí' : 'No'])
+  return filas
 }
 
 function Aviso({ children, error = false }: { children: ReactNode; error?: boolean }) {
@@ -57,6 +82,10 @@ export default function DetailTab({ codigo }: DetailTabProps) {
   const categoria = estiloDeCategoria(e.categoria)
   const zona = ZONAS.find((z) => z.codigo === e.zona)
   const estado = ESTADOS[e.estado_validacion]
+  const foto = fotoPrincipal(e.fotografias)
+  const nombre = e.nombre ?? 'establecimiento sin nombre visible'
+  const horarios = agruparHorarios(e.horarios)
+  const filasDetalle = detalles(e)
 
   return (
     <article className="space-y-5">
@@ -72,10 +101,33 @@ export default function DetailTab({ codigo }: DetailTabProps) {
         </div>
       </header>
 
-      {/* Fotografías: se muestran desde la tarea 6.7, cuando estén en gis/raw/fotos (tarea 3.5). */}
-      <div className="flex aspect-video items-center justify-center rounded-lg border border-dashed border-stone-300 bg-stone-50 text-sm text-stone-500">
-        Fotografía de la fachada
-      </div>
+      {/* Fotografía (tarea 3.5): Django la sirve en /media/, que pasa por el proxy
+          de Vite. El enlace abre la imagen completa en otra pestaña. */}
+      {foto ? (
+        <figure className="space-y-1">
+          <a
+            href={foto.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block rounded-lg focus-visible:outline-2 focus-visible:outline-emerald-700"
+          >
+            <img
+              src={foto.url}
+              alt={`${foto.tipo === 'fachada' ? 'Fachada' : 'Fotografía'} de ${nombre}`}
+              loading="lazy"
+              className="aspect-video w-full rounded-lg bg-stone-100 object-cover"
+            />
+          </a>
+          <figcaption className="text-xs text-stone-500">
+            {foto.descripcion || 'Fotografía del levantamiento'}
+            {foto.fecha && ` · ${fechaCorta(foto.fecha)}`}
+          </figcaption>
+        </figure>
+      ) : (
+        <div className="flex aspect-video items-center justify-center rounded-lg border border-dashed border-stone-300 bg-stone-50 text-sm text-stone-500">
+          Sin fotografía disponible
+        </div>
+      )}
 
       <Seccion titulo="Ubicación">
         {e.referencia_ubicacion ? (
@@ -92,24 +144,26 @@ export default function DetailTab({ codigo }: DetailTabProps) {
       </Seccion>
 
       <Seccion titulo="Horarios">
-        {e.horarios.length ? (
+        {horarios.grupos.length ? (
           <table className="w-full text-sm">
             <tbody>
-              {/* Una fila por franja, en el orden de la API (lunes → domingo). */}
-              {e.horarios.map((h) => (
-                <tr key={`${h.dia}-${h.hora_apertura}`} className="border-b border-stone-100 last:border-0">
-                  <th scope="row" className="py-1 pr-2 text-left font-normal text-stone-600 first-letter:uppercase">
-                    {h.dia_nombre}
+              {/* Una fila por grupo de días seguidos con las mismas franjas (horarios.ts). */}
+              {horarios.grupos.map((g) => (
+                <tr key={g.dias} className="border-b border-stone-100 last:border-0">
+                  <th scope="row" className="py-1 pr-2 text-left font-normal text-stone-600">
+                    {g.dias}
                   </th>
-                  <td className="py-1 text-right text-stone-900 tabular-nums">
-                    {h.hora_apertura}–{h.hora_cierre}
-                  </td>
+                  <td className="py-1 text-right text-stone-900 tabular-nums">{g.horas}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         ) : (
           <SinDato>Horario sin datos.</SinDato>
+        )}
+        {/* Días sin filas: no se sabe si cierra, así que no se escribe "Cerrado". */}
+        {horarios.grupos.length > 0 && horarios.faltanDias && (
+          <p className="text-xs text-stone-500">Otros días: sin horario registrado.</p>
         )}
       </Seccion>
 
@@ -122,7 +176,9 @@ export default function DetailTab({ codigo }: DetailTabProps) {
                 <span className="text-stone-900 tabular-nums">Bs {formatoBs.format(p.precio_bs)}</span>
               </li>
             ))}
-            <li className="mt-1 text-xs text-stone-500">Consultado el {e.precios[0].fecha_consulta}. Pueden cambiar.</li>
+            <li className="mt-1 text-xs text-stone-500">
+              Consultado el {fechaCorta(e.precios[0].fecha_consulta)}. Pueden cambiar.
+            </li>
           </ul>
         ) : (
           <SinDato>No se registraron precios.</SinDato>
@@ -133,9 +189,12 @@ export default function DetailTab({ codigo }: DetailTabProps) {
         {e.superficie_m2 !== null ? (
           <p className="text-sm text-stone-800">
             <span className="font-medium tabular-nums">{metrosCuadrados(e.superficie_m2)}</span>
+            {/* El tipo de contorno sale del criterio de trazado, no de la confianza:
+                MOD-008 y MOD-009 tienen contorno estimado con confianza alta (ADR-36). */}
             <span className="text-stone-500">
-              {' '}· contorno {e.superficie_confianza === 'alta' ? 'visible en la imagen' : 'estimado'} (confianza{' '}
-              {e.superficie_confianza})
+              {' '}· contorno{' '}
+              {contornoDe(e.superficie_criterio) === 'visible' ? 'visible en la imagen' : 'estimado según conocimiento del lugar'}
+              {e.superficie_confianza && ` · confianza ${e.superficie_confianza}`}
             </span>
           </p>
         ) : (
@@ -143,12 +202,37 @@ export default function DetailTab({ codigo }: DetailTabProps) {
         )}
       </Seccion>
 
+      {filasDetalle.length > 0 && (
+        <Seccion titulo="Detalles">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+            {filasDetalle.map(([termino, valor]) => (
+              <div key={termino} className="contents">
+                <dt className="text-stone-600">{termino}</dt>
+                <dd className="text-right text-stone-900">{valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </Seccion>
+      )}
+
+      {/* Notas de campo: texto largo del levantamiento, cerrado por defecto. */}
+      {e.observaciones && (
+        <details className="group rounded-lg border border-stone-200 px-3 py-2 text-sm">
+          <summary className="cursor-pointer font-medium text-stone-700 tactil:min-h-11 focus-visible:outline-2 focus-visible:outline-emerald-700">
+            Notas del levantamiento
+          </summary>
+          <p className="mt-2 whitespace-pre-line text-stone-700">{e.observaciones}</p>
+        </details>
+      )}
+
       <footer className="flex flex-wrap items-center gap-2 border-t border-stone-200 pt-3 text-xs text-stone-500">
         <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${estado.clases}`}>
           <span aria-hidden="true">{estado.icono}</span>
           {estado.texto}
         </span>
-        <span>Fuente: levantamiento en campo</span>
+        <span>
+          Fuente: levantamiento en campo{e.fecha_levantamiento && ` del ${fechaCorta(e.fecha_levantamiento)}`}
+        </span>
       </footer>
     </article>
   )
