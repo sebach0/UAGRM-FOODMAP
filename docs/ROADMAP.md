@@ -57,7 +57,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
-| 5.1 Implementar modelos | 🔄 🐳 | Modelos definitivos revisados y aprobados; `manage.py check` y `makemigrations --dry-run` sin errores. Código escrito en la laptop; validación pendiente en la PC. |
+| 5.1 Implementar modelos | ✅ 🐳 | Modelos definitivos revisados y aprobados; `manage.py check` y `makemigrations --dry-run` sin errores (validado en la PC). |
 | 5.2 Ejecutar migraciones | ⏳ 🐳 | Migraciones aplicadas en PostGIS. |
 | 5.3 Configurar Django Admin | 🔄 🐳 | Gestión de todas las entidades con edición de geometrías; pruebas del Admin ejecutadas. Código escrito en la laptop; validación pendiente en la PC (después de la 5.2). |
 | 5.4 Importar información geográfica | ⏳ | Datos de `gis/geojson/` cargados y validados (ST_IsValid). |

@@ -810,7 +810,7 @@ Los 13 establecimientos tenían categoría asignada en campo (restaurante 5, caf
 
 ---
 
-## Tarea 5.1 — Implementar modelos 🔄 (validación pendiente en la PC)
+## Tarea 5.1 — Implementar modelos ✅ (validada en la PC el 2026-12-03)
 
 **Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (sin Docker ni GDAL: solo se escribe el código).
 
@@ -851,11 +851,18 @@ Ajuste al implementar: en `fotografias.csv`, `descripcion` empieza con `fachada`
   - Datos reales contra el esquema: todos los textos caben en su `max_length` (el más justo: `codigo` y `sector`, 7/7); los valores de `tipo`, `estado`, `confianza`, `estado_validacion` y `categoria` están en sus listas; los 73 horarios cumplen cierre > apertura y no repiten franja.
   - Pillow 13.0.0: tiene rueda `cp312` para `manylinux_2_28_x86_64` (descargada con `pip download` y borrada).
   - `manage.py check`: **falla en la laptop** con `Could not find the GDAL library`, igual que en la tarea 2.5. No es un error del código.
-- Pendiente en la PC con Docker:
-  - Reconstruir la imagen del backend (instala Pillow).
-  - `python manage.py check` sin errores.
-  - `python manage.py makemigrations --dry-run -v 3`: 8 modelos, SRID 4326 y las restricciones esperadas, sin escribir archivos.
-  - Las pruebas de `clean()` y de las restricciones necesitan las tablas: se hacen después de la tarea 5.2.
+- Validación en la PC con Docker (2026-12-03):
+  - `docker compose build backend`: imagen reconstruida; `Successfully installed … Pillow-13.0.0` (rueda `cp312-manylinux_2_28_x86_64`). En el contenedor, `PIL.__version__` → 13.0.0.
+  - `python manage.py check --database default` → `System check identified no issues (0 silenced).`
+  - `python manage.py makemigrations --dry-run` (exit 0): `zones/0001_initial` (ZonaUniversitaria, Sendero) y `establishments/0001_initial` (Categoria, Establecimiento, Ambiente, Fotografia, Horario, PrecioReferencial): **8 modelos**. Restricciones:
+    - `establecimiento_codigo_formato`, `ambiente_numero_unico`, `horario_cierre_posterior`, `horario_franja_unica` y `precio_positivo`, como operaciones aparte;
+    - `sendero_osm_unico`, dentro del `CreateModel` de `Sendero`. Es el mismo efecto: Django la deja dentro porque `Sendero` no depende de otra app.
+
+    En total, 6.
+  - `-v 3`, campos geométricos: `ZonaUniversitaria.geom` MultiPolygon, `Sendero.geom` LineString, `Establecimiento.ubicacion` Point y `Establecimiento.superficie` MultiPolygon (null); **todos `srid=4326`**.
+  - No se escribió ningún archivo de migración (las carpetas `migrations/` solo tienen `__init__.py`): eso es de la tarea 5.2.
+  - Las pruebas de `clean()` y de las restricciones necesitan las tablas: se ejecutan después de la 5.2 (junto con las de la 5.3).
+- Aprobación del usuario: validación de la 5.1 en la PC realizada. Commit pendiente de autorización.
 
 ---
 
