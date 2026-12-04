@@ -100,6 +100,10 @@ docker compose down           # detener (los datos persisten en el volumen postg
 
 > Pruebas funcionales de los casos de uso (PC con la aplicación levantada): `cd e2e && npm install && npm test`. Usan el Google Chrome instalado (no descargan navegadores) y corren cada caso en escritorio y en celular. Casos de uso: [docs/requirements/casos_de_uso.md](docs/requirements/casos_de_uso.md); informe y evidencias: [docs/tests/pruebas_funcionales.md](docs/tests/pruebas_funcionales.md).
 
+### Despliegue (producción)
+
+Railway, con tres servicios (PostGIS, Django con gunicorn y nginx con el frontend compilado). Guía paso a paso y prueba local de la versión de producción (`docker-compose.prod.yml`): [docs/despliegue_railway.md](docs/despliegue_railway.md).
+
 ### Proyecto QGIS
 
 Abrir `gis/qgis/uagrm_foodmap.qgs` con QGIS 3.44 o posterior. SRC del proyecto: EPSG:32720 (metros); las capas se almacenan en EPSG:4326. Usa rutas relativas, así que funciona en cualquier equipo con el repositorio clonado. El archivo `uagrm_foodmap_attachments.zip` debe quedar junto al `.qgs`. Estilos: `gis/qgis/estilos/predios.qml`, `establecimientos.qml`, `superficies_establecimientos.qml` y `senderos.qml`.

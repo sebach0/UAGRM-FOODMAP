@@ -1,0 +1,54 @@
+# UAGRM FoodMap — Imagen del backend para PRODUCCIÓN (tarea 8.6, ADR-65).
+#
+# Se construye desde la RAÍZ del repositorio, porque incluye los datos de gis/
+# para cargarlos en el servidor con importar_gis:
+#   docker build -f backend/Dockerfile.prod .
+# En Railway: servicio sin carpeta raíz, con RAILWAY_DOCKERFILE_PATH=backend/Dockerfile.prod.
+#
+# Diferencias con el Dockerfile de desarrollo: solo dependencias de producción,
+# código copiado en la imagen (sin montar), archivos estáticos recopilados y
+# gunicorn en lugar de runserver.
+FROM python:3.12-slim-trixie
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# Librerías geoespaciales de GeoDjango (igual que en desarrollo).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gdal-bin libproj-dev binutils \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY backend/requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY backend/ ./
+
+# Datos para importar_gis y validar_datos (su --origen por defecto es /gis, la
+# carpeta hermana de /app). Solo lo que leen: capas finales, CSV y fotos (~3 MB).
+COPY gis/geojson /gis/geojson
+COPY gis/raw/levantamiento /gis/raw/levantamiento
+COPY gis/raw/fotos /gis/raw/fotos
+
+# Archivos estáticos del Admin en STATIC_ROOT (los sirve WhiteNoise). La
+# configuración exige estas variables para cargar; aquí se usan valores de
+# construcción que no quedan en la imagen ni se conectan a ninguna base.
+RUN DJANGO_SECRET_KEY=solo-para-collectstatic POSTGRES_DB=x POSTGRES_USER=x \
+    POSTGRES_PASSWORD=x POSTGRES_HOST=x python manage.py collectstatic --noinput
+
+# Usuario sin privilegios para la aplicación. La imagen arranca como root solo
+# para ajustar el volumen de fotos (ver docker-entrypoint.prod.sh).
+RUN useradd --create-home --uid 1000 appuser \
+    && mkdir -p /app/media \
+    && chown -R appuser:appuser /app \
+    && chmod +x /app/docker-entrypoint.prod.sh
+
+EXPOSE 8000
+
+ENTRYPOINT ["/app/docker-entrypoint.prod.sh"]
+
+# gunicorn escucha en [::] (IPv6 e IPv4): la red privada de Railway usa IPv6 en
+# los entornos anteriores a octubre de 2025. PORT lo define Railway (8000 por
+# defecto). Dos procesos alcanzan para el tráfico esperado y caben en poca memoria.
+CMD ["sh", "-c", "exec gunicorn config.wsgi --bind \"[::]:${PORT:-8000}\" --workers \"${GUNICORN_WORKERS:-2}\" --timeout 60 --access-logfile -"]

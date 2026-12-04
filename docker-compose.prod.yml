@@ -1,0 +1,78 @@
+# UAGRM FoodMap — Réplica LOCAL del despliegue de PRODUCCIÓN (tarea 8.6, ADR-65).
+#
+# Reproduce los tres servicios de Railway (db, backend, frontend) para probarlos
+# en la PC antes de subirlos. Proyecto aparte (uagrm-foodmap-prod): no toca los
+# contenedores ni los volúmenes de desarrollo (docker-compose.yml).
+#
+# Uso (desde la raíz; ver docs/despliegue_railway.md):
+#   docker compose -f docker-compose.prod.yml --env-file <archivo> up -d --build
+#   docker compose -f docker-compose.prod.yml --env-file <archivo> run --rm backend python manage.py migrate
+#   docker compose -f docker-compose.prod.yml --env-file <archivo> run --rm backend python manage.py importar_gis
+#   -> http://localhost:8080
+#
+# El archivo de variables (fuera del repositorio o ignorado por Git) define
+# POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD y DJANGO_SECRET_KEY.
+
+name: uagrm-foodmap-prod
+
+services:
+  db:
+    image: postgis/postgis:17-3.4
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Falta POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Falta POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Sin "ports": la base no se publica fuera de la red de los contenedores,
+    # como en Railway.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.prod
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Falta DJANGO_SECRET_KEY}
+      DJANGO_DEBUG: "False"
+      # El Host llega desde nginx (localhost:8080); healthcheck.railway.app es el
+      # de la verificación de salud de Railway (se prueba igual que allá).
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,healthcheck.railway.app
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:8080
+      # En local se sirve por HTTP: sin redirección a HTTPS ni cookies seguras.
+      DJANGO_HTTPS: "False"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      PORT: "8000"
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    # Sin "ports": solo nginx llega al backend, como en Railway.
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    environment:
+      PORT: "8080"
+      BACKEND_URL: http://backend:8000
+    ports:
+      - "8080:8080"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  media:

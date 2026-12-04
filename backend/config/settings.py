@@ -53,6 +53,27 @@ DEBUG = env_bool("DJANGO_DEBUG", default=False)
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", default="localhost,127.0.0.1")
 
+# Orígenes desde los que se aceptan formularios con CSRF (el inicio de sesión del
+# Admin). Por HTTPS, Django exige que el origen esté en esta lista, p. ej.
+# https://foodtracker.up.railway.app (tarea 8.6).
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+
+# HTTPS detrás de un proxy (Railway, tarea 8.6, ADR-65). El HTTPS termina en el
+# borde de Railway, que reenvía en HTTP con la cabecera X-Forwarded-Proto: https;
+# nginx (frontend) la pasa al backend, que no tiene dominio público. Solo se activa
+# en producción: en el equipo local la aplicación se sirve por HTTP.
+if env_bool("DJANGO_HTTPS"):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    # La verificación de salud de Railway llega por HTTP directo al contenedor:
+    # una redirección la haría fallar.
+    SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # HSTS: el navegador recuerda que el sitio solo se usa por HTTPS. Sin
+    # includeSubDomains ni preload: el dominio de Railway no es nuestro.
+    SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SECONDS", "0"))
+
 # Política de Referer: al pedir recursos de otros sitios (teselas de OSM en los
 # mapas del Admin) el navegador envía solo el origen (p. ej. http://localhost:8000),
 # sin ruta ni parámetros. OSM exige que las aplicaciones web se identifiquen; con
@@ -191,6 +212,27 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# Producción (DEBUG=False, tarea 8.6): WhiteNoise sirve desde gunicorn los archivos
+# estáticos del Admin, recopilados con collectstatic al construir la imagen
+# (backend/Dockerfile.prod), comprimidos con gzip. En desarrollo (DEBUG=True) los
+# sirve runserver, como hasta ahora.
+if not DEBUG:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")  # después de SecurityMiddleware
+    STORAGES = {
+        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+    }
+
+    # Con DEBUG=False, Django no escribe los errores en la consola (los enviaría
+    # por correo a ADMINS). En Railway los registros son la salida estándar del
+    # contenedor: se envían ahí las advertencias y los errores.
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "handlers": {"consola": {"class": "logging.StreamHandler"}},
+        "root": {"handlers": ["consola"], "level": "WARNING"},
+    }
 
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

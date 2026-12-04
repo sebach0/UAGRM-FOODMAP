@@ -1,0 +1,22 @@
+# UAGRM FoodMap — Contexto de las imágenes que se construyen desde la RAÍZ del
+# repositorio: hoy solo backend/Dockerfile.prod (tarea 8.6). Las imágenes de
+# desarrollo y la del frontend usan su propia carpeta y su propio .dockerignore.
+#
+# Lista de permitidos: se excluye todo y se agrega solo lo que la imagen copia.
+*
+!backend/
+!gis/geojson/
+!gis/raw/levantamiento/
+!gis/raw/fotos/
+
+# Dentro de backend/, lo que no va a producción.
+backend/.venv/
+backend/venv/
+backend/media/
+backend/staticfiles/
+backend/.coverage
+backend/htmlcov/
+**/__pycache__/
+**/*.py[cod]
+**/.env
+**/.env.*

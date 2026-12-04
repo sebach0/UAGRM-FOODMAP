@@ -1,0 +1,60 @@
+# UAGRM FoodMap — nginx de PRODUCCIÓN (tarea 8.6, ADR-65).
+# Plantilla: al arrancar, la imagen reemplaza ${PORT}, ${BACKEND_URL} y
+# ${NGINX_LOCAL_RESOLVERS} con las variables de entorno (ver Dockerfile.prod).
+
+server {
+    listen ${PORT};
+    listen [::]:${PORT};
+    server_name _;
+    server_tokens off;
+
+    root /usr/share/nginx/html;
+
+    # Fotos subidas desde el Admin (Django limita además el tamaño de las imágenes).
+    client_max_body_size 10m;
+
+    # Compresión: el JS de la aplicación y las respuestas GeoJSON de la API
+    # (los 349 senderos) bajan mucho de tamaño.
+    gzip on;
+    gzip_proxied any;
+    gzip_min_length 1024;
+    gzip_types text/css application/javascript application/json application/geo+json image/svg+xml;
+
+    # El backend se resuelve en cada petición (no solo al arrancar): si nginx
+    # arranca antes que el backend, o el backend cambia de dirección en un nuevo
+    # despliegue, nginx no queda apuntando a una dirección vieja.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+    set $backend ${BACKEND_URL};
+
+    # API, Admin, sus archivos estáticos y las fotos: al backend (Django).
+    location ~ ^/(api|admin|static|media)/ {
+        proxy_pass $backend;
+        # Host original con su puerto: Django lo valida (ALLOWED_HOSTS) y arma con
+        # él las URL absolutas de las fotos, que así también pasan por aquí.
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # En Railway, el borde termina el HTTPS y envía X-Forwarded-Proto: https.
+        # Se pasa tal cual (en el equipo local no existe y no se envía).
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_read_timeout 60s;
+    }
+
+    location = /admin {
+        return 301 /admin/;
+    }
+
+    # Archivos de la compilación con huella en el nombre (index-3f2a1c.js): no
+    # cambian nunca, el navegador puede guardarlos un año.
+    location /assets/ {
+        try_files $uri =404;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # Aplicación de una sola página: cualquier otra ruta entrega index.html, que
+    # no se guarda en caché para que cada despliegue se vea enseguida.
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache";
+    }
+}

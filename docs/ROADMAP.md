@@ -1,6 +1,6 @@
 # Roadmap — UAGRM FoodMap
 
-Estados: ✅ Completada · 🔄 En curso · ⏳ Pendiente · 🐳 Requiere PC con Docker
+Estados: ✅ Completada · 🔄 En curso · ⏳ Pendiente · ⏭ Omitida o a cargo de otra persona · 🐳 Requiere PC con Docker
 
 Los criterios de aceptación de tareas futuras son **preliminares** y se precisan al planificar cada tarea.
 
@@ -97,8 +97,8 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 |---|---|---|
 | 8.1 Realizar pruebas funcionales | ✅ 🐳 | Casos de uso probados con evidencias. |
 | 8.2 Validar información geográfica | ✅ 🐳 | Geometrías y atributos validados. |
-| 8.3 Elaborar plano digital | ⏳ | Plano con simbología, leyenda, escala y norte. |
-| 8.4 Elaborar tabla de infraestructura | ⏳ | Tabla con superficies y clasificación de ambientes. |
-| 8.5 Preparar documentación | ⏳ | Documentación final completa. |
-| 8.6 Desplegar aplicación web | ⏳ | Aplicación accesible en línea. |
+| 8.3 Elaborar plano digital | ⏭ | Plano con simbología, leyenda, escala y norte. Omitida por decisión del autor (2026-12-04). |
+| 8.4 Elaborar tabla de infraestructura | ⏭ | Tabla con superficies y clasificación de ambientes. Omitida por decisión del autor (2026-12-04): no hay datos de ambientes del levantamiento. |
+| 8.5 Preparar documentación | ⏭ | Documentación final completa. A cargo de otro encargado (decisión del autor, 2026-12-04); el autor se ocupa del software. |
+| 8.6 Desplegar aplicación web | 🔄 🐳 | Aplicación accesible en línea. Configuración de producción probada en la PC; falta el despliegue en Railway. |
 | 8.7 Preparar defensa académica | ⏳ | Presentación y demostración preparadas. |

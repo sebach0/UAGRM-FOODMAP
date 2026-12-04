@@ -1,0 +1,33 @@
+# UAGRM FoodMap — Imagen del frontend para PRODUCCIÓN (tarea 8.6, ADR-65).
+#
+# Dos etapas: Node compila la aplicación (npm run build) y nginx entrega el
+# resultado. nginx es además la única entrada pública: reenvía /api, /admin,
+# /static y /media al backend por la red privada, como hace Vite en desarrollo
+# (vite.config.ts). Así el frontend pide todo a su propio origen y no hace falta CORS.
+# En Railway: servicio con carpeta raíz frontend y RAILWAY_DOCKERFILE_PATH=Dockerfile.prod.
+
+# --- Etapa 1: compilación -------------------------------------------------------
+FROM node:24-trixie-slim AS compilacion
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+# tsc -b (comprobación de tipos) y vite build -> dist/
+RUN npm run build
+
+# --- Etapa 2: nginx -------------------------------------------------------------
+FROM nginx:1.30-alpine
+
+# La imagen oficial reemplaza las variables de entorno de las plantillas de
+# /etc/nginx/templates al arrancar (solo las definidas: $host y demás variables de
+# nginx quedan intactas). NGINX_ENTRYPOINT_LOCAL_RESOLVERS hace que además lea el
+# DNS del contenedor (/etc/resolv.conf) en NGINX_LOCAL_RESOLVERS: el de Docker en
+# el equipo local o el de la red privada de Railway.
+ENV PORT=8080 \
+    BACKEND_URL=http://backend:8000 \
+    NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
+
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=compilacion /app/dist /usr/share/nginx/html
+
+EXPOSE 8080

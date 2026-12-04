@@ -1449,6 +1449,68 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 
 ---
 
+## Tarea 8.6 — Desplegar aplicación web 🔄 (configuración de producción probada; falta Railway)
+
+**Fecha:** 2026-12-04 · **Equipo:** PC de escritorio (Docker). Guía: `docs/despliegue_railway.md`.
+
+### Tareas 8.3, 8.4 y 8.5
+
+Decisiones del autor (2026-12-04), antes de planificarlas en detalle:
+- **8.3** (plano digital): omitida.
+- **8.4** (tabla de infraestructura): omitida; además no hay datos de ambientes del levantamiento (tarea 3.3).
+- **8.5** (documentación): a cargo de otro encargado; el autor se ocupa del software.
+
+### Decisiones aprobadas (ADR-65)
+
+1. Railway (plan Hobby del autor) con tres servicios: `db` (PostGIS sin acceso público), `backend` (sin dominio público) y `frontend` (nginx, única entrada pública con HTTPS de Railway).
+2. Backend de producción con gunicorn y WhiteNoise (dependencias nuevas); fotos servidas por Django desde un volumen.
+3. Seguridad por variables: `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, HTTPS detrás del proxy, cookies seguras, HSTS.
+4. Frontend de producción: compilación de Vite servida por nginx (tecnología nueva), que reenvía `/api`, `/admin`, `/static` y `/media` al backend.
+5. Configuración de Railway y despliegue automático desde GitHub. **Cambio durante la implementación:** Config as Code (`railway.toml`) dejó de funcionar el 2026-12-01 y su reemplazo (`.railway/railway.ts`) sería otra tecnología; los ajustes se hacen en el panel según la guía.
+6. Datos dentro de la imagen del backend; carga manual con `importar_gis` y `validar_datos` desde la consola de Railway.
+7. Prueba local completa antes de subir (`docker-compose.prod.yml`) y pruebas en Railway (e2e y celular real).
+8. Guía corta de despliegue, ADR-65, PROGRESS y ROADMAP. Las variables de Railway quedan en tablas de la guía (no se creó `.env.production.example`).
+
+- Implementado:
+  - `backend/requirements.txt`: `gunicorn==27.0.1` y `whitenoise==6.12.0` (versiones vigentes, comprobadas con `pip index`).
+  - `backend/config/settings.py`: `CSRF_TRUSTED_ORIGINS`; bloque `DJANGO_HTTPS` (cabecera del proxy, redirección a HTTPS salvo `/api/health/`, cookies seguras, HSTS por variable); con `DEBUG=False`, WhiteNoise (almacenamiento comprimido) y registros a la salida estándar. En desarrollo (`DEBUG=True`) nada cambia.
+  - `backend/config/urls.py`: con `DEBUG=False`, las fotos se sirven con `django.views.static.serve`.
+  - `backend/Dockerfile.prod` (construido desde la raíz; incluye `gis/geojson`, `gis/raw/levantamiento` y `gis/raw/fotos`; `collectstatic`; gunicorn en `[::]:$PORT`, 2 procesos) y `backend/docker-entrypoint.prod.sh` (ajusta el volumen `/app/media` y ejecuta el comando como `appuser` con `setpriv`).
+  - `.dockerignore` en la raíz (lista de permitidos para esa imagen).
+  - `frontend/Dockerfile.prod` (Node 24 compila; `nginx:1.30-alpine` entrega) y `frontend/nginx/default.conf.template` (puerto y backend por variables, DNS resuelto en cada petición, gzip, caché larga para `/assets/` y sin caché para `index.html`, `client_max_body_size 10m`).
+  - `docker-compose.prod.yml`: réplica local de los tres servicios (proyecto `uagrm-foodmap-prod`, puerto 8080, sin puertos para la base ni el backend).
+  - `docs/despliegue_railway.md`; ADR-65; enlace en el README; ROADMAP (8.3–8.5 ⏭, 8.6 🔄).
+- Probado (réplica local, credenciales aleatorias fuera del repositorio):
+  - Construcción de ambas imágenes; 162 archivos estáticos recopilados.
+  - `migrate`, `importar_gis` (3 zonas, 349 senderos, 13 establecimientos, 74 horarios, 2 precios, 13 fotos) y `validar_datos`: **0 errores**, 4 avisos (los de ADR-36).
+  - gunicorn escucha en `[::]:8000` como uid 1000. Error encontrado y corregido: el socket de control de gunicorn 27 intentaba escribir en `/root/.gunicorn` porque `setpriv` no cambia `HOME`; el script de arranque ahora define `HOME=/home/appuser`.
+  - A través de nginx (`localhost:8080`):
+    - la aplicación y sus rutas internas: 200;
+    - `/api/health/`: 200;
+    - `/api/senderos/` con gzip: 22,7 KB;
+    - la foto de MOD-008: 200 `image/jpeg`;
+    - `/admin` → `/admin/` → inicio de sesión;
+    - CSS del Admin (WhiteNoise): 200;
+    - `/media/../config/settings.py`: entrega la aplicación, no el archivo;
+    - listado de `/media/fotos/`: 404;
+    - caché: un año para `/assets/` y `no-cache` para `index.html`.
+  - Inicio de sesión real en el Admin a través de nginx, con un usuario temporal creado y borrado en la base de prueba: con token CSRF entra (panel y ficha de MOD-008: 200); sin token, 403.
+  - Modo HTTPS simulado (`DJANGO_HTTPS=True`, cliente de pruebas de Django):
+    - sin `X-Forwarded-Proto`: 301 a `https://`;
+    - con la cabecera: 200 y URL de fotos en `https://`;
+    - verificación de salud con `Host: healthcheck.railway.app`: 200 sin redirección;
+    - Host ajeno: 400, registrado en la salida estándar;
+    - cookie `csrftoken` con `Secure` y `Strict-Transport-Security: max-age=86400`.
+  - `check --deploy` con la configuración de Railway: solo W005 y W021 (HSTS para subdominios y precarga), dejadas a propósito porque el dominio es de Railway.
+  - E2E contra la versión de producción (`URL_APP=http://localhost:8080`): `65 passed (2.4m)`, 1 omitida (la de siempre). Las capturas regeneradas se descartaron.
+  - Desarrollo sin cambios: imagen reconstruida, `Ran 95 tests … OK` con `gis/` montado, salud y fotos por el proxy de Vite: 200.
+- Pendiente:
+  - Configurar los servicios en Railway (el autor, con la guía) y cargar los datos.
+  - Pruebas en Railway: e2e contra la URL pública y geolocalización real desde un celular (CU-07, pendiente desde la 8.1).
+- Aprobación del usuario: plan y decisiones 1–8 aprobados; omisión de 8.3 y 8.4 y 8.5 a cargo de otro encargado, por decisión del autor.
+
+---
+
 ## Tarea 8.2 — Validar información geográfica ✅
 
 **Fecha:** 2026-12-04 · **Equipo:** PC de escritorio (Docker). Informe completo en `docs/tests/validacion_geografica.md`.

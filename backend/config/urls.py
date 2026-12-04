@@ -7,14 +7,15 @@ Rutas principales de UAGRM FoodMap.
                superficies y categorías, en GeoJSON. La raíz lista los endpoints.
 - api/analisis/ Operaciones espaciales (tarea 5.7): cercanos, mas-cercano y
                superficies por zona, medidas en EPSG:32720.
-- media/       Fotografías subidas, solo en desarrollo (DEBUG=True).
+- media/       Fotografías de los establecimientos (MEDIA_ROOT).
 
 Referencia: https://docs.djangoproject.com/en/5.2/topics/http/urls/
 """
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve
 from rest_framework.routers import DefaultRouter
 
 from apps.establishments.views import CategoriaViewSet, EstablecimientoViewSet, SuperficieViewSet
@@ -39,6 +40,13 @@ urlpatterns = [
     path("api/", include(router.urls)),
 ]
 
-# static() solo agrega la ruta si DEBUG=True; con DEBUG=False devuelve una
-# lista vacía. Cómo servir las fotos en producción se define en la tarea 8.6.
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Fotografías (MEDIA_ROOT). static() solo agrega la ruta con DEBUG=True; en
+# producción (tarea 8.6, ADR-65) las sirve Django con la misma vista: en Railway
+# están en un volumen del backend, que nginx (otro servicio) no puede leer. Son
+# pocas fotos y livianas; serve() impide salir de MEDIA_ROOT y no lista carpetas.
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+else:
+    urlpatterns += [
+        re_path(r"^media/(?P<path>.+)$", serve, {"document_root": settings.MEDIA_ROOT}),
+    ]
