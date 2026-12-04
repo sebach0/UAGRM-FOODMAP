@@ -7,6 +7,7 @@ import type { Seleccion } from '../map/seleccion'
 import type { CategoriaCodigo } from '../map/symbology'
 import type { EstadoDistancias } from '../ubicacion/useDistancias'
 import type { Ubicacion } from '../ubicacion/useUbicacion'
+import type { MasCercano } from '../analisis/useMasCercano'
 
 // Panel de la aplicación (diseño de la tarea 6.1).
 // - Escritorio (≥ 768 px): columna fija a la izquierda del mapa, que se puede
@@ -40,6 +41,8 @@ interface SidePanelProps {
   ubicacion: Ubicacion
   // Distancias a la ubicación (tarea 7.2): las usan la lista y la ficha.
   distancias: EstadoDistancias
+  // Más cercano (tarea 7.3): la herramienta está en Análisis.
+  masCercano: MasCercano
 }
 
 export default function SidePanel({
@@ -48,17 +51,20 @@ export default function SidePanel({
   onElegir,
   ubicacion,
   distancias,
+  masCercano,
   ...explorar
 }: SidePanelProps) {
   const [pestana, setPestana] = useState<Pestana>('explorar')
   const [abiertoMovil, setAbiertoMovil] = useState(false)
   // Cada elección nueva muestra la Ficha; si vino del mapa, en móvil abre la hoja.
+  // El resultado del más cercano (origen 'analisis', tarea 7.3) deja el panel en
+  // Análisis, donde se ve el resultado; "Ver ficha" lleva a la Ficha.
   // Se ajusta el estado durante el render al detectar la elección nueva (patrón
   // de React para derivar estado de las props), no en un efecto.
   const [eleccionVista, setEleccionVista] = useState(0)
   if (seleccion && seleccion.n !== eleccionVista) {
     setEleccionVista(seleccion.n)
-    setPestana('ficha')
+    if (seleccion.origen !== 'analisis') setPestana('ficha')
     if (seleccion.origen === 'mapa') setAbiertoMovil(true)
   }
   const botones = useRef<(HTMLButtonElement | null)[]>([])
@@ -140,7 +146,7 @@ export default function SidePanel({
         >
           {pestana === 'analisis' && (
             <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              En desarrollo: el más cercano, la búsqueda por radio y las superficies se activan en las tareas 7.3 a 7.5.
+              En desarrollo: la búsqueda por radio y las superficies se activan en las tareas 7.4 y 7.5.
             </p>
           )}
           {pestana === 'explorar' && (
@@ -154,7 +160,14 @@ export default function SidePanel({
               onUbicar={ubicacion.ubicar}
             />
           )}
-          {pestana === 'analisis' && <AnalysisTab ubicacion={ubicacion} />}
+          {pestana === 'analisis' && (
+            <AnalysisTab
+              ubicacion={ubicacion}
+              masCercano={masCercano}
+              elegido={seleccion?.codigo ?? null}
+              onVerFicha={() => setPestana('ficha')}
+            />
+          )}
         </div>
       </div>
     </aside>

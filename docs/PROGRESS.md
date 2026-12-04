@@ -1449,6 +1449,48 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 
 ---
 
+## Tarea 7.3 — Encontrar establecimiento más cercano ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-60)
+
+1. Usar `/api/analisis/mas-cercano/` (la operación espacial de la 7.3), no el primero de la tabla de la 7.2.
+2. Selector de categoría ("Cualquier categoría" o una de las cuatro); busca en las tres zonas; sin resultados, "No hay … relevados".
+3. Resaltado: el resultado pasa a ser el elegido, línea punteada desde la ubicación con la distancia y encuadre de los dos puntos; la línea desaparece al elegir otro local o actualizar la ubicación.
+4. Tarjeta del resultado en Análisis con "Ver ficha"; el panel se queda en Análisis; sin ubicación, botón desactivado con "Activa tu ubicación arriba".
+5. Fuera de esta tarea: "estás en tal predio" (endpoint nuevo con `ST_Contains`), recorrido por senderos (pgRouting) y radio (7.4).
+
+- Implementado:
+  - `features/analisis/useMasCercano.ts` (nuevo): `buscar(categoria)` pide la ruta (sin `categoria` si es "todas"), cancela la búsqueda anterior, trata el 404 como "ninguno" y llama a `alEncontrar` (App elige el resultado con origen `'analisis'`). El resultado se guarda con el número de lectura de ubicación y un número de búsqueda (para volver a encuadrar si se repite).
+  - `features/map/layers/CapaMasCercano.tsx` (nuevo): `Polyline` punteada (pane 435, no interactiva) con tooltip permanente "155 m en línea recta"; sin línea con menos de 1 m; `fitBounds` de los dos puntos tras 250 ms (zoom máx. 18).
+  - `seleccion.ts`: origen `'analisis'`. `EnfoqueSeleccion.tsx`: no desplaza con ese origen. `SidePanel.tsx`: con ese origen no cambia a la Ficha; aviso "En desarrollo" solo para 7.4 y 7.5.
+  - `AnalysisTab.tsx`: herramienta con selector, botón, nota sin ubicación y tarjeta (marcada mientras siga elegida) con "Ver ficha".
+  - `MapView.tsx` y `App.tsx`: conexión; la línea solo mientras el resultado sea el elegido.
+  - ADR-60 y `diseno_interfaz.md`.
+- Probado:
+  - `tsc -b`, `npm run lint` (0 avisos, 0 errores) y `npm run build` sin errores.
+  - Leaflet (`node_modules/leaflet/src/map/Map.js`): `setView`, que usa `fitBounds`, llama a `_stop()`: el encuadre de los dos puntos detiene la animación del cambio de zona.
+  - API desde la entrada de MOD-006 (-17.776162, -63.194456): sin filtro → MOD-006 0 m; cafetería → MOD-008 154,6 m; restaurante → MOD-005 208,3 m; comedor → MOD-006 0 m; kiosco → 404 "Ningún establecimiento cumple los filtros."; cafetería + kiosco → MOD-008.
+  - API desde VAL-001 (-17.698906, -63.148188, tomada de la base): sin filtro → VAL-001 0 m; cafetería → VAL-002 108,8 m; restaurante → MOD-002 9581,8 m.
+  - Revisión del usuario en el navegador, con la posición simulada en la entrada de MOD-006 (confirmado por el usuario):
+    - Cualquier categoría: Comedor Gabrieleño a 0 m.
+    - Cafetería: línea recta a 155 m.
+    - Kiosco: aparece el aviso de que no hay kioscos.
+    - Elegir otro local quita la línea.
+  - Punto 5 (desde VAL-001, zona Vallecitos, restaurante): el usuario vio Chicken Salsa Express a 9,6 km, pero el mapa no quedó bien encuadrado (captura: zoom ~18 cerca de MOD-002). Diagnóstico con Chrome sin ventana manejado por el protocolo de depuración (perfil temporal, `Emulation.setGeolocationOverride`), registrando cada llamada de Leaflet que mueve el mapa:
+    - El encuadre de los dos puntos sí detiene la animación del cambio de zona (`fitBounds` → `_stop`, ~340 ms después) y termina en zoom 13,25.
+    - Problema 1, corregido aquí: `fitBounds` dejaba los extremos justo en el borde del área libre; el marcador de MOD-002 quedaba cortado bajo la escala. Ahora `opcionesDeEncuadre(map, extra)` admite un margen adicional y este encuadre suma 40 px.
+    - Problema 2, defecto de la 6.6 corregido en un commit aparte (`3db89a5`, ver la tarea 6.6): tras cambiar de zona, el mapa quedaba sin marcadores.
+    - Tras las dos correcciones (captura sin ventana): selector en Módulos, zoom 13,25, ubicación y MOD-002 resaltado a la vista, línea con "9,6 km en línea recta"; los 11 marcadores de Módulos en su posición (MOD-002 en el píxel esperado, 112,693); "Ver ficha" no mueve el mapa.
+    - La vista con zoom ~18 de la captura del usuario no se pudo reproducir.
+    - Repetición del punto 5 en el navegador del usuario, con la simulación activa (confirmado por el usuario, 2026-12-04): Chicken Salsa Express a 9,6 km y encuadre correcto.
+  - Prueba con la ubicación real (captura del usuario, 2026-12-04): la simulación de DevTools estaba desactivada ("No invalidar") y Chrome entregó una ubicación aproximada por red, con precisión ±20.000 m, en el centro de Santa Cruz. Restaurante más cercano: Masa Urbana a "≈ 1,5 km". Se comprobó el camino de precisión baja: aviso en Análisis, "≈" en la tarjeta y en el tooltip de la línea, encuadre con los dos extremos a la vista y los marcadores de Módulos visibles tras el cambio de zona (corrección `3db89a5`).
+  - `tsc`, lint y build sin errores tras las correcciones.
+- Aprobación del usuario: plan y decisiones 1–5 aprobados.
+
+---
+
 ## Tarea 7.2 — Calcular distancias ✅
 
 **Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).

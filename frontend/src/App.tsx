@@ -7,6 +7,7 @@ import { CAPAS_URL, ZONA_INICIAL, type ZonaSeleccion } from './features/map/mapC
 import MapView from './features/map/MapView'
 import type { Seleccion } from './features/map/seleccion'
 import { CATEGORIAS, type CategoriaCodigo } from './features/map/symbology'
+import { useMasCercano } from './features/analisis/useMasCercano'
 import { useDistancias } from './features/ubicacion/useDistancias'
 import { posicionDe, useUbicacion } from './features/ubicacion/useUbicacion'
 
@@ -46,7 +47,8 @@ function App() {
   // 7.2, las distancias de la lista y la ficha. Se pide solo al tocar un botón.
   const ubicacion = useUbicacion()
   // Distancias a cada establecimiento (tarea 7.2): una petición por lectura.
-  const distancias = useDistancias(posicionDe(ubicacion.ubicacion))
+  const posicion = posicionDe(ubicacion.ubicacion)
+  const distancias = useDistancias(posicion)
 
   const elegir = (codigo: string, origen: Seleccion['origen']) => {
     // Las capas se filtran por zona: si el local es de otra, el selector cambia
@@ -62,6 +64,10 @@ function App() {
     if (origen === 'mapa') setPanelVisible(true)
     setSeleccion((anterior) => ({ codigo, origen, cambioZona, n: (anterior?.n ?? 0) + 1 }))
   }
+
+  // Más cercano (tarea 7.3): el resultado pasa a ser el elegido, así queda
+  // resaltado en el mapa.
+  const masCercano = useMasCercano(posicion, (codigo) => elegir(codigo, 'analisis'))
 
   return (
     <div className="flex h-svh flex-col">
@@ -85,6 +91,7 @@ function App() {
           onElegir={(codigo) => elegir(codigo, 'lista')}
           ubicacion={ubicacion}
           distancias={distancias}
+          masCercano={masCercano}
         />
         {/* Leaflet necesita una altura explícita: el mapa ocupa el resto del espacio. */}
         <main className="min-w-0 flex-1">
@@ -96,6 +103,7 @@ function App() {
             seleccion={seleccion}
             onElegir={(codigo) => elegir(codigo, 'mapa')}
             ubicacion={ubicacion}
+            masCercano={masCercano.masCercano}
           />
         </main>
       </div>

@@ -4,6 +4,7 @@ import { MapContainer, ScaleControl, TileLayer } from 'react-leaflet'
 import './fixLeafletIcons'
 import { CapaEstablecimientos, CapaSenderos, CapaSuperficies, CapaZonas, type InfoEstablecimiento } from './layers/Capas'
 import AjusteTamano from './layers/AjusteTamano'
+import CapaMasCercano from './layers/CapaMasCercano'
 import CapaUbicacion from './layers/CapaUbicacion'
 import EncuadreZona from './layers/EncuadreZona'
 import EnfoqueSeleccion from './layers/EnfoqueSeleccion'
@@ -14,6 +15,7 @@ import MapLegend from './MapLegend'
 import { CAPAS_URL, INITIAL_BOUNDS, OSM_ATTRIBUTION, OSM_MAX_ZOOM, OSM_TILE_URL, ZONAS, type ZonaSeleccion } from './mapConfig'
 import type { Seleccion } from './seleccion'
 import { posicionDe, type Ubicacion } from '../ubicacion/useUbicacion'
+import type { EstadoMasCercano } from '../analisis/useMasCercano'
 
 export type Visibilidad = Record<CapaId, boolean>
 
@@ -63,6 +65,8 @@ interface MapViewProps {
   onElegir: (codigo: string) => void
   // Ubicación del usuario (tarea 7.1), guardada en App.
   ubicacion: Ubicacion
+  // Resultado del más cercano (tarea 7.3): línea hasta el local.
+  masCercano: EstadoMasCercano
 }
 
 export default function MapView({
@@ -73,6 +77,7 @@ export default function MapView({
   seleccion,
   onElegir,
   ubicacion,
+  masCercano,
 }: MapViewProps) {
   // Capas de la API (tarea 6.3): cada una se pide una vez, completa.
   const zonas = useGeoJson<Zonas>(CAPAS_URL.zonas)
@@ -177,6 +182,12 @@ export default function MapView({
         )}
         {/* La ubicación no es una capa de datos: no está en la leyenda ni se filtra por zona. */}
         {posicion && <CapaUbicacion posicion={posicion} />}
+        {/* Línea del más cercano: solo mientras el resultado siga elegido (elegir
+            otro local o una ubicación nueva la quitan). key: cada búsqueda
+            vuelve a encuadrar, aunque el resultado sea el mismo. */}
+        {masCercano.estado === 'encontrado' && masCercano.establecimiento.properties.codigo === elegido && (
+          <CapaMasCercano key={masCercano.id} desde={masCercano.desde} establecimiento={masCercano.establecimiento} />
+        )}
       </MapContainer>
       <MapLegend visibles={visibles} conteos={conteos} onAlternar={alternar} />
       <LocateButton estado={ubicacion.ubicacion.estado} onUbicar={ubicacion.ubicar} />

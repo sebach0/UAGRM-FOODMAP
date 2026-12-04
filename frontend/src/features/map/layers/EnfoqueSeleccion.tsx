@@ -29,7 +29,8 @@ export default function EnfoqueSeleccion({ seleccion, establecimientos }: Enfoqu
     if (!seleccion || seleccion.n === atendida.current || !establecimientos) return
     const feature = establecimientos.features.find((f) => f.properties.codigo === seleccion.codigo)
     // Al cambiar de zona, el encuadre del predio (EncuadreZona) ya lo muestra.
-    if (seleccion.cambioZona || !feature) {
+    // El resultado del más cercano lo encuadra CapaMasCercano (tarea 7.3).
+    if (seleccion.cambioZona || seleccion.origen === 'analisis' || !feature) {
       atendida.current = seleccion.n
       return
     }

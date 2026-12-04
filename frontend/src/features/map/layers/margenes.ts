@@ -10,7 +10,9 @@ const MARGEN = 24
 // el momento (tarea 6.8): la leyenda puede estar abierta o plegada, la hoja
 // móvil plegada o abierta y los botones de zoom cambian de tamaño en
 // pantallas táctiles.
-export function opcionesDeEncuadre(map: MapaLeaflet): FitBoundsOptions {
+// `extra`: píxeles que se suman a cada lado (p. ej. para que un marcador en el
+// borde no quede cortado, CapaMasCercano).
+export function opcionesDeEncuadre(map: MapaLeaflet, extra = 0): FitBoundsOptions {
   const mapa = map.getContainer().getBoundingClientRect()
   const medida = (selector: string) => document.querySelector(selector)?.getBoundingClientRect()
 
@@ -39,5 +41,8 @@ export function opcionesDeEncuadre(map: MapaLeaflet): FitBoundsOptions {
     abajo = Math.max(abajo, mapa.bottom - hoja.top + MARGEN)
   }
 
-  return { paddingTopLeft: [izquierda, arriba], paddingBottomRight: [derecha, abajo] }
+  return {
+    paddingTopLeft: [izquierda + extra, arriba + extra],
+    paddingBottomRight: [derecha + extra, abajo + extra],
+  }
 }
