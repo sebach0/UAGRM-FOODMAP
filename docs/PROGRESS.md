@@ -1244,6 +1244,42 @@ Ajuste al implementar: la paleta de categorías quedó en `symbology.ts` y no co
 
 ---
 
+## Tarea 6.3 — Consumir API REST ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-54)
+
+1. La API es la **única fuente** de datos (opción a): se borra la copia `frontend/public/data/real/` (cierra ADR-47) y la maqueta del panel. Sin respaldo automático a archivos. En la laptop, sin backend, el mapa no muestra datos.
+2. **Proxy de Vite** para `/api` y `/media`: rutas relativas, un solo origen (sin CORS en desarrollo), funciona desde un celular de la red local y es el esquema del despliegue.
+3. Cada capa se pide una vez, completa; el filtro por zona sigue en el navegador.
+4. La ficha se pide a `/api/establecimientos/{codigo}/` al elegir un local (se cancela si se elige otro); horarios uno por franja (agruparlos es de la 6.7). Los establecimientos se cargan una vez en `App` y los comparten el mapa y el panel.
+5. Cliente común con tiempo límite (15 s) y mensajes en español; tipo de zona `nombre` (antes `nombre_zona`).
+
+- Implementado:
+  - `src/lib/api.ts`: `API_URL` por defecto `/api`; `obtenerJson()` (tiempo límite, cancelación, `ErrorApi` con mensajes "sin conexión con el servidor", "tiempo de espera agotado", "no encontrado", "el servidor respondió con el error N"); `fetchHealth` lo reutiliza (5 s).
+  - `vite.config.ts`: proxy `/api` y `/media` → `API_PROXY_TARGET` (por defecto `http://localhost:8000`), `changeOrigin: false` y 502 si el backend no responde. `docker-compose.yml`: `API_PROXY_TARGET=http://backend:8000` (ya no pasa `VITE_API_URL`). `.env.example`: `VITE_API_URL` comentado (solo para el despliegue) e instrucciones para probar desde un celular.
+  - `useGeoJson.ts` usa `obtenerJson()`; `mapConfig.ts`: `CAPAS_URL` con las rutas de la API; `tipos.ts`: `ZonaProps.nombre` y `EstablecimientoProps.sector`.
+  - `App.tsx` carga los establecimientos y los pasa a `MapView` y `SidePanel`. `ExploreTab`: lista real con estados de carga y error. `features/panel/ficha.ts`: tipos de la ficha y `useFicha()` (estado deducido al renderizar, sin `setState` síncrono en el efecto). `DetailTab`: datos de la ficha, con avisos de carga y error, referencia vacía como "Sin referencia de ubicación".
+  - Eliminados: `features/panel/maqueta.ts` y `public/data/real/` (4 GeoJSON y README). El aviso del panel pasa de "Maqueta de diseño" a "En desarrollo" (fuera de la Ficha).
+  - ADR-54; README, `diseno_interfaz.md` y sección 6 de ARCHITECTURE.
+- Problemas encontrados y corregidos:
+  - El lint (regla `set-state-in-effect`) marcó un `setState` síncrono en el efecto de la ficha; ahora "vacía" y "cargando" se deducen del código elegido.
+  - Revisión del usuario: el encabezado seguía diciendo "Panel con datos ficticios"; se quitó (ya no hay datos ficticios en la interfaz).
+  - Revisión del usuario: con el backend detenido, las capas seguían en "cargando…". Causa medida: el DNS de Docker tarda **3,3 s** en responder que `backend` no existe (reenvía al DNS del equipo; `dns.lookup` → `ENOTFOUND` en 3338 ms) y Node resuelve de a pocas consultas a la vez: las 10 peticiones iniciales (React monta dos veces en desarrollo) fallaban entre 3,3 y **16,5 s**, más que el límite de 15 s. Corrección en `vite.config.ts`: agente HTTP con `lookup` que comparte la resolución entre consultas simultáneas y recuerda un fallo durante 5 s. Resultado: las 10 fallan con 502 en **3,3 s** y las siguientes en 10 ms; con el backend arrancado, todas responden 200.
+- Probado:
+  - `tsc -b`, `npm run lint` (0 avisos, 0 errores) y `npm run build` sin errores.
+  - Proxy (con `curl` a `localhost:5173`): `/api/health/`, `/zonas/` (5,0 KB), `/senderos/` (153 KB), `/superficies/`, `/establecimientos/` (13; MOD-001 con `nombre: null`) y `/establecimientos/MOD-006/` → 200 JSON; `/establecimientos/XXX-999/` → 404; `/data/real/zonas.geojson` ya no existe (Vite devuelve la página principal).
+  - Backend detenido: el proxy responde **502** (log de Vite: `getaddrinfo ENOTFOUND backend`); al arrancarlo, 200.
+  - Revisión del usuario en el navegador (capturas):
+    - Explorar: 13 resultados; MOD-001 como "Sin nombre visible". Leyenda con la zona Módulos: 11 establecimientos, 11 superficies, 222 senderos y 3 zonas.
+    - Ficha de MOD-002 (Chicken Salsa Express): referencia, zona y sector, horarios de lunes a sábado (11:00–23:00), "No se registraron precios", 186,5 m² con confianza alta y "Pendiente de validar".
+    - Backend detenido (tras la corrección del DNS): indicador "API sin conexión", leyenda con "(no disponible)" en las 4 capas, aviso rojo "No se pudo cargar: Establecimientos (sin conexión con el servidor); …" y lista "No se pudieron cargar los establecimientos: sin conexión con el servidor."
+    - Backend arrancado de nuevo: "API conectada · PostGIS 3.4.3", capas y lista completas, sin el aviso de datos ficticios.
+- Aprobación del usuario: plan y decisiones 1–5 aprobados (opción a en la 1). Commit y push a `origin/main` autorizados.
+
+---
+
 ## Tarea 6.5 — Implementar selector de zonas ✅
 
 **Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (el frontend corre sin Docker).

@@ -2,9 +2,11 @@ import type { ReactNode } from 'react'
 import { CategoryMarker } from '../map/CategoryIcon'
 import { ZONAS } from '../map/mapConfig'
 import { estiloDeCategoria } from '../map/symbology'
-import type { EstablecimientoMaqueta } from './maqueta'
+import { useFicha } from './ficha'
 
-// Pestaña "Ficha" (diseño de la tarea 6.1; contenido real en la tarea 6.7).
+// Pestaña "Ficha" (diseño de la tarea 6.1). Desde la tarea 6.3 los datos vienen
+// de GET /api/establecimientos/{codigo}/; la 6.7 agrega las fotos, agrupa los
+// horarios y suma los demás atributos.
 
 const formatoM2 = new Intl.NumberFormat('es-BO', { maximumFractionDigits: 1 })
 const formatoBs = new Intl.NumberFormat('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -28,22 +30,33 @@ function SinDato({ children }: { children: ReactNode }) {
   return <p className="text-sm text-stone-500 italic">{children}</p>
 }
 
-interface DetailTabProps {
-  establecimiento: EstablecimientoMaqueta | null
+function Aviso({ children, error = false }: { children: ReactNode; error?: boolean }) {
+  return (
+    <p role={error ? 'alert' : 'status'} className={`py-8 text-center text-sm ${error ? 'text-red-800' : 'text-stone-500'}`}>
+      {children}
+    </p>
+  )
 }
 
-export default function DetailTab({ establecimiento: e }: DetailTabProps) {
-  if (!e) {
-    return (
-      <p className="py-8 text-center text-sm text-stone-500">
-        Elige un establecimiento en la lista o en el mapa para ver su ficha.
-      </p>
-    )
+interface DetailTabProps {
+  codigo: string | null
+}
+
+export default function DetailTab({ codigo }: DetailTabProps) {
+  const carga = useFicha(codigo)
+
+  if (carga.estado === 'vacia') {
+    return <Aviso>Elige un establecimiento en la lista o en el mapa para ver su ficha.</Aviso>
+  }
+  if (carga.estado === 'cargando') return <Aviso>Cargando la ficha de {codigo}…</Aviso>
+  if (carga.estado === 'error') {
+    return <Aviso error>No se pudo cargar la ficha de {codigo}: {carga.mensaje}.</Aviso>
   }
 
+  const e = carga.ficha.properties
   const categoria = estiloDeCategoria(e.categoria)
   const zona = ZONAS.find((z) => z.codigo === e.zona)
-  const estado = ESTADOS[e.estado]
+  const estado = ESTADOS[e.estado_validacion]
 
   return (
     <article className="space-y-5">
@@ -65,7 +78,11 @@ export default function DetailTab({ establecimiento: e }: DetailTabProps) {
       </div>
 
       <Seccion titulo="Ubicación">
-        <p className="text-sm text-stone-800">{e.referencia}</p>
+        {e.referencia_ubicacion ? (
+          <p className="text-sm text-stone-800">{e.referencia_ubicacion}</p>
+        ) : (
+          <SinDato>Sin referencia de ubicación.</SinDato>
+        )}
         <p className="text-sm text-stone-600">
           {zona?.nombre} · sector {e.sector}
         </p>
@@ -78,10 +95,15 @@ export default function DetailTab({ establecimiento: e }: DetailTabProps) {
         {e.horarios.length ? (
           <table className="w-full text-sm">
             <tbody>
+              {/* Una fila por franja, en el orden de la API (lunes → domingo). */}
               {e.horarios.map((h) => (
-                <tr key={h.dias} className="border-b border-stone-100 last:border-0">
-                  <th scope="row" className="py-1 pr-2 text-left font-normal text-stone-600">{h.dias}</th>
-                  <td className="py-1 text-right text-stone-900 tabular-nums">{h.horas}</td>
+                <tr key={`${h.dia}-${h.hora_apertura}`} className="border-b border-stone-100 last:border-0">
+                  <th scope="row" className="py-1 pr-2 text-left font-normal text-stone-600 first-letter:uppercase">
+                    {h.dia_nombre}
+                  </th>
+                  <td className="py-1 text-right text-stone-900 tabular-nums">
+                    {h.hora_apertura}–{h.hora_cierre}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -97,10 +119,10 @@ export default function DetailTab({ establecimiento: e }: DetailTabProps) {
             {e.precios.map((p) => (
               <li key={p.producto} className="flex justify-between gap-2">
                 <span className="text-stone-800">{p.producto}</span>
-                <span className="text-stone-900 tabular-nums">Bs {formatoBs.format(p.precioBs)}</span>
+                <span className="text-stone-900 tabular-nums">Bs {formatoBs.format(p.precio_bs)}</span>
               </li>
             ))}
-            <li className="mt-1 text-xs text-stone-500">Consultado el {e.precios[0].fecha}. Pueden cambiar.</li>
+            <li className="mt-1 text-xs text-stone-500">Consultado el {e.precios[0].fecha_consulta}. Pueden cambiar.</li>
           </ul>
         ) : (
           <SinDato>No se registraron precios.</SinDato>
@@ -108,11 +130,12 @@ export default function DetailTab({ establecimiento: e }: DetailTabProps) {
       </Seccion>
 
       <Seccion titulo="Superficie">
-        {e.superficieM2 !== null ? (
+        {e.superficie_m2 !== null ? (
           <p className="text-sm text-stone-800">
-            <span className="font-medium tabular-nums">{formatoM2.format(e.superficieM2)} m²</span>
+            <span className="font-medium tabular-nums">{formatoM2.format(e.superficie_m2)} m²</span>
             <span className="text-stone-500">
-              {' '}· contorno {e.confianza === 'alta' ? 'visible en la imagen' : 'estimado'} (confianza {e.confianza})
+              {' '}· contorno {e.superficie_confianza === 'alta' ? 'visible en la imagen' : 'estimado'} (confianza{' '}
+              {e.superficie_confianza})
             </span>
           </p>
         ) : (

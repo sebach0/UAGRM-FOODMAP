@@ -2,17 +2,21 @@ import { useState } from 'react'
 import { CategoryMarker } from '../map/CategoryIcon'
 import { CATEGORIAS, type CategoriaCodigo, estiloDeCategoria } from '../map/symbology'
 import { ZONAS } from '../map/mapConfig'
-import { ESTABLECIMIENTOS_MAQUETA, type EstablecimientoMaqueta } from './maqueta'
+import type { Establecimientos } from '../map/layers/tipos'
+import type { EstadoCapa } from '../map/layers/useGeoJson'
 
 // Pestaña "Explorar" (diseño de la tarea 6.1): buscador, filtros por categoría
-// y lista de resultados. Buscar y filtrar se implementan en la tarea 6.6; en
-// la maqueta los botones cambian de aspecto pero la lista no se filtra.
+// y lista de resultados. Desde la tarea 6.3 la lista son los establecimientos de
+// la API (los mismos que dibuja el mapa, cargados una vez en App). Buscar y
+// filtrar se implementan en la tarea 6.6: hasta entonces los botones cambian de
+// aspecto pero la lista no se filtra.
 
 interface ExploreTabProps {
-  onSelect: (establecimiento: EstablecimientoMaqueta) => void
+  establecimientos: EstadoCapa<Establecimientos>
+  onSelect: (codigo: string) => void
 }
 
-export default function ExploreTab({ onSelect }: ExploreTabProps) {
+export default function ExploreTab({ establecimientos, onSelect }: ExploreTabProps) {
   const [activas, setActivas] = useState<Set<CategoriaCodigo>>(() => new Set(CATEGORIAS.map((c) => c.codigo)))
 
   const alternar = (codigo: CategoriaCodigo) =>
@@ -62,30 +66,40 @@ export default function ExploreTab({ onSelect }: ExploreTabProps) {
 
       <section aria-labelledby="resultados-titulo">
         <h2 id="resultados-titulo" className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">
-          {ESTABLECIMIENTOS_MAQUETA.length} resultados
+          {establecimientos.estado === 'lista' ? `${establecimientos.datos.features.length} resultados` : 'Resultados'}
         </h2>
-        <ul className="divide-y divide-stone-200 rounded-lg border border-stone-200">
-          {ESTABLECIMIENTOS_MAQUETA.map((e) => (
-            <li key={e.id}>
-              <button
-                type="button"
-                onClick={() => onSelect(e)}
-                className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-stone-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700"
-              >
-                <CategoryMarker codigo={e.categoria} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-stone-900">
-                    {e.nombre ?? <em className="font-normal text-stone-500">Sin nombre visible</em>}
+        {establecimientos.estado === 'cargando' && (
+          <p role="status" className="text-sm text-stone-500">Cargando establecimientos…</p>
+        )}
+        {establecimientos.estado === 'error' && (
+          <p role="alert" className="text-sm text-red-800">
+            No se pudieron cargar los establecimientos: {establecimientos.mensaje}.
+          </p>
+        )}
+        {establecimientos.estado === 'lista' && (
+          <ul className="divide-y divide-stone-200 rounded-lg border border-stone-200">
+            {establecimientos.datos.features.map(({ properties: e }) => (
+              <li key={e.codigo}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(e.codigo)}
+                  className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-stone-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700"
+                >
+                  <CategoryMarker codigo={e.categoria} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-stone-900">
+                      {e.nombre ?? <em className="font-normal text-stone-500">Sin nombre visible</em>}
+                    </span>
+                    <span className="block truncate text-xs text-stone-500">
+                      {estiloDeCategoria(e.categoria).nombre} · {ZONAS.find((z) => z.codigo === e.zona)?.nombreCorto}
+                    </span>
                   </span>
-                  <span className="block truncate text-xs text-stone-500">
-                    {estiloDeCategoria(e.categoria).nombre} · {ZONAS.find((z) => z.codigo === e.zona)?.nombreCorto}
-                  </span>
-                </span>
-                <span className="text-xs text-stone-500" title="Distancia desde tu ubicación (tarea 7.2)">— m</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+                  <span className="text-xs text-stone-500" title="Distancia desde tu ubicación (tarea 7.2)">— m</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   )

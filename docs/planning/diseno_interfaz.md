@@ -178,7 +178,7 @@ App
     └── LocateButton
 ```
 
-Los datos de la maqueta están en `features/panel/maqueta.ts` y desaparecen en la tarea 6.3.
+Los datos ficticios de la maqueta (`features/panel/maqueta.ts`) se eliminaron en la tarea 6.3: desde entonces la lista de Explorar y la Ficha se cargan desde la API (`/api/establecimientos/` y `/api/establecimientos/{codigo}/`).
 
 ## 10. Fuera de este diseño
 

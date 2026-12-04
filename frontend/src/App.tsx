@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import AppHeader from './features/layout/AppHeader'
-import { ZONA_INICIAL, type ZonaSeleccion } from './features/map/mapConfig'
+import type { Establecimientos } from './features/map/layers/tipos'
+import { useGeoJson } from './features/map/layers/useGeoJson'
+import { CAPAS_URL, ZONA_INICIAL, type ZonaSeleccion } from './features/map/mapConfig'
 import MapView from './features/map/MapView'
 import SidePanel from './features/panel/SidePanel'
 
@@ -10,6 +12,9 @@ function App() {
   const [zona, setZona] = useState<ZonaSeleccion>(ZONA_INICIAL)
   // Panel lateral visible en pantallas anchas (en móvil es la hoja inferior).
   const [panelVisible, setPanelVisible] = useState(true)
+  // Establecimientos de la API (tarea 6.3): se piden una vez aquí porque los usan
+  // el mapa (marcadores) y el panel (lista de Explorar).
+  const establecimientos = useGeoJson<Establecimientos>(CAPAS_URL.establecimientos)
 
   return (
     <div className="flex h-svh flex-col">
@@ -21,10 +26,10 @@ function App() {
       />
       {/* relative: en móvil el panel se superpone al mapa desde abajo. */}
       <div className="relative flex min-h-0 flex-1">
-        <SidePanel visibleEscritorio={panelVisible} />
+        <SidePanel visibleEscritorio={panelVisible} establecimientos={establecimientos} />
         {/* Leaflet necesita una altura explícita: el mapa ocupa el resto del espacio. */}
         <main className="min-w-0 flex-1">
-          <MapView zona={zona} />
+          <MapView zona={zona} establecimientosTodos={establecimientos} />
         </main>
       </div>
     </div>

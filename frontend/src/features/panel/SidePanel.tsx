@@ -2,7 +2,8 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import AnalysisTab from './AnalysisTab'
 import DetailTab from './DetailTab'
 import ExploreTab from './ExploreTab'
-import type { EstablecimientoMaqueta } from './maqueta'
+import type { Establecimientos } from '../map/layers/tipos'
+import type { EstadoCapa } from '../map/layers/useGeoJson'
 
 // Panel de la aplicación (diseño de la tarea 6.1).
 // - Escritorio (≥ 768 px): columna fija a la izquierda del mapa, que se puede
@@ -20,9 +21,15 @@ const PESTANAS: { id: Pestana; texto: string }[] = [
   { id: 'analisis', texto: 'Análisis' },
 ]
 
-export default function SidePanel({ visibleEscritorio }: { visibleEscritorio: boolean }) {
+interface SidePanelProps {
+  visibleEscritorio: boolean
+  establecimientos: EstadoCapa<Establecimientos>
+}
+
+export default function SidePanel({ visibleEscritorio, establecimientos }: SidePanelProps) {
   const [pestana, setPestana] = useState<Pestana>('explorar')
-  const [seleccionado, setSeleccionado] = useState<EstablecimientoMaqueta | null>(null)
+  // Código del establecimiento elegido; la ficha se pide a la API (DetailTab).
+  const [seleccionado, setSeleccionado] = useState<string | null>(null)
   const [abiertoMovil, setAbiertoMovil] = useState(false)
   const botones = useRef<(HTMLButtonElement | null)[]>([])
 
@@ -35,8 +42,8 @@ export default function SidePanel({ visibleEscritorio }: { visibleEscritorio: bo
     return () => document.removeEventListener('keydown', alPresionar)
   }, [abiertoMovil])
 
-  const seleccionar = (e: EstablecimientoMaqueta) => {
-    setSeleccionado(e)
+  const seleccionar = (codigo: string) => {
+    setSeleccionado(codigo)
     setPestana('ficha')
   }
 
@@ -105,12 +112,13 @@ export default function SidePanel({ visibleEscritorio }: { visibleEscritorio: bo
           aria-labelledby={`tab-${pestana}`}
           className="min-h-0 flex-1 overflow-y-auto p-4"
         >
-          <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
-            Maqueta de diseño (tarea 6.1): el contenido es ficticio y la búsqueda, los filtros y el análisis se activan
-            en las tareas 6.5 a 7.5.
-          </p>
-          {pestana === 'explorar' && <ExploreTab onSelect={seleccionar} />}
-          {pestana === 'ficha' && <DetailTab establecimiento={seleccionado} />}
+          {pestana !== 'ficha' && (
+            <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              En desarrollo: la búsqueda y los filtros se activan en la tarea 6.6 y el análisis en la fase 7.
+            </p>
+          )}
+          {pestana === 'explorar' && <ExploreTab establecimientos={establecimientos} onSelect={seleccionar} />}
+          {pestana === 'ficha' && <DetailTab codigo={seleccionado} />}
           {pestana === 'analisis' && <AnalysisTab />}
         </div>
       </div>

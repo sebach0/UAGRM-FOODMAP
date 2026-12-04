@@ -50,11 +50,12 @@ export const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 export const OSM_MAX_ZOOM = 19
 
-// Capas reales: copia temporal de gis/geojson/ en frontend/public/data/real/
-// (tarea 6.2, ADR-47). Desde la tarea 6.3 se cargan desde la API REST.
+// Capas reales desde la API REST (tarea 6.3, ADR-54): rutas relativas a
+// API_URL (src/lib/api.ts). Cada una se pide una sola vez, completa; el filtro
+// por zona se aplica en el navegador (MapView).
 export const CAPAS_URL = {
-  zonas: '/data/real/zonas.geojson',
-  senderos: '/data/real/senderos.geojson',
-  superficies: '/data/real/superficies.geojson',
-  establecimientos: '/data/real/establecimientos.geojson',
+  zonas: '/zonas/',
+  senderos: '/senderos/',
+  superficies: '/superficies/',
+  establecimientos: '/establecimientos/',
 } as const

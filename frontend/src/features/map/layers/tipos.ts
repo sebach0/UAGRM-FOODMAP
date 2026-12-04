@@ -2,12 +2,13 @@ import type { FeatureCollection, LineString, MultiPolygon, Point } from 'geojson
 import type { ZonaCodigo } from '../mapConfig'
 import type { CategoriaCodigo } from '../symbology'
 
-// Atributos de las capas de gis/geojson/ (ver gis/geojson/README.md). Solo se
-// declaran los que usa el mapa; el resto llega igual, pero no se lee.
+// Atributos de las capas que entrega la API (tarea 6.3; contrato probado en
+// backend/apps/establishments/test_contrato.py). Solo se declaran los que usa la
+// interfaz; el resto llega igual, pero no se lee. Un nombre desconocido llega null.
 
 export interface ZonaProps {
   zona: ZonaCodigo
-  nombre_zona: string
+  nombre: string
 }
 
 export interface SenderoProps {
@@ -26,6 +27,7 @@ export interface EstablecimientoProps {
   nombre: string | null
   categoria: CategoriaCodigo
   zona: ZonaCodigo
+  sector: string
 }
 
 export type Zonas = FeatureCollection<MultiPolygon, ZonaProps>

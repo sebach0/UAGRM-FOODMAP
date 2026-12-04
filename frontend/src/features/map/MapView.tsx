@@ -35,11 +35,17 @@ function filtrarCapa<T extends FeatureCollection>(capa: EstadoCapa<T>, incluir: 
 // Establecimiento (tarea 5.1).
 const zonaDeCodigo = (codigo: unknown) => String(codigo).slice(0, 3)
 
-export default function MapView({ zona }: { zona: ZonaSeleccion }) {
+interface MapViewProps {
+  zona: ZonaSeleccion
+  // Se cargan en App porque también los usa el panel (tarea 6.3).
+  establecimientosTodos: EstadoCapa<Establecimientos>
+}
+
+export default function MapView({ zona, establecimientosTodos }: MapViewProps) {
+  // Capas de la API (tarea 6.3): cada una se pide una vez, completa.
   const zonas = useGeoJson<Zonas>(CAPAS_URL.zonas)
   const senderosTodos = useGeoJson<Senderos>(CAPAS_URL.senderos)
   const superficiesTodas = useGeoJson<Superficies>(CAPAS_URL.superficies)
-  const establecimientosTodos = useGeoJson<Establecimientos>(CAPAS_URL.establecimientos)
 
   // Capas filtradas por la zona elegida. Las zonas no se filtran: los tres
   // contornos dan contexto y la elegida se resalta (CapaZonas).

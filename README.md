@@ -57,7 +57,7 @@ npm run build      # verificación de tipos + build de producción en frontend/d
 npm run lint       # análisis estático con oxlint
 ```
 
-> Hasta la tarea 6.3, el mapa dibuja una **copia temporal** de las capas finales de `gis/geojson/` (`frontend/public/data/real/`, ADR-47). El panel lateral todavía muestra contenido **ficticio** de la maqueta de diseño (tarea 6.1).
+> Desde la tarea 6.3 el mapa y el panel cargan los datos **desde la API**: el frontend pide `/api/...` a su propio origen y el servidor de Vite lo reenvía al backend (proxy en `vite.config.ts`; destino `API_PROXY_TARGET`, por defecto `http://localhost:8000`). **Sin el backend en marcha el mapa no muestra datos** (en la laptop, sin Docker, solo se puede compilar y revisar el código; ADR-54). Para probar desde un celular de la red local: agregar la IP de la PC a `DJANGO_ALLOWED_HOSTS` en `.env` y abrir `http://<IP>:5173`.
 
 ### Backend (Django + GeoDjango)
 
