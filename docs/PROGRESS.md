@@ -1371,6 +1371,39 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 
 ---
 
+## Tarea 6.6 — Implementar buscador y filtros ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-56)
+
+1. Filtrar en el servidor con los parámetros de la API de la 5.6 (`zona`, `categoria`, `q` con `unaccent`).
+2. Pausa de 300 ms al escribir, cancelación de la petición anterior y resultados anteriores visibles mientras llega la nueva.
+3. Los filtros se aplican también a los marcadores y superficies del mapa; zonas y senderos no cambian.
+4. Sin categorías activas no se pide nada; el elegido fuera del filtro conserva su ficha pero su marcador se oculta; texto vacío equivale a no buscar.
+5. Fuera de alcance: filtros en la URL y "abierto ahora".
+
+- Implementado:
+  - `features/busqueda/useBusqueda.ts` (nuevo): arma la ruta con `conParametros()` (nuevo en `lib/api.ts`; omite vacíos y codifica con `URLSearchParams`), espera 300 ms sobre el texto (actualización dentro del temporizador, sin `setState` síncrono en el efecto), cancela con `AbortController`, reutiliza la lista completa cuando no hay parámetros y devuelve `resultados`, `buscando` y `sinCategorias`.
+  - `App.tsx`: estado del texto y de las categorías, `alternarCategoria`, `limpiarFiltros` y la búsqueda, que pasan al panel y al mapa.
+  - `ExploreTab.tsx`: buscador y botones controlados; contador con `role="status"` ("N resultados · buscando…"); lista atenuada y `aria-busy` mientras busca; estado vacío con **Limpiar filtros** y **Buscar en todas las zonas**; ayuda "No distingue tildes ni mayúsculas".
+  - `MapView.tsx`: marcadores desde los resultados; superficies solo de los resultados; aviso del mapa que distingue "No hay establecimientos relevados en …" de "Ningún establecimiento coincide con la búsqueda y los filtros."
+  - `SidePanel.tsx`: el aviso "En desarrollo" queda solo en Análisis.
+  - ADR-56; `diseno_interfaz.md`.
+- Probado:
+  - `tsc -b`, `npm run lint` (0 avisos, 0 errores) y `npm run build` sin errores.
+  - Consultas que arma la interfaz, a través del proxy: `?zona=MOD` → 11; `&q=gabrieleno` → MOD-006; `&q=CAFE` → MOD-008; `&q=busch` → MOD-001 a 005 (por la referencia); `?categoria=cafeteria%2Ccomedor%2Ckiosco&zona=MOD` (sin restaurantes) → 7; `?zona=VAL` → 2; `?zona=CAM` → 0.
+  - Revisión del usuario en el navegador (capturas):
+    - Texto "ga" con Módulos: 1 resultado, Comedor Gabrieleño (comprobado en la base: es el único con "ga" en el nombre o la referencia).
+    - "Restaurante" desactivado: 7 resultados, solo comedores y cafeterías; la fila elegida sigue marcada.
+    - Campo: 0 resultados y lista vacía en el mapa.
+  - Problema encontrado en la revisión y corregido: en Campo con "Restaurante" desactivado, el mensaje decía "Ningún establecimiento coincide con la búsqueda y los filtros", aunque la causa es que la zona no tiene locales relevados. `useBusqueda` devuelve ahora `relevadosEnZona` (lo usan la lista y el aviso del mapa, sin duplicar el cálculo): con 0 se muestra "No hay establecimientos relevados en …" y solo el botón "Buscar en todas las zonas". `tsc`, lint y build sin errores tras la corrección.
+  - Tras la corrección (captura): Campo con "Restaurante" desactivado muestra "No hay establecimientos relevados en Campo Universitario." y solo el botón "Buscar en todas las zonas". El efecto de ese botón (cambiar el selector a "Todas") no se confirmó por separado.
+  - Pestaña Red: al escribir "comedor" de corrido sale una sola petición (confirmado por el usuario).
+- Aprobación del usuario: plan y decisiones 1–5 aprobados. Commit y push a `origin/main` autorizados.
+
+---
+
 ## Tarea 6.8 — Adaptar interfaz a dispositivos móviles ✅
 
 **Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (el frontend corre sin Docker).

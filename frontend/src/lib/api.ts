@@ -52,6 +52,17 @@ export async function obtenerJson<T>(ruta: string, signal?: AbortSignal, tiempoM
   }
 }
 
+// Agrega parámetros de consulta a una ruta, omitiendo los vacíos (tarea 6.6).
+// URLSearchParams codifica los caracteres especiales (tildes, espacios, "&").
+export function conParametros(ruta: string, parametros: Record<string, string | undefined>): string {
+  const consulta = new URLSearchParams()
+  for (const [clave, valor] of Object.entries(parametros)) {
+    if (valor) consulta.set(clave, valor)
+  }
+  const texto = consulta.toString()
+  return texto ? `${ruta}?${texto}` : ruta
+}
+
 // Texto para mostrar a partir de cualquier error capturado.
 export function mensajeDeError(err: unknown): string {
   return err instanceof Error ? err.message : String(err)

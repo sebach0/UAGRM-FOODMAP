@@ -125,6 +125,8 @@ La leyenda también es el **control de capas**: cada grupo tiene su casilla para
 
 **Reparto entre tareas** (decidido en la 6.2): la **6.2** dibuja las 4 capas con esta simbología a partir de una copia local de `gis/geojson/` y conecta la leyenda; la **6.4**, después de la API (6.3), agrega la interacción: tooltip, clic en un marcador que abre la ficha y resaltado del elegido. Se usa una sola caja en vez de la leyenda y el control de capas de Leaflet por separado, para ocupar menos espacio en móvil.
 
+**Búsqueda y filtros (tarea 6.6):** el texto busca en el nombre y la referencia sin distinguir tildes ni mayúsculas; los botones de categoría se combinan con O; texto, categorías y la zona del encabezado se combinan con Y. La API filtra (`/api/establecimientos/?zona=&categoria=&q=`), con una pausa de 300 ms al escribir. El contador "N resultados" se anuncia (`role="status"`). Sin resultados: "Ningún establecimiento coincide…" con **Limpiar filtros** y **Buscar en todas las zonas**; sin categorías activas: "Activa al menos una categoría". Los marcadores y superficies del mapa muestran solo los resultados.
+
 **Interacción del mapa (tarea 6.4):**
 
 | Capa | Tooltip (cursor, foco o toque) | Clic o toque |

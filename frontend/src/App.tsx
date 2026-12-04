@@ -1,10 +1,14 @@
 import { useState } from 'react'
+import { useBusqueda } from './features/busqueda/useBusqueda'
 import AppHeader from './features/layout/AppHeader'
 import type { Establecimientos } from './features/map/layers/tipos'
 import { useGeoJson } from './features/map/layers/useGeoJson'
 import { CAPAS_URL, ZONA_INICIAL, type ZonaSeleccion } from './features/map/mapConfig'
 import MapView from './features/map/MapView'
 import type { Seleccion } from './features/map/seleccion'
+import { CATEGORIAS, type CategoriaCodigo } from './features/map/symbology'
+
+const TODAS_LAS_CATEGORIAS = () => new Set(CATEGORIAS.map((c) => c.codigo))
 import SidePanel from './features/panel/SidePanel'
 
 // Estructura de la aplicación (diseño de la tarea 6.1, docs/planning/diseno_interfaz.md).
@@ -16,6 +20,23 @@ function App() {
   // Establecimientos de la API (tarea 6.3): se piden una vez aquí porque los usan
   // el mapa (marcadores) y el panel (lista de Explorar).
   const establecimientos = useGeoJson<Establecimientos>(CAPAS_URL.establecimientos)
+  // Búsqueda y filtros (tarea 6.6): los controles están en el panel y los
+  // resultados se ven en la lista y en el mapa.
+  const [texto, setTexto] = useState('')
+  const [categorias, setCategorias] = useState<ReadonlySet<CategoriaCodigo>>(TODAS_LAS_CATEGORIAS)
+  const busqueda = useBusqueda({ zona, texto, categorias }, establecimientos)
+  const alternarCategoria = (codigo: CategoriaCodigo) =>
+    setCategorias((anteriores) => {
+      const nuevas = new Set(anteriores)
+      if (nuevas.has(codigo)) nuevas.delete(codigo)
+      else nuevas.add(codigo)
+      return nuevas
+    })
+  const limpiarFiltros = () => {
+    setTexto('')
+    setCategorias(TODAS_LAS_CATEGORIAS())
+  }
+
   // Establecimiento elegido, compartido por el mapa y el panel (tarea 6.4).
   const [seleccion, setSeleccion] = useState<Seleccion | null>(null)
 
@@ -46,7 +67,12 @@ function App() {
       <div className="relative flex min-h-0 flex-1">
         <SidePanel
           visibleEscritorio={panelVisible}
-          establecimientos={establecimientos}
+          busqueda={busqueda}
+          filtros={{ zona, texto, categorias }}
+          onTexto={setTexto}
+          onAlternarCategoria={alternarCategoria}
+          onLimpiarFiltros={limpiarFiltros}
+          onTodasLasZonas={() => setZona('TODAS')}
           seleccion={seleccion}
           onElegir={(codigo) => elegir(codigo, 'lista')}
         />
@@ -55,6 +81,8 @@ function App() {
           <MapView
             zona={zona}
             establecimientosTodos={establecimientos}
+            resultados={busqueda.resultados}
+            relevadosEnZona={busqueda.relevadosEnZona}
             seleccion={seleccion}
             onElegir={(codigo) => elegir(codigo, 'mapa')}
           />

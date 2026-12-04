@@ -75,7 +75,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 6.3 Consumir API REST | ✅ 🐳 | Datos cargados desde el backend: las 4 capas, la lista de Explorar y la ficha, a través del proxy de Vite; sin copia local ni maqueta; error claro en ~3 s con el backend detenido. Revisado en el navegador. |
 | 6.4 Visualizar puntos, líneas y polígonos | ✅ 🐳 | Las tres geometrías desde la API, con interacción: tooltip, clic que abre la ficha y resaltado (la simbología se adelantó en la 6.2). |
 | 6.5 Implementar selector de zonas | ✅ | Cambio de predio centra y filtra el mapa (el filtro de la lista del panel es de la 6.6). |
-| 6.6 Implementar buscador y filtros | ⏳ | Búsqueda y filtros por categoría y zona. |
+| 6.6 Implementar buscador y filtros | ✅ 🐳 | Búsqueda y filtros por categoría y zona. |
 | 6.7 Mostrar información y fotografías | ⏳ | Ficha con atributos, horarios, precios y fotos. |
 | 6.8 Adaptar interfaz a dispositivos móviles | ✅ | Interfaz usable en móvil vertical y horizontal: controles táctiles ≥ 44 px, sin desplazamiento horizontal, predio encuadrado sin controles encima, zonas seguras. |
 

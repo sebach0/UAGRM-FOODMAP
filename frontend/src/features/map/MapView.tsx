@@ -38,14 +38,19 @@ const zonaDeCodigo = (codigo: unknown) => String(codigo).slice(0, 3)
 
 interface MapViewProps {
   zona: ZonaSeleccion
-  // Se cargan en App porque también los usa el panel (tarea 6.3).
+  // Todos los establecimientos (tarea 6.3): nombre y categoría de cada superficie.
   establecimientosTodos: EstadoCapa<Establecimientos>
+  // Resultados de la búsqueda y los filtros (tarea 6.6): los marcadores y las
+  // superficies del mapa son los mismos que la lista del panel.
+  resultados: EstadoCapa<Establecimientos>
+  // Locales relevados en la zona, sin otros filtros (useBusqueda).
+  relevadosEnZona: number | null
   // Establecimiento elegido y cómo elegir otro desde el mapa (tarea 6.4).
   seleccion: Seleccion | null
   onElegir: (codigo: string) => void
 }
 
-export default function MapView({ zona, establecimientosTodos, seleccion, onElegir }: MapViewProps) {
+export default function MapView({ zona, establecimientosTodos, resultados, relevadosEnZona, seleccion, onElegir }: MapViewProps) {
   // Capas de la API (tarea 6.3): cada una se pide una vez, completa.
   const zonas = useGeoJson<Zonas>(CAPAS_URL.zonas)
   const senderosTodos = useGeoJson<Senderos>(CAPAS_URL.senderos)
@@ -53,14 +58,22 @@ export default function MapView({ zona, establecimientosTodos, seleccion, onEleg
 
   // Capas filtradas por la zona elegida. Las zonas no se filtran: los tres
   // contornos dan contexto y la elegida se resalta (CapaZonas).
+  // Establecimientos y superficies siguen además la búsqueda (tarea 6.6). Los
+  // resultados ya vienen filtrados por zona desde la API; se vuelve a filtrar
+  // aquí para que, mientras llega la respuesta de una zona nueva, no se vean los
+  // de la anterior.
   const { senderos, superficies, establecimientos } = useMemo(() => {
     const todas = zona === 'TODAS'
+    const codigos = resultados.estado === 'lista' ? new Set(resultados.datos.features.map((f) => f.properties.codigo)) : null
     return {
       senderos: filtrarCapa(senderosTodos, (f) => todas || f.properties?.zona === zona),
-      superficies: filtrarCapa(superficiesTodas, (f) => todas || zonaDeCodigo(f.properties?.codigo) === zona),
-      establecimientos: filtrarCapa(establecimientosTodos, (f) => todas || f.properties?.zona === zona),
+      superficies: filtrarCapa(
+        superficiesTodas,
+        (f) => (todas || zonaDeCodigo(f.properties?.codigo) === zona) && (!codigos || codigos.has(f.properties?.codigo)),
+      ),
+      establecimientos: filtrarCapa(resultados, (f) => todas || f.properties?.zona === zona),
     }
-  }, [zona, senderosTodos, superficiesTodas, establecimientosTodos])
+  }, [zona, senderosTodos, superficiesTodas, resultados])
   const [visibles, setVisibles] = useState<Visibilidad>(TODAS_VISIBLES)
 
   // Categoría y nombre de cada establecimiento por código, para el color y el
@@ -90,12 +103,15 @@ export default function MapView({ zona, establecimientosTodos, seleccion, onEleg
 
   const alternar = (id: CapaId) => setVisibles((v) => ({ ...v, [id]: !v[id] }))
 
-  // Zona sin establecimientos relevados (hoy, el Campo Universitario): se
-  // avisa para que el mapa vacío no parezca un error.
-  const sinEstablecimientos =
-    zona !== 'TODAS' && visibles.establecimientos && conteos.establecimientos === 0
-      ? ZONAS.find((z) => z.codigo === zona)?.nombre
-      : null
+  // Mapa sin marcadores: se avisa para que no parezca un error. Si la zona no
+  // tiene locales relevados (hoy, el Campo Universitario) se dice eso; si los
+  // tiene pero la búsqueda no deja ninguno, se dice eso otro (tarea 6.6).
+  const avisoSinMarcadores =
+    !visibles.establecimientos || conteos.establecimientos !== 0 || relevadosEnZona === null
+      ? null
+      : relevadosEnZona === 0
+        ? `No hay establecimientos relevados en ${ZONAS.find((z) => z.codigo === zona)?.nombre}.`
+        : 'Ningún establecimiento coincide con la búsqueda y los filtros.'
 
   return (
     <div className="relative h-full w-full">
@@ -139,10 +155,8 @@ export default function MapView({ zona, establecimientosTodos, seleccion, onEleg
           </div>
         )}
         <div role="status" aria-live="polite">
-          {sinEstablecimientos && (
-            <p className="rounded bg-white/95 px-4 py-2 text-sm text-stone-700 shadow">
-              No hay establecimientos relevados en {sinEstablecimientos}.
-            </p>
+          {avisoSinMarcadores && (
+            <p className="rounded bg-white/95 px-4 py-2 text-sm text-stone-700 shadow">{avisoSinMarcadores}</p>
           )}
         </div>
       </div>
