@@ -2,11 +2,15 @@ import type { Busqueda, Filtros } from '../busqueda/useBusqueda'
 import { CategoryMarker } from '../map/CategoryIcon'
 import { ZONAS } from '../map/mapConfig'
 import { CATEGORIAS, type CategoriaCodigo, estiloDeCategoria } from '../map/symbology'
+import type { EstadoDistancias } from '../ubicacion/useDistancias'
+import { distancia } from '../../lib/formato'
 
 // Pestaña "Explorar" (diseño de la tarea 6.1): buscador, filtros por categoría
 // y lista de resultados. Desde la tarea 6.6 buscan y filtran de verdad: la API
 // responde con los establecimientos que cumplen el texto, las categorías y la
 // zona del encabezado (useBusqueda), y el mapa muestra los mismos.
+// Con la ubicación activa (tarea 7.2) cada fila muestra su distancia y la lista
+// se ordena del más cercano al más lejano.
 
 interface ExploreTabProps {
   busqueda: Busqueda
@@ -18,6 +22,8 @@ interface ExploreTabProps {
   // El elegido (tarea 6.4) queda marcado en la lista, como en el mapa.
   elegido: string | null
   onSelect: (codigo: string) => void
+  // Distancias a la ubicación del usuario (tarea 7.2), calculadas por PostGIS.
+  distancias: EstadoDistancias
 }
 
 const BOTON_SECUNDARIO =
@@ -32,6 +38,7 @@ export default function ExploreTab({
   onTodasLasZonas,
   elegido,
   onSelect,
+  distancias,
 }: ExploreTabProps) {
   const { resultados, buscando, sinCategorias, relevadosEnZona } = busqueda
   const { zona, texto, categorias } = filtros
@@ -41,12 +48,33 @@ export default function ExploreTab({
   // filtros, y limpiarlos no ayudaría.
   const zonaVacia = relevadosEnZona === 0
 
+  // Orden por distancia (tarea 7.2). Los resultados ya filtrados se ordenan con
+  // la tabla de distancias; un código sin distancia va al final.
+  const porDistancia = distancias.estado === 'lista'
+  const filas =
+    resultados.estado !== 'lista'
+      ? []
+      : porDistancia
+        ? [...resultados.datos.features].sort(
+            (a, b) =>
+              (distancias.porCodigo.get(a.properties.codigo) ?? Infinity) -
+                (distancias.porCodigo.get(b.properties.codigo) ?? Infinity) ||
+              a.properties.codigo.localeCompare(b.properties.codigo),
+          )
+        : resultados.datos.features
+  const textoDistancia = (codigo: string) => {
+    if (distancias.estado === 'calculando') return '…'
+    if (distancias.estado !== 'lista') return null
+    const metros = distancias.porCodigo.get(codigo)
+    return metros === undefined ? null : distancia(metros, distancias.aproximadas)
+  }
+
   // Texto del contador; el lector de pantalla lo anuncia al cambiar (role="status").
   const contador = sinCategorias
     ? 'Activa al menos una categoría'
     : cantidad === null
       ? 'Resultados'
-      : `${cantidad} ${cantidad === 1 ? 'resultado' : 'resultados'}${buscando ? ' · buscando…' : ''}`
+      : `${cantidad} ${cantidad === 1 ? 'resultado' : 'resultados'}${porDistancia ? ' · por distancia' : ''}${buscando ? ' · buscando…' : ''}`
 
   return (
     <div className="space-y-4">
@@ -130,7 +158,7 @@ export default function ExploreTab({
             aria-busy={buscando}
             className={`divide-y divide-stone-200 rounded-lg border border-stone-200 transition-opacity ${buscando ? 'opacity-60' : ''}`}
           >
-            {resultados.datos.features.map(({ properties: e }) => (
+            {filas.map(({ properties: e }) => (
               <li key={e.codigo}>
                 <button
                   type="button"
@@ -149,7 +177,15 @@ export default function ExploreTab({
                       {estiloDeCategoria(e.categoria).nombre} · {ZONAS.find((z) => z.codigo === e.zona)?.nombreCorto}
                     </span>
                   </span>
-                  <span className="text-xs text-stone-500" title="Distancia desde tu ubicación (tarea 7.2)">— m</span>
+                  {/* Sin ubicación no hay columna (tarea 7.2). */}
+                  {textoDistancia(e.codigo) !== null && (
+                    <span
+                      className="shrink-0 text-xs text-stone-600 tabular-nums"
+                      title="Distancia en línea recta desde tu ubicación"
+                    >
+                      {textoDistancia(e.codigo)}
+                    </span>
+                  )}
                 </button>
               </li>
             ))}

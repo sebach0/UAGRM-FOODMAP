@@ -84,7 +84,7 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
 | 7.1 Implementar geolocalización | ✅ 🐳 | Ubicación obtenida con autorización del usuario. |
-| 7.2 Calcular distancias | ⏳ | Distancias en metros. |
+| 7.2 Calcular distancias | ✅ 🐳 | Distancias en metros. |
 | 7.3 Encontrar establecimiento más cercano | ⏳ | Resultado correcto y resaltado en el mapa. |
 | 7.4 Buscar establecimientos por radio | ⏳ | Resultados dentro del radio indicado. |
 | 7.5 Visualizar superficies | ⏳ | Superficies mostradas en m². |

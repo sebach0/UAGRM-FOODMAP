@@ -7,7 +7,8 @@ import { CAPAS_URL, ZONA_INICIAL, type ZonaSeleccion } from './features/map/mapC
 import MapView from './features/map/MapView'
 import type { Seleccion } from './features/map/seleccion'
 import { CATEGORIAS, type CategoriaCodigo } from './features/map/symbology'
-import { useUbicacion } from './features/ubicacion/useUbicacion'
+import { useDistancias } from './features/ubicacion/useDistancias'
+import { posicionDe, useUbicacion } from './features/ubicacion/useUbicacion'
 
 const TODAS_LAS_CATEGORIAS = () => new Set(CATEGORIAS.map((c) => c.codigo))
 import SidePanel from './features/panel/SidePanel'
@@ -44,6 +45,8 @@ function App() {
   // Ubicación del usuario (tarea 7.1): la usan el mapa, Análisis y, desde la
   // 7.2, las distancias de la lista y la ficha. Se pide solo al tocar un botón.
   const ubicacion = useUbicacion()
+  // Distancias a cada establecimiento (tarea 7.2): una petición por lectura.
+  const distancias = useDistancias(posicionDe(ubicacion.ubicacion))
 
   const elegir = (codigo: string, origen: Seleccion['origen']) => {
     // Las capas se filtran por zona: si el local es de otra, el selector cambia
@@ -81,6 +84,7 @@ function App() {
           seleccion={seleccion}
           onElegir={(codigo) => elegir(codigo, 'lista')}
           ubicacion={ubicacion}
+          distancias={distancias}
         />
         {/* Leaflet necesita una altura explícita: el mapa ocupa el resto del espacio. */}
         <main className="min-w-0 flex-1">

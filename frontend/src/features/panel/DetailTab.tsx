@@ -2,7 +2,9 @@ import type { ReactNode } from 'react'
 import { CategoryMarker } from '../map/CategoryIcon'
 import { ZONAS } from '../map/mapConfig'
 import { contornoDe, estiloDeCategoria } from '../map/symbology'
-import { fechaCorta, metrosCuadrados } from '../../lib/formato'
+import { distancia, fechaCorta, metrosCuadrados } from '../../lib/formato'
+import type { EstadoDistancias } from '../ubicacion/useDistancias'
+import type { EstadoUbicacion } from '../ubicacion/useUbicacion'
 import { type FichaProps, type Fotografia, useFicha } from './ficha'
 import { agruparHorarios } from './horarios'
 
@@ -63,11 +65,60 @@ function Aviso({ children, error = false }: { children: ReactNode; error?: boole
   )
 }
 
-interface DetailTabProps {
-  codigo: string | null
+// Línea "Distancia" de la ficha (tarea 7.2). Sin ubicación ofrece activarla
+// desde aquí, con el mismo pedido de permiso que el botón del mapa.
+function Distancia({
+  codigo,
+  distancias,
+  ubicacion,
+  onUbicar,
+}: {
+  codigo: string
+  distancias: EstadoDistancias
+  ubicacion: EstadoUbicacion['estado']
+  onUbicar: () => void
+}) {
+  let contenido: ReactNode
+  if (distancias.estado === 'lista') {
+    const metros = distancias.porCodigo.get(codigo)
+    contenido =
+      metros === undefined ? (
+        <span className="text-stone-500">sin dato</span>
+      ) : (
+        <>
+          <span className="font-medium text-stone-900 tabular-nums">{distancia(metros, distancias.aproximadas)}</span> en
+          línea recta desde tu ubicación
+        </>
+      )
+  } else if (distancias.estado === 'calculando') {
+    contenido = <span className="text-stone-500">calculando…</span>
+  } else if (distancias.estado === 'error') {
+    contenido = <span className="text-red-800">no se pudo calcular ({distancias.mensaje})</span>
+  } else if (ubicacion === 'buscando') {
+    contenido = <span className="text-stone-500">buscando tu ubicación…</span>
+  } else {
+    contenido = (
+      <button
+        type="button"
+        onClick={onUbicar}
+        className="font-medium text-emerald-800 underline underline-offset-2 hover:text-emerald-900 tactil:min-h-11 focus-visible:outline-2 focus-visible:outline-emerald-700"
+      >
+        Activar mi ubicación
+      </button>
+    )
+  }
+  return <p className="text-sm text-stone-600">Distancia: {contenido}</p>
 }
 
-export default function DetailTab({ codigo }: DetailTabProps) {
+interface DetailTabProps {
+  codigo: string | null
+  // Distancias y ubicación del usuario (tareas 7.1 y 7.2), guardadas en App.
+  distancias: EstadoDistancias
+  ubicacion: EstadoUbicacion['estado']
+  onUbicar: () => void
+}
+
+export default function DetailTab({ codigo, distancias, ubicacion, onUbicar }: DetailTabProps) {
   const carga = useFicha(codigo)
 
   if (carga.estado === 'vacia') {
@@ -138,9 +189,7 @@ export default function DetailTab({ codigo }: DetailTabProps) {
         <p className="text-sm text-stone-600">
           {zona?.nombre} · sector {e.sector}
         </p>
-        <p className="text-sm text-stone-600" title="Distancia desde tu ubicación (tarea 7.2)">
-          Distancia: <span className="text-stone-500">activa tu ubicación</span>
-        </p>
+        <Distancia codigo={e.codigo} distancias={distancias} ubicacion={ubicacion} onUbicar={onUbicar} />
       </Seccion>
 
       <Seccion titulo="Horarios">

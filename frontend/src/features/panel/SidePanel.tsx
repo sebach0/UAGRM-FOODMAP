@@ -5,6 +5,7 @@ import ExploreTab from './ExploreTab'
 import type { Busqueda, Filtros } from '../busqueda/useBusqueda'
 import type { Seleccion } from '../map/seleccion'
 import type { CategoriaCodigo } from '../map/symbology'
+import type { EstadoDistancias } from '../ubicacion/useDistancias'
 import type { Ubicacion } from '../ubicacion/useUbicacion'
 
 // Panel de la aplicación (diseño de la tarea 6.1).
@@ -37,9 +38,18 @@ interface SidePanelProps {
   onElegir: (codigo: string) => void
   // Ubicación del usuario (tarea 7.1), guardada en App: la usa Análisis.
   ubicacion: Ubicacion
+  // Distancias a la ubicación (tarea 7.2): las usan la lista y la ficha.
+  distancias: EstadoDistancias
 }
 
-export default function SidePanel({ visibleEscritorio, seleccion, onElegir, ubicacion, ...explorar }: SidePanelProps) {
+export default function SidePanel({
+  visibleEscritorio,
+  seleccion,
+  onElegir,
+  ubicacion,
+  distancias,
+  ...explorar
+}: SidePanelProps) {
   const [pestana, setPestana] = useState<Pestana>('explorar')
   const [abiertoMovil, setAbiertoMovil] = useState(false)
   // Cada elección nueva muestra la Ficha; si vino del mapa, en móvil abre la hoja.
@@ -134,9 +144,16 @@ export default function SidePanel({ visibleEscritorio, seleccion, onElegir, ubic
             </p>
           )}
           {pestana === 'explorar' && (
-            <ExploreTab {...explorar} elegido={seleccion?.codigo ?? null} onSelect={onElegir} />
+            <ExploreTab {...explorar} elegido={seleccion?.codigo ?? null} onSelect={onElegir} distancias={distancias} />
           )}
-          {pestana === 'ficha' && <DetailTab codigo={seleccion?.codigo ?? null} />}
+          {pestana === 'ficha' && (
+            <DetailTab
+              codigo={seleccion?.codigo ?? null}
+              distancias={distancias}
+              ubicacion={ubicacion.ubicacion.estado}
+              onUbicar={ubicacion.ubicar}
+            />
+          )}
           {pestana === 'analisis' && <AnalysisTab ubicacion={ubicacion} />}
         </div>
       </div>

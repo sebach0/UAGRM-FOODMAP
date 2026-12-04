@@ -21,3 +21,15 @@ export function fechaCorta(iso: string): string {
   const [, anio, mes, dia] = partes.map(Number)
   return formatoFecha.format(new Date(Date.UTC(anio, mes - 1, dia)))
 }
+
+// Distancias al usuario (tarea 7.2). Metros enteros hasta 1 km (con un GPS de
+// ±15 m los decimales no significan nada) y kilómetros con un decimal desde ahí.
+// Con una ubicación de precisión baja va "≈" delante.
+const formatoKm = new Intl.NumberFormat('es-BO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
+// 154.6 → "155 m"; 999.6 → "1,0 km"; 9854.7 → "9,9 km"
+export function distancia(valor: number, aproximada = false): string {
+  const enteros = Math.round(valor)
+  const texto = enteros < 1000 ? `${enteros} m` : `${formatoKm.format(valor / 1000)} km`
+  return aproximada ? `≈ ${texto}` : texto
+}

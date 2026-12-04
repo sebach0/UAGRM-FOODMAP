@@ -1448,6 +1448,38 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 
 ---
 
+## Tarea 7.2 — Calcular distancias ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-59)
+
+1. Una sola petición a `/api/analisis/cercanos/?lat=&lon=` por lectura de ubicación, sin filtros, guardada como tabla código → distancia (`useDistancias` en `App`); la usan la lista y la ficha. No se calcula en JavaScript.
+2. Con la ubicación activa, la lista se ordena por distancia y el contador dice "· por distancia"; sin ubicación, el orden por código de siempre.
+3. Formato: metros enteros hasta 1 km, km con un decimal desde ahí, "≈" con precisión baja; en la ficha "en línea recta desde tu ubicación".
+4. Estados: sin ubicación la lista no muestra la columna y la ficha ofrece "Activar mi ubicación"; "…" mientras calcula; error de la API explicado en la ficha.
+5. Fuera de esta tarea: el más cercano (7.3), el radio (7.4), la distancia en los tooltips del mapa y la distancia por los senderos (pgRouting, fuera de alcance).
+
+- Implementado:
+  - `features/ubicacion/useDistancias.ts` (nuevo): pide la ruta con `conParametros()`, cancela con `AbortController` si llega otra lectura, guarda el resultado junto con el número de lectura y deduce "sin_ubicacion" y "calculando" al renderizar (sin `setState` síncrono en el efecto, como `useFicha`). Mientras la ubicación se actualiza se conserva la lectura anterior y no se vuelve a pedir.
+  - `lib/formato.ts`: `distancia(valor, aproximada)`.
+  - `ExploreTab.tsx`: orden por distancia (empate o sin dato: por código), columna con la distancia (o "…"), sin el marcador "— m" de la maqueta; contador "· por distancia".
+  - `DetailTab.tsx`: componente `Distancia` ("155 m en línea recta desde tu ubicación", "calculando…", error, "buscando tu ubicación…" o el botón "Activar mi ubicación").
+  - `SidePanel.tsx` y `App.tsx`: pasan las distancias y la ubicación.
+  - ADR-59 y `diseno_interfaz.md`.
+- Probado:
+  - `tsc -b`, `npm run lint` (0 avisos, 0 errores) y `npm run build` sin errores.
+  - `distancia()` en el contenedor con 7 casos: 0 → "0 m"; 154,6 → "155 m"; 999,4 → "999 m"; 999,6 → "1,0 km"; 9854,7 → "9,9 km"; 9961,8 → "10,0 km"; 850,2 con precisión baja → "≈ 850 m".
+  - API con la entrada de MOD-006 (-17.776162, -63.194456), 3057 bytes: MOD-006 0 m, MOD-008 154,6, MOD-005 208,3, MOD-004 220,7, MOD-009 241, MOD-003 269,1, MOD-002 274,9, MOD-001 306,8, MOD-007 443,6, MOD-011 748,9, MOD-010 775,6, VAL-001 9854,7, VAL-002 9961,8 m.
+  - Revisión del usuario en Chrome (capturas), con la posición simulada en la entrada de MOD-006 (precisión 15 m):
+    - Sin ubicación: la lista de Explorar sin columna de distancias y con el contador "11 resultados" (sin "por distancia"); la ficha de MOD-006 con "Distancia: Activar mi ubicación".
+    - Con ubicación: lista con "· por distancia" y las 13 filas en el mismo orden y con los mismos valores que la API (Comedor Gabrieleño 0 m, Cafe Cero 155 m, Masa Urbana 208 m, Pollo Ceci-Bel 221 m, Economia 241 m, ABC Burger 269 m, Chicken Salsa Express 275 m, MOD-001 307 m, Comedor Universitario 444 m, Fit Bar 749 m, MOD-010 776 m, Comedor Facultativo 9,9 km, VAL-002 10,0 km); el elegido sigue marcado.
+    - Ficha de MOD-008: "Distancia: 155 m en línea recta desde tu ubicación".
+    - Pestaña Red: una sola petición a `cercanos` (confirmado por el usuario).
+- Aprobación del usuario: plan y decisiones 1–5 aprobados.
+
+---
+
 ## Tarea 7.1 — Implementar geolocalización ✅
 
 **Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).
