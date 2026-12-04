@@ -2,13 +2,13 @@ import type { ReactNode } from 'react'
 import { CategoryMarker } from '../map/CategoryIcon'
 import { ZONAS } from '../map/mapConfig'
 import { estiloDeCategoria } from '../map/symbology'
+import { metrosCuadrados } from '../../lib/formato'
 import { useFicha } from './ficha'
 
 // Pestaña "Ficha" (diseño de la tarea 6.1). Desde la tarea 6.3 los datos vienen
 // de GET /api/establecimientos/{codigo}/; la 6.7 agrega las fotos, agrupa los
 // horarios y suma los demás atributos.
 
-const formatoM2 = new Intl.NumberFormat('es-BO', { maximumFractionDigits: 1 })
 const formatoBs = new Intl.NumberFormat('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 const ESTADOS = {
@@ -132,7 +132,7 @@ export default function DetailTab({ codigo }: DetailTabProps) {
       <Seccion titulo="Superficie">
         {e.superficie_m2 !== null ? (
           <p className="text-sm text-stone-800">
-            <span className="font-medium tabular-nums">{formatoM2.format(e.superficie_m2)} m²</span>
+            <span className="font-medium tabular-nums">{metrosCuadrados(e.superficie_m2)}</span>
             <span className="text-stone-500">
               {' '}· contorno {e.superficie_confianza === 'alta' ? 'visible en la imagen' : 'estimado'} (confianza{' '}
               {e.superficie_confianza})

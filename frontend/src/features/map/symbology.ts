@@ -56,6 +56,12 @@ export const ESTILO_SENDERO = {
   'vehicular interno': { color: '#44403c', weight: 4.5, opacity: 0.7 } satisfies PathOptions, // stone-700
 } as const
 
+// Establecimiento elegido (tarea 6.4): marcador de 40 px en vez de 32, con un
+// anillo del color de la marca, y su superficie con el borde más grueso. Ningún
+// otro elemento cambia de color: la paleta de categorías se mantiene.
+export const MARCADOR_PX = { normal: 32, elegido: 40 } as const
+export const GROSOR_SUPERFICIE_ELEGIDA = 4
+
 // Superficie física: color de su categoría, relleno semitransparente. Si el
 // contorno es estimado (confianza media o baja) el borde es punteado (ADR-36).
 export function estiloSuperficie(codigo: CategoriaCodigo, confianza: 'alta' | 'media' | 'baja'): PathOptions {

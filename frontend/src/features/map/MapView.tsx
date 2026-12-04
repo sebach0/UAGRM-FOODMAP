@@ -2,15 +2,16 @@ import type { Feature, FeatureCollection } from 'geojson'
 import { useMemo, useState } from 'react'
 import { MapContainer, ScaleControl, TileLayer } from 'react-leaflet'
 import './fixLeafletIcons'
-import { CapaEstablecimientos, CapaSenderos, CapaSuperficies, CapaZonas } from './layers/Capas'
+import { CapaEstablecimientos, CapaSenderos, CapaSuperficies, CapaZonas, type InfoEstablecimiento } from './layers/Capas'
 import AjusteTamano from './layers/AjusteTamano'
 import EncuadreZona from './layers/EncuadreZona'
+import EnfoqueSeleccion from './layers/EnfoqueSeleccion'
 import { type CapaId, type Establecimientos, NOMBRE_CAPA, type Senderos, type Superficies, type Zonas } from './layers/tipos'
 import { type EstadoCapa, useGeoJson } from './layers/useGeoJson'
 import LocateButton from './LocateButton'
 import MapLegend from './MapLegend'
 import { CAPAS_URL, INITIAL_BOUNDS, OSM_ATTRIBUTION, OSM_MAX_ZOOM, OSM_TILE_URL, ZONAS, type ZonaSeleccion } from './mapConfig'
-import type { CategoriaCodigo } from './symbology'
+import type { Seleccion } from './seleccion'
 
 export type Visibilidad = Record<CapaId, boolean>
 
@@ -39,9 +40,12 @@ interface MapViewProps {
   zona: ZonaSeleccion
   // Se cargan en App porque también los usa el panel (tarea 6.3).
   establecimientosTodos: EstadoCapa<Establecimientos>
+  // Establecimiento elegido y cómo elegir otro desde el mapa (tarea 6.4).
+  seleccion: Seleccion | null
+  onElegir: (codigo: string) => void
 }
 
-export default function MapView({ zona, establecimientosTodos }: MapViewProps) {
+export default function MapView({ zona, establecimientosTodos, seleccion, onElegir }: MapViewProps) {
   // Capas de la API (tarea 6.3): cada una se pide una vez, completa.
   const zonas = useGeoJson<Zonas>(CAPAS_URL.zonas)
   const senderosTodos = useGeoJson<Senderos>(CAPAS_URL.senderos)
@@ -59,14 +63,18 @@ export default function MapView({ zona, establecimientosTodos }: MapViewProps) {
   }, [zona, senderosTodos, superficiesTodas, establecimientosTodos])
   const [visibles, setVisibles] = useState<Visibilidad>(TODAS_VISIBLES)
 
-  // Categoría de cada establecimiento por código, para colorear su superficie.
-  const categorias = useMemo(() => {
-    const mapa = new Map<string, CategoriaCodigo>()
+  // Categoría y nombre de cada establecimiento por código, para el color y el
+  // tooltip de su superficie.
+  const infoEstablecimientos = useMemo(() => {
+    const mapa = new Map<string, InfoEstablecimiento>()
     if (establecimientosTodos.estado === 'lista') {
-      for (const f of establecimientosTodos.datos.features) mapa.set(f.properties.codigo, f.properties.categoria)
+      for (const { properties: p } of establecimientosTodos.datos.features) {
+        mapa.set(p.codigo, { categoria: p.categoria, nombre: p.nombre })
+      }
     }
     return mapa
   }, [establecimientosTodos])
+  const elegido = seleccion?.codigo ?? null
 
   const estados = { establecimientos, superficies, senderos, zonas }
   const conteos = {
@@ -101,14 +109,24 @@ export default function MapView({ zona, establecimientosTodos }: MapViewProps) {
         <ScaleControl position="bottomleft" imperial={false} />
         <AjusteTamano />
         <EncuadreZona zona={zona} />
+        <EnfoqueSeleccion
+          seleccion={seleccion}
+          establecimientos={establecimientos.estado === 'lista' ? establecimientos.datos : null}
+        />
         {/* filtro={zona}: al cambiar de zona cada capa se redibuja con los datos filtrados. */}
         {visibles.zonas && zonas.estado === 'lista' && <CapaZonas datos={zonas.datos} seleccion={zona} />}
         {visibles.senderos && senderos.estado === 'lista' && <CapaSenderos datos={senderos.datos} filtro={zona} />}
         {visibles.superficies && superficies.estado === 'lista' && (
-          <CapaSuperficies datos={superficies.datos} categorias={categorias} filtro={zona} />
+          <CapaSuperficies
+            datos={superficies.datos}
+            establecimientos={infoEstablecimientos}
+            elegido={elegido}
+            onElegir={onElegir}
+            filtro={zona}
+          />
         )}
         {visibles.establecimientos && establecimientos.estado === 'lista' && (
-          <CapaEstablecimientos datos={establecimientos.datos} filtro={zona} />
+          <CapaEstablecimientos datos={establecimientos.datos} elegido={elegido} onElegir={onElegir} filtro={zona} />
         )}
       </MapContainer>
       <MapLegend visibles={visibles} conteos={conteos} onAlternar={alternar} />

@@ -3,6 +3,7 @@ import AnalysisTab from './AnalysisTab'
 import DetailTab from './DetailTab'
 import ExploreTab from './ExploreTab'
 import type { Establecimientos } from '../map/layers/tipos'
+import type { Seleccion } from '../map/seleccion'
 import type { EstadoCapa } from '../map/layers/useGeoJson'
 
 // Panel de la aplicación (diseño de la tarea 6.1).
@@ -24,13 +25,23 @@ const PESTANAS: { id: Pestana; texto: string }[] = [
 interface SidePanelProps {
   visibleEscritorio: boolean
   establecimientos: EstadoCapa<Establecimientos>
+  // Establecimiento elegido (en el mapa o en la lista), guardado en App (tarea 6.4).
+  seleccion: Seleccion | null
+  onElegir: (codigo: string) => void
 }
 
-export default function SidePanel({ visibleEscritorio, establecimientos }: SidePanelProps) {
+export default function SidePanel({ visibleEscritorio, establecimientos, seleccion, onElegir }: SidePanelProps) {
   const [pestana, setPestana] = useState<Pestana>('explorar')
-  // Código del establecimiento elegido; la ficha se pide a la API (DetailTab).
-  const [seleccionado, setSeleccionado] = useState<string | null>(null)
   const [abiertoMovil, setAbiertoMovil] = useState(false)
+  // Cada elección nueva muestra la Ficha; si vino del mapa, en móvil abre la hoja.
+  // Se ajusta el estado durante el render al detectar la elección nueva (patrón
+  // de React para derivar estado de las props), no en un efecto.
+  const [eleccionVista, setEleccionVista] = useState(0)
+  if (seleccion && seleccion.n !== eleccionVista) {
+    setEleccionVista(seleccion.n)
+    setPestana('ficha')
+    if (seleccion.origen === 'mapa') setAbiertoMovil(true)
+  }
   const botones = useRef<(HTMLButtonElement | null)[]>([])
 
   useEffect(() => {
@@ -42,10 +53,6 @@ export default function SidePanel({ visibleEscritorio, establecimientos }: SideP
     return () => document.removeEventListener('keydown', alPresionar)
   }, [abiertoMovil])
 
-  const seleccionar = (codigo: string) => {
-    setSeleccionado(codigo)
-    setPestana('ficha')
-  }
 
   // Patrón de pestañas accesible: las flechas mueven entre pestañas.
   const alTeclear = (ev: KeyboardEvent<HTMLButtonElement>, i: number) => {
@@ -117,8 +124,10 @@ export default function SidePanel({ visibleEscritorio, establecimientos }: SideP
               En desarrollo: la búsqueda y los filtros se activan en la tarea 6.6 y el análisis en la fase 7.
             </p>
           )}
-          {pestana === 'explorar' && <ExploreTab establecimientos={establecimientos} onSelect={seleccionar} />}
-          {pestana === 'ficha' && <DetailTab codigo={seleccionado} />}
+          {pestana === 'explorar' && (
+            <ExploreTab establecimientos={establecimientos} elegido={seleccion?.codigo ?? null} onSelect={onElegir} />
+          )}
+          {pestana === 'ficha' && <DetailTab codigo={seleccion?.codigo ?? null} />}
           {pestana === 'analisis' && <AnalysisTab />}
         </div>
       </div>

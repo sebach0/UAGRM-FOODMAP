@@ -13,10 +13,12 @@ import type { EstadoCapa } from '../map/layers/useGeoJson'
 
 interface ExploreTabProps {
   establecimientos: EstadoCapa<Establecimientos>
+  // El elegido (tarea 6.4) queda marcado en la lista, como en el mapa.
+  elegido: string | null
   onSelect: (codigo: string) => void
 }
 
-export default function ExploreTab({ establecimientos, onSelect }: ExploreTabProps) {
+export default function ExploreTab({ establecimientos, elegido, onSelect }: ExploreTabProps) {
   const [activas, setActivas] = useState<Set<CategoriaCodigo>>(() => new Set(CATEGORIAS.map((c) => c.codigo)))
 
   const alternar = (codigo: CategoriaCodigo) =>
@@ -83,7 +85,10 @@ export default function ExploreTab({ establecimientos, onSelect }: ExploreTabPro
                 <button
                   type="button"
                   onClick={() => onSelect(e.codigo)}
-                  className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-stone-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700"
+                  aria-current={e.codigo === elegido ? 'true' : undefined}
+                  className={`flex w-full items-center gap-3 border-l-4 px-3 py-2.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700 ${
+                    e.codigo === elegido ? 'border-emerald-800 bg-emerald-50' : 'border-transparent hover:bg-stone-50'
+                  }`}
                 >
                   <CategoryMarker codigo={e.categoria} />
                   <span className="min-w-0 flex-1">

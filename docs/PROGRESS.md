@@ -1280,6 +1280,44 @@ Ajuste al implementar: la paleta de categorías quedó en `symbology.ts` y no co
 
 ---
 
+## Tarea 6.4 — Visualizar puntos, líneas y polígonos ✅
+
+**Fecha:** 2026-12-03 · **Equipo:** PC de escritorio (Docker).
+
+### Decisiones aprobadas (ADR-55)
+
+1. Tooltips en las 4 capas con las medidas de PostGIS: superficies (m²), senderos (m) y zonas (área del predio, al pasar por el contorno).
+2. Selección compartida en `App`: elegir en el mapa abre la Ficha (en móvil, la hoja); elegir en la lista resalta en el mapa.
+3. Resaltado: marcador de 40 px con anillo `emerald-800` encima de los demás, superficie con borde de 4 px y fila de la lista marcada.
+4. Al elegir en la lista, `panInside` sin cambiar el zoom y sin quedar bajo la leyenda ni la hoja; si el local es de otra zona, cambia el selector.
+5. Teclado y accesibilidad; corrección de "(no disponible)" partido en la leyenda.
+
+- Implementado:
+  - `layers/Capas.tsx`: tooltips con `onEachFeature`/`bindTooltip` (contenido con nodos de texto, no HTML); clic en marcadores y superficies; icono del elegido (40 px, `ring-4 ring-emerald-800`, `zIndexOffset`); superficie elegida con `weight` 4; zonas y senderos ahora interactivos (solo tooltip). Marcadores: `aria-label` en vez de `title` (evita un segundo globo nativo), `aria-current` en el elegido y activación con Enter o espacio.
+  - `layers/EnfoqueSeleccion.tsx` (nuevo): `panInside` con los márgenes de `layers/margenes.ts` (nuevo; antes dentro de `EncuadreZona`), tras 250 ms para medir la hoja móvil ya abierta; respeta `prefers-reduced-motion`.
+  - `map/seleccion.ts` (nuevo): tipo `Seleccion` (código, origen, cambio de zona y contador). `App.tsx`: estado de la selección, cambio de zona y panel visible al elegir en el mapa. `SidePanel.tsx`: muestra la Ficha y abre la hoja ante una elección nueva (estado ajustado durante el render, sin efecto). `ExploreTab.tsx`: fila elegida con borde y fondo `emerald` y `aria-current`.
+  - `tipos.ts`: `area_m2` (zonas y superficies) y `longitud_m` (senderos). `lib/formato.ts` (nuevo): `metrosCuadrados()` y `metros()`, usados también por la Ficha. `symbology.ts`: tamaños del marcador y grosor del elegido. `MapLegend.tsx`: `whitespace-nowrap` en la cantidad.
+  - ADR-55; `diseno_interfaz.md` (tabla de interacción).
+- Problemas encontrados y corregidos antes de la revisión:
+  - Leaflet 1.9.4 da a los marcadores `tabindex="0"` y `role="button"`, pero **no** convierte Enter en clic (solo lo hace en los popups; comprobado en `node_modules/leaflet/src`): se agregó el manejo de Enter y espacio.
+  - El `title` del marcador habría mostrado el globo nativo del navegador junto al tooltip: se reemplazó por `aria-label`.
+  - Lint: `only-export-components` al exportar la función de márgenes desde un componente; se movió a `margenes.ts`.
+- Probado:
+  - `tsc -b`, `npm run lint` (0 avisos, 0 errores) y `npm run build` sin errores.
+  - Revisión del usuario en el navegador (capturas):
+    - Tooltip del marcador: "Comedor Facultativo · Comedor universitario · VAL-001".
+    - Clic en el marcador: crece con el anillo `emerald-800` y su superficie pasa a borde grueso.
+    - VAL-001 elegido en la lista con "Módulos" activo: el selector cambia a Vallecitos y el mapa viaja al predio (confirmado por el usuario).
+    - Modo dispositivo móvil: al tocar VAL-002 se abre la hoja en la Ficha ("Sin nombre visible", Cafetería · VAL-002, referencia y sector) y el marcador resaltado queda visible encima de la hoja.
+    - Tooltip de superficie (polígono): "Chicken Salsa Express (MOD-002) · Superficie: 186,5 m² · Contorno visible (confianza alta)" (igual a la ficha y a la API).
+    - Tooltip de zona (contorno del polígono): "Módulos universitarios · Área del predio: 347.429,7 m²" (igual a PostGIS, tarea 5.5).
+    - Tooltip de sendero (línea): "Vía vehicular interna · Longitud: 220,5 m · Avenida Julio Salmón Parada".
+    - Teclado: con Tab, el marcador de MOD-004 muestra el contorno de foco y su tooltip; Enter abre su ficha (confirmado por el usuario).
+    - Observación: con un marcador enfocado, su tooltip sigue abierto mientras tenga el foco, aunque se pase el cursor por otra capa (comportamiento de Leaflet; lo mostrado al recibir el foco no debe desaparecer solo).
+- Aprobación del usuario: plan y decisiones 1–5 aprobados. Commit y push a `origin/main` autorizados.
+
+---
+
 ## Tarea 6.5 — Implementar selector de zonas ✅
 
 **Fecha:** 2026-12-03 · **Equipo:** laptop del trabajo (el frontend corre sin Docker).

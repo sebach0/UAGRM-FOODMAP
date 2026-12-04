@@ -6,20 +6,26 @@ import type { CategoriaCodigo } from '../symbology'
 // backend/apps/establishments/test_contrato.py). Solo se declaran los que usa la
 // interfaz; el resto llega igual, pero no se lee. Un nombre desconocido llega null.
 
+// Las medidas (area_m2, longitud_m) las calcula PostGIS en EPSG:32720; el mapa las
+// muestra en los tooltips (tarea 6.4).
+
 export interface ZonaProps {
   zona: ZonaCodigo
   nombre: string
+  area_m2: number
 }
 
 export interface SenderoProps {
   zona: ZonaCodigo
   tipo: 'peatonal' | 'vehicular interno'
   nombre: string | null
+  longitud_m: number
 }
 
 export interface SuperficieProps {
   codigo: string
   confianza: 'alta' | 'media' | 'baja'
+  area_m2: number
 }
 
 export interface EstablecimientoProps {

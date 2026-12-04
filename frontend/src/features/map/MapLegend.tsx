@@ -50,7 +50,7 @@ function Grupo({ titulo, visible, cantidad, onAlternar, children }: GrupoProps) 
         <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold uppercase tracking-wide text-stone-600 tactil:min-h-11">
           <input type="checkbox" checked={visible} onChange={onAlternar} className="size-4 accent-emerald-700" />
           {titulo}
-          <span className="font-normal normal-case tracking-normal text-stone-500">
+          <span className="font-normal whitespace-nowrap normal-case tracking-normal text-stone-500">
             {cantidad === 'cargando' ? '(cargando…)' : cantidad === 'error' ? '(no disponible)' : `(${cantidad})`}
           </span>
         </label>

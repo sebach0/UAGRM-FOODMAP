@@ -92,7 +92,7 @@ Reglas de contenido:
 
 ## 4. Simbología del mapa
 
-Definida en `frontend/src/features/map/symbology.ts`, que usan la leyenda y, desde la tarea 6.4, las capas reales.
+Definida en `frontend/src/features/map/symbology.ts`, que usan la leyenda y las capas reales (desde la 6.2). El establecimiento elegido (6.4) se dibuja con un marcador de 40 px en vez de 32 y un anillo `emerald-800`; su superficie, con borde de 4 px.
 
 ### Establecimientos (puntos)
 
@@ -124,6 +124,19 @@ Definida en `frontend/src/features/map/symbology.ts`, que usan la leyenda y, des
 La leyenda también es el **control de capas**: cada grupo tiene su casilla para mostrarlo u ocultarlo y la cantidad de elementos (tarea 6.2).
 
 **Reparto entre tareas** (decidido en la 6.2): la **6.2** dibuja las 4 capas con esta simbología a partir de una copia local de `gis/geojson/` y conecta la leyenda; la **6.4**, después de la API (6.3), agrega la interacción: tooltip, clic en un marcador que abre la ficha y resaltado del elegido. Se usa una sola caja en vez de la leyenda y el control de capas de Leaflet por separado, para ocupar menos espacio en móvil.
+
+**Interacción del mapa (tarea 6.4):**
+
+| Capa | Tooltip (cursor, foco o toque) | Clic o toque |
+|---|---|---|
+| Establecimientos | Nombre (o "Sin nombre visible") · categoría · código | Abre la Ficha y lo resalta |
+| Superficies | Nombre y código · superficie en m² · contorno visible o estimado (confianza) | Abre la Ficha de su establecimiento |
+| Senderos | Sendero peatonal o vía vehicular interna · longitud en m · nombre si lo tiene | — |
+| Zonas | Nombre · área del predio en m² (al pasar por el contorno) | — |
+
+- Elegir en el mapa abre el panel en la Ficha (en móvil, abre la hoja; en escritorio, muestra el panel si estaba oculto). Elegir en la lista marca la fila (`aria-current`) y desplaza el mapa lo justo para mostrar el local (`panInside`, sin cambiar el zoom, sin quedar bajo la leyenda ni la hoja). Si el local es de otra zona, el selector cambia a la suya.
+- Teclado: los marcadores se alcanzan con Tab, muestran su tooltip al recibir el foco y Enter o la barra espaciadora abren la ficha. Su nombre accesible es `aria-label` (antes `title`, que mostraba un segundo globo junto al tooltip).
+- Los textos de los tooltips se arman con nodos de texto, no con HTML.
 
 ## 5. Controles del mapa
 
