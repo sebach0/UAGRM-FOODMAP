@@ -161,5 +161,6 @@ Los datos van dentro de la imagen del backend (`/gis`: capas finales, CSV del le
 | 403 "CSRF verification failed" al entrar al Admin | `DJANGO_CSRF_TRUSTED_ORIGINS` no coincide con el dominio (debe empezar con `https://`) |
 | Bucle de redirecciones | `DJANGO_HTTPS=True` sin que llegue `X-Forwarded-Proto` (no entrar al backend por otro camino que nginx) |
 | La base no arranca: "directory exists but is not empty" | Falta `PGDATA=/var/lib/postgresql/data/pgdata` |
+| `migrate` (pre-deploy) falla con `password authentication failed for user "foodmap_user"` | PostgreSQL guardó la contraseña de su **primer** arranque y `POSTGRES_PASSWORD` cambió después (pasó en el despliegue de la 8.6). Sin borrar datos, en `db` → *Console*: `psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "ALTER USER \"$POSTGRES_USER\" PASSWORD '$POSTGRES_PASSWORD';"` (responde `ALTER ROLE`) y *Redeploy* del backend |
 | Las fotos dan 404 después de un despliegue | El volumen no está montado en `/app/media`, o no se ejecutó `importar_gis` |
 | Errores de la aplicación | Pestaña *Deployments → View Logs* del `backend`: con `DEBUG=False` los errores se escriben ahí |

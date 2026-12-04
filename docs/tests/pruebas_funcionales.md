@@ -165,7 +165,7 @@ Ver la sección 6.
 | CU-04 | CP-04.1 | A1: CP-04.2 | Aprobado |
 | CU-05 | CP-05.1, 05.2 | A1: CP-09.4 | Aprobado |
 | CU-06 | CP-06.1 | A1: CP-06.2, 06.3 · A2: CP-06.4 | Aprobado |
-| CU-07 | CP-07.1 | A1: CP-07.2 · A2: CP-07.4 · A3: CP-07.3 · A4: CP-07.5 | Aprobado (ubicación real de un celular: pendiente, ver 7) |
+| CU-07 | CP-07.1 | A1: CP-07.2 · A2: CP-07.4 · A3: CP-07.3 · A4: CP-07.5 | Aprobado (ubicación real de un celular: aprobada en el despliegue, tarea 8.6) |
 | CU-08 | CP-08.1 | A1: CP-07.3 | Aprobado |
 | CU-09 | CP-09.1, 09.4 | A1: CP-09.2 · A2: CP-09.3 | Aprobado |
 | CU-10 | CP-10.1 | A1: CP-10.2 · A2: CP-10.3 · A3: CP-09.3 | Aprobado |
@@ -204,5 +204,6 @@ Complemento automático: `apps/zones/tests.py` y `apps/establishments/tests.py` 
 
 **Pendientes:**
 
-- Ubicación real desde un celular: requiere HTTPS (CP-07.4), así que se prueba en el despliegue (tarea 8.6).
+- ~~Ubicación real desde un celular: requiere HTTPS (CP-07.4), así que se prueba en el despliegue (tarea 8.6).~~ Hecho en la 8.6 (2026-12-04), en `https://frontend-foodtracker.up.railway.app`, por el usuario desde su celular: el navegador pide permiso y entrega la ubicación real; "Más cercano", "Radio" y la foto de la ficha funcionan (confirmado por el usuario, sin capturas).
+- **Ejecución contra el despliegue (8.6):** `URL_APP=https://frontend-foodtracker.up.railway.app npm test` → `65 passed (3.2m)`, 1 omitida (CP-01.3 en el celular). Las capturas de esa ejecución no reemplazan las de esta sección.
 - Firefox y Safari no se probaron (fuera del alcance aprobado).

@@ -100,5 +100,5 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 8.3 Elaborar plano digital | ⏭ | Plano con simbología, leyenda, escala y norte. Omitida por decisión del autor (2026-12-04). |
 | 8.4 Elaborar tabla de infraestructura | ⏭ | Tabla con superficies y clasificación de ambientes. Omitida por decisión del autor (2026-12-04): no hay datos de ambientes del levantamiento. |
 | 8.5 Preparar documentación | ⏭ | Documentación final completa. A cargo de otro encargado (decisión del autor, 2026-12-04); el autor se ocupa del software. |
-| 8.6 Desplegar aplicación web | 🔄 🐳 | Aplicación accesible en línea. Configuración de producción probada en la PC; falta el despliegue en Railway. |
+| 8.6 Desplegar aplicación web | ✅ 🐳 | Aplicación accesible en línea: https://frontend-foodtracker.up.railway.app (Railway). |
 | 8.7 Preparar defensa académica | ⏳ | Presentación y demostración preparadas. |

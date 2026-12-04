@@ -1449,7 +1449,7 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 
 ---
 
-## Tarea 8.6 — Desplegar aplicación web 🔄 (configuración de producción probada; falta Railway)
+## Tarea 8.6 — Desplegar aplicación web ✅
 
 **Fecha:** 2026-12-04 · **Equipo:** PC de escritorio (Docker). Guía: `docs/despliegue_railway.md`.
 
@@ -1504,9 +1504,28 @@ Decisiones del autor (2026-12-04), antes de planificarlas en detalle:
   - `check --deploy` con la configuración de Railway: solo W005 y W021 (HSTS para subdominios y precarga), dejadas a propósito porque el dominio es de Railway.
   - E2E contra la versión de producción (`URL_APP=http://localhost:8080`): `65 passed (2.4m)`, 1 omitida (la de siempre). Las capturas regeneradas se descartaron.
   - Desarrollo sin cambios: imagen reconstruida, `Ran 95 tests … OK` con `gis/` montado, salud y fotos por el proxy de Vite: 200.
-- Pendiente:
-  - Configurar los servicios en Railway (el autor, con la guía) y cargar los datos.
-  - Pruebas en Railway: e2e contra la URL pública y geolocalización real desde un celular (CU-07, pendiente desde la 8.1).
+- Despliegue en Railway (2026-12-04), configurado por el usuario con la guía, paso a paso:
+  - Proyecto FOODTRACKER, región US West. Tres servicios:
+    - `db`: imagen `postgis/postgis:17-3.4`, volumen y `PGDATA` en subcarpeta;
+    - `backend`: Dockerfile `backend/Dockerfile.prod`, volumen `/app/media`, pre-deploy `migrate`, verificación de salud `/api/health/`, watch paths `/backend/**` y `/gis/**`, sin dominio público;
+    - `frontend`: carpeta raíz `/frontend`, `Dockerfile.prod`, `PORT=8080`, verificación de salud `/`, dominio público.
+  - Problema en el primer despliegue: el pre-deploy (`migrate`) falló con `password authentication failed for user "foodmap_user"`. La red privada funcionaba (resolvió `db.railway.internal` por IPv6 e IPv4), pero la contraseña guardada en el primer arranque de PostgreSQL no coincidía con la variable actual. Se corrigió sin borrar datos con `ALTER USER … PASSWORD '$POSTGRES_PASSWORD'` desde la consola de `db`, y el *Redeploy* del backend pasó. Agregado a la tabla de problemas de la guía.
+  - Datos cargados por el usuario desde la consola del backend: `importar_gis` y `validar_datos`; superusuario creado por el usuario.
+- Probado contra **https://frontend-foodtracker.up.railway.app**:
+  - `curl`:
+    - la aplicación: 200;
+    - HTTP → HTTPS: 301;
+    - `/api/health/`: `{"status":"ok","database":"ok","postgis":"3.4.3"}`;
+    - API: 3 zonas, 349 senderos, 13 establecimientos y 13 superficies;
+    - MOD-008: `validado`, foto con URL `https://…/media/fotos/MOD-008_01.jpeg` (200, `image/jpeg`);
+    - senderos con gzip: 22,7 KB;
+    - `/admin/` → inicio de sesión; CSS del Admin: 200;
+    - cabeceras: `Strict-Transport-Security: max-age=86400`, cookie `csrftoken` con `Secure`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`.
+  - Mismos resultados que la PC: el hash del JSON de `analisis/superficies/`, `analisis/cercanos/?…&radio=300` y `superficies/?zona=MOD` es igual en la nube y en desarrollo.
+  - E2E contra la nube (`URL_APP=https://frontend-foodtracker.up.railway.app`): `65 passed (3.2m)`, 1 omitida (la de siempre). Las capturas regeneradas se descartaron.
+  - Usuario (confirmado por texto, sin capturas):
+    - desde su celular, con la ubicación real (HTTPS): el navegador pide permiso y funcionan "Mi ubicación", "Más cercano", "Radio" y la foto de la ficha. Cierra el pendiente de CU-07 de la 8.1;
+    - Django Admin: inicia sesión y muestra los establecimientos.
 - Aprobación del usuario: plan y decisiones 1–8 aprobados; omisión de 8.3 y 8.4 y 8.5 a cargo de otro encargado, por decisión del autor.
 
 ---
