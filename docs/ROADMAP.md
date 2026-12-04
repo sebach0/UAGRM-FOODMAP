@@ -89,11 +89,11 @@ Los criterios de aceptación de tareas futuras son **preliminares** y se precisa
 | 7.4 Buscar establecimientos por radio | ✅ 🐳 | Resultados dentro del radio indicado. |
 | 7.5 Visualizar superficies | ✅ 🐳 | Superficies mostradas en m². |
 
-## Fase 8 — Pruebas y entrega ⏳
+## Fase 8 — Pruebas y entrega 🔄
 
 | Tarea | Estado | Criterio de aceptación |
 |---|---|---|
-| 8.1 Realizar pruebas funcionales | ⏳ | Casos de uso probados con evidencias. |
+| 8.1 Realizar pruebas funcionales | ✅ 🐳 | Casos de uso probados con evidencias. |
 | 8.2 Validar información geográfica | ⏳ | Geometrías y atributos validados. |
 | 8.3 Elaborar plano digital | ⏳ | Plano con simbología, leyenda, escala y norte. |
 | 8.4 Elaborar tabla de infraestructura | ⏳ | Tabla con superficies y clasificación de ambientes. |

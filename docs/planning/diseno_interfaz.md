@@ -6,7 +6,7 @@ Este documento define cómo se ve y se organiza la aplicación web pública (mó
 
 La maqueta navegable está en el propio frontend (`npm run dev` → <http://localhost:5173>). Su contenido es **ficticio** (prefijo `[FICTICIO]`) y sus controles todavía no buscan, filtran ni calculan: cada parte indica la tarea que la implementa.
 
-> **Casos de uso.** La tarea 1.3 menciona CU-01 a CU-12, pero la lista no está escrita en el repositorio y el autor no la conserva. Este diseño se apoya en los módulos M01–M05 (`docs/ARCHITECTURE.md`) y en las tareas 6.2 a 7.5 del ROADMAP.
+> **Casos de uso.** La tarea 1.3 menciona CU-01 a CU-12, pero la lista no quedó escrita en el repositorio. Este diseño se apoya en los módulos M01–M05 (`docs/ARCHITECTURE.md`) y en las tareas 6.2 a 7.5 del ROADMAP. Los casos de uso se redactaron después, en la tarea 8.1, a partir de lo construido: `docs/requirements/casos_de_uso.md`.
 
 ---
 

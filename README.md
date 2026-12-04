@@ -31,6 +31,7 @@ UAGRM-FOODMAP/
 ├── frontend/    Frontend React + Vite + TypeScript + Tailwind
 ├── gis/         Datos geográficos: raw, processed, geojson, qgis, maps, scripts
 ├── docs/        Documentación: requisitos, diagramas, planificación, pruebas
+├── e2e/         Pruebas funcionales de los casos de uso (Playwright)
 ├── .env.example Variables de entorno de referencia
 ├── CLAUDE.md    Contexto y reglas de trabajo
 └── README.md
@@ -96,6 +97,8 @@ docker compose down           # detener (los datos persisten en el volumen postg
 > El encabezado del frontend muestra el estado de la API ("API conectada · PostGIS x.y.z"). En Docker, Vite vigila los archivos por sondeo (`WATCH_POLLING`) para detectar los cambios hechos desde Windows.
 >
 > Pruebas del backend: `docker compose exec backend python manage.py test` (80 pruebas; las 9 con datos reales se ejecutan solo si se monta `gis/`: `docker compose run --rm -v ./gis:/gis backend python manage.py test`). Cobertura: `docker compose run --rm backend sh -c "coverage run --data-file=/tmp/.coverage manage.py test && coverage report --data-file=/tmp/.coverage"`. Informe con el catálogo de casos y los resultados: [docs/tests/pruebas_api.md](docs/tests/pruebas_api.md).
+
+> Pruebas funcionales de los casos de uso (PC con la aplicación levantada): `cd e2e && npm install && npm test`. Usan el Google Chrome instalado (no descargan navegadores) y corren cada caso en escritorio y en celular. Casos de uso: [docs/requirements/casos_de_uso.md](docs/requirements/casos_de_uso.md); informe y evidencias: [docs/tests/pruebas_funcionales.md](docs/tests/pruebas_funcionales.md).
 
 ### Proyecto QGIS
 

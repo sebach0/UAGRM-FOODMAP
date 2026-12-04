@@ -1449,6 +1449,40 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 
 ---
 
+## Tarea 8.1 — Realizar pruebas funcionales ✅
+
+**Fecha:** 2026-12-04 · **Equipo:** PC de escritorio (Docker para la aplicación; pruebas en Windows).
+
+### Decisiones aprobadas (ADR-63)
+
+1. Redactar los casos de uso CU-01 a CU-12 (`docs/requirements/casos_de_uso.md`) a partir de los módulos M01–M06 y de lo construido, indicando que se escribieron en la 8.1 (no son la lista original de la 1.3). Aprobados por el usuario antes de escribir las pruebas.
+2. Informe `docs/tests/pruebas_funcionales.md`: casos de prueba por caso de uso (flujo principal y alternos), resultado esperado obtenido de la API, evidencia y trazabilidad.
+3. Automatizar con Playwright 1.65.2 en `e2e/`, con el Chrome instalado, en escritorio y celular, con la ubicación simulada en puntos de la base.
+4. Manuales: CU-12 (Django Admin, con la cuenta del administrador) y revisión del autor; la ubicación real del celular queda para la 8.6 (HTTPS). Regresión del backend.
+5. Defectos con ID y severidad, corregidos en commits aparte; fuera de alcance: rendimiento, seguridad, accesibilidad con herramientas, Firefox y Safari, validación de geometrías (8.2).
+
+- Implementado:
+  - `docs/requirements/casos_de_uso.md` (nuevo): actores, resumen y los 12 casos con precondición, flujo principal, flujos alternos (con los mensajes copiados del código) y postcondición.
+  - `e2e/` (nuevo): `package.json` (`@playwright/test` 1.65.2 y `@types/node` 26.6.11, versiones exactas; `npm install` agregó 5 paquetes), `playwright.config.ts` (Chrome instalado, proyectos `escritorio` y `movil`), `tsconfig.json` (solo editor) y `tests/`: `apoyo.ts` (puntos, consultas a la API, formatos, navegación, evidencias) y cinco archivos `cuNN-….spec.ts` con 33 casos de prueba.
+  - `docs/tests/pruebas_funcionales.md` (nuevo) y `docs/tests/evidencias/8.1/` (49 capturas JPEG, 5,1 MB).
+  - `.gitignore`: `e2e/test-results/` y `e2e/playwright-report/`. `README.md`: carpeta `e2e/` y cómo ejecutar las pruebas.
+  - ADR-63; nota de los casos de uso en `diseno_interfaz.md`.
+- Ajustes de las pruebas durante su escritura (no son defectos de la aplicación): en el celular el indicador de la API está oculto (se espera a los marcadores); los senderos llegan después que los marcadores (se espera a que se dibujen); el encuadre inicial es animado (se espera a que el mapa quede quieto); con la zona completa a la vista las superficies son diminutas y su marcador las tapa (se acerca con la rueda antes de pasar el cursor); los avisos de lista vacía se repiten en el mapa (se busca en el panel); el pane del radio tiene dos trazos (se cuenta el punteado); mientras llegan las distancias la lista muestra "…" (se espera la primera distancia). Las capturas pasaron de PNG (26 MB) a JPEG (4,9 MB).
+- Probado:
+  - Playwright, ejecución final (2026-12-04, 10:35–10:39): `65 passed (3.4m)`, `1 skipped` (CP-01.3 en el celular: pasar el cursor no existe en pantallas táctiles). 33 casos de prueba de CU-01 a CU-11, cada uno en escritorio y celular.
+  - Ejecuciones previas completas, ya con las pruebas en su forma final: 65 aprobadas y 1 omitida, dos veces seguidas (3,4 min cada una).
+  - Backend: `Ran 80 tests … OK` con los datos reales montados.
+  - Observaciones OBS-01 a OBS-04 y pendientes en la sección 7 del informe. Defectos: ninguno.
+  - CU-12 manual en Django Admin, ejecutado por el usuario (confirmado por el usuario, 2026-12-04, sin capturas):
+    - CP-12.1: con contraseña incorrecta no permite el ingreso.
+    - CP-12.2: el filtro Módulos + Cafetería muestra las 5 cafeterías (la búsqueda "busch" no se informó por separado).
+    - CP-12.3: MOD-002 muestra el mapa, los registros relacionados y el área de solo lectura.
+    - CP-12.4: el código VAL-099 en la zona MOD se rechaza.
+  - Con esto, los 12 casos de uso tienen pruebas ejecutadas. Pendiente para la 8.6: la ubicación real desde un celular (requiere HTTPS).
+- Aprobación del usuario: plan y decisiones 1–5 aprobados; casos de uso aprobados.
+
+---
+
 ## Tarea 7.5 — Visualizar superficies ✅
 
 **Fecha:** 2026-12-04 · **Equipo:** PC de escritorio (Docker).

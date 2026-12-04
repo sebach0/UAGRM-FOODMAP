@@ -1,0 +1,14 @@
+{
+  "name": "uagrm-foodmap-e2e",
+  "private": true,
+  "description": "Pruebas funcionales de los casos de uso (tarea 8.1) con Playwright y el Chrome instalado.",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "informe": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11"
+  }
+}

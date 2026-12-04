@@ -31,6 +31,11 @@ build/
 npm-debug.log*
 *.tsbuildinfo
 
+# --- Pruebas funcionales (Playwright, tarea 8.1) ---
+# Las evidencias que se conservan van en docs/tests/evidencias/.
+e2e/test-results/
+e2e/playwright-report/
+
 # --- Registros ---
 *.log
 
