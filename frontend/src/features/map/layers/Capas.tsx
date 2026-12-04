@@ -31,8 +31,9 @@ const Z_INDEX = { zonas: 410, senderos: 420, superficies: 430 } as const
 const ATRIBUCION_SUPERFICIES = 'Superficies: trazadas sobre Esri World Imagery'
 const ATRIBUCION_OSM_DATOS = 'Zonas y senderos: OSM (ODbL)'
 
-// `filtro` identifica el subconjunto de datos (la zona elegida, tarea 6.5) y el
-// elegido (6.4). GeoJSON de react-leaflet no redibuja si cambian los datos ni las
+// `filtro` identifica el subconjunto de datos (la zona elegida, tarea 6.5; en
+// marcadores y superficies, además los códigos que se dibujan: firma() en
+// MapView) y el elegido (6.4). GeoJSON de react-leaflet no redibuja si cambian los datos ni las
 // funciones de estilo: se usa como key del GeoJSON para recrearlo. La key va en
 // el GeoJSON y no en el Pane, porque React crea el componente nuevo antes de
 // quitar el viejo y Leaflet no admite dos panes con el mismo nombre.

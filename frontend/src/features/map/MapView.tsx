@@ -38,6 +38,17 @@ function filtrarCapa<T extends FeatureCollection>(capa: EstadoCapa<T>, incluir: 
 // Establecimiento (tarea 5.1).
 const zonaDeCodigo = (codigo: unknown) => String(codigo).slice(0, 3)
 
+// Firma de lo que dibuja una capa: la zona y los códigos de sus elementos. Se usa
+// como key (prop `filtro`) para recrear la capa cuando cambia lo que muestra.
+// Corrige un defecto de la 6.6: con solo la zona en la key, al cambiar de zona la
+// capa se recreaba al instante con los resultados de la zona anterior filtrados
+// por la nueva (vacía) y, al llegar los resultados nuevos, la key ya no cambiaba:
+// el mapa quedaba sin marcadores; lo mismo con el buscador y las categorías.
+function firma(zona: string, capa: EstadoCapa<FeatureCollection>): string {
+  if (capa.estado !== 'lista') return `${zona}:${capa.estado}`
+  return `${zona}:${capa.datos.features.map((f) => String(f.properties?.codigo)).join(',')}`
+}
+
 interface MapViewProps {
   zona: ZonaSeleccion
   // Todos los establecimientos (tarea 6.3): nombre y categoría de cada superficie.
@@ -142,7 +153,9 @@ export default function MapView({
           seleccion={seleccion}
           establecimientos={establecimientos.estado === 'lista' ? establecimientos.datos : null}
         />
-        {/* filtro={zona}: al cambiar de zona cada capa se redibuja con los datos filtrados. */}
+        {/* filtro: al cambiar lo que muestra (zona, búsqueda, filtros) cada capa se
+            redibuja. Los senderos solo dependen de la zona; marcadores y superficies,
+            de los resultados, que llegan después (firma). */}
         {visibles.zonas && zonas.estado === 'lista' && <CapaZonas datos={zonas.datos} seleccion={zona} />}
         {visibles.senderos && senderos.estado === 'lista' && <CapaSenderos datos={senderos.datos} filtro={zona} />}
         {visibles.superficies && superficies.estado === 'lista' && (
@@ -151,11 +164,16 @@ export default function MapView({
             establecimientos={infoEstablecimientos}
             elegido={elegido}
             onElegir={onElegir}
-            filtro={zona}
+            filtro={firma(zona, superficies)}
           />
         )}
         {visibles.establecimientos && establecimientos.estado === 'lista' && (
-          <CapaEstablecimientos datos={establecimientos.datos} elegido={elegido} onElegir={onElegir} filtro={zona} />
+          <CapaEstablecimientos
+            datos={establecimientos.datos}
+            elegido={elegido}
+            onElegir={onElegir}
+            filtro={firma(zona, establecimientos)}
+          />
         )}
         {/* La ubicación no es una capa de datos: no está en la leyenda ni se filtra por zona. */}
         {posicion && <CapaUbicacion posicion={posicion} />}
