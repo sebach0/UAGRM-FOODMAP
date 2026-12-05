@@ -31,10 +31,18 @@ test.describe('CU-02 Cambiar de zona universitaria', () => {
     }
   })
 
-  test('CP-02.2 Campo no tiene establecimientos relevados y ofrece buscar en todas las zonas', async ({ page, request }) => {
+  test('CP-02.2 una zona sin establecimientos relevados ofrece buscar en todas las zonas (respuesta simulada)', async ({ page, request }) => {
+    // Desde la carga de los kioscos (2026-12-04) todas las zonas tienen locales:
+    // se simula Campo vacío quitando sus locales de las respuestas reales.
     const campo = await establecimientos(request, '?zona=CAM')
     const todos = await establecimientos(request)
-    expect(campo).toHaveLength(0)
+    expect(campo.length).toBeGreaterThan(0)
+    await page.route(/\/api\/establecimientos\/(\?.*)?$/, async (ruta) => {
+      const respuesta = await ruta.fetch()
+      const json = await respuesta.json()
+      json.features = json.features.filter((f: { properties: { zona: string } }) => f.properties.zona !== 'CAM')
+      await ruta.fulfill({ response: respuesta, json })
+    })
 
     await abrir(page)
     await elegirZona(page, 'Campo')
@@ -47,6 +55,6 @@ test.describe('CU-02 Cambiar de zona universitaria', () => {
     await evidencia(page, 'CP-02.2-campo-sin-establecimientos')
     await page.getByRole('button', { name: 'Buscar en todas las zonas' }).click()
     await expect(page.getByRole('radio', { name: 'Todas' })).toBeChecked()
-    await expect(filasExplorar(page)).toHaveCount(todos.length)
+    await expect(filasExplorar(page)).toHaveCount(todos.length - campo.length)
   })
 })

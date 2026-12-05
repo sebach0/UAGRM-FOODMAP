@@ -1,6 +1,6 @@
 # Capas finales — UAGRM FoodMap
 
-Generadas por `gis/scripts/exportar_geojson.py` (tarea 4.7) el 2026-12-04, a partir de `gis/processed/`, después de validarlas (estructura RFC 7946 y `ST_IsValid` en PostGIS).
+Generadas por `gis/scripts/exportar_geojson.py` (tarea 4.7) el 2026-12-05, a partir de `gis/processed/`, después de validarlas (estructura RFC 7946 y `ST_IsValid` en PostGIS).
 
 **No editar estos archivos a mano**: se editan las capas de `gis/processed/` (o sus fuentes) y se vuelve a ejecutar el script.
 
@@ -11,7 +11,7 @@ Generadas por `gis/scripts/exportar_geojson.py` (tarea 4.7) el 2026-12-04, a par
 | Archivo | Geometría | Elementos | Descripción | Fuente | Licencia |
 |---|---|---|---|---|---|
 | `zonas.geojson` | MultiPolygon | 3 | Predios universitarios: MOD (Ciudadela + Facultad del Hábitat), CAM y VAL. | OpenStreetMap (Overpass API), tareas 3.1 y 4.3. | ODbL 1.0 — © colaboradores de OpenStreetMap |
-| `establecimientos.geojson` | Point | 13 | Lugares de comida y comedores (ubicación en la entrada principal). | Levantamiento en campo (2026-12-02); 10 de 13 ubicaciones corregidas sobre imagen satelital (tareas 4.2 y 4.3). | Datos propios del proyecto |
+| `establecimientos.geojson` | Point | 24 | Lugares de comida y comedores (ubicación en la entrada principal). | Levantamiento en campo (2026-12-02); 10 de 13 ubicaciones corregidas sobre imagen satelital (tareas 4.2 y 4.3). | Datos propios del proyecto |
 | `superficies.geojson` | MultiPolygon | 13 | Superficie física de cada establecimiento (contorno visible o estimado). | Digitalización en QGIS sobre Esri World Imagery (tarea 4.3). | Datos propios del proyecto; trazados sobre imagen de Esri, Maxar, Earthstar Geographics y la comunidad de usuarios de SIG (ver ADR-36) |
 | `senderos.geojson` | LineString | 349 | Vías internas de los predios: peatonales y vehiculares internas. | OpenStreetMap (Overpass API) recortado por zona en PostGIS (tarea 4.4). | ODbL 1.0 — © colaboradores de OpenStreetMap |
 

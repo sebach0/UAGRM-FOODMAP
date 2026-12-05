@@ -182,13 +182,36 @@ test.describe('CU-09 Encontrar el establecimiento más cercano', () => {
       await expect(page.locator('#panel-ficha')).toContainText(e.codigo)
     })
 
-    test('CP-09.2 una categoría sin locales: "No hay kioscos o snacks relevados."', async ({ page, request }) => {
-      const respuesta = await request.get(`/api/analisis/mas-cercano/?${desde(PUNTOS.MOD_006)}&categoria=kiosco`)
-      expect(respuesta.status()).toBe(404)
+    test('CP-09.2 una categoría sin locales: "No hay kioscos o snacks relevados." (respuesta simulada)', async ({ page }) => {
+      // Desde la carga de los kioscos (2026-12-04) todas las categorías tienen
+      // locales: se simula el 404 que la API devuelve cuando ninguno cumple.
+      await page.route(/\/api\/analisis\/mas-cercano\//, (ruta) =>
+        ruta.fulfill({ status: 404, json: { detail: 'Ningún establecimiento cumple los filtros.' } }),
+      )
       await conUbicacion(page)
       await masCercano(page).getByLabel('Categoría').selectOption('kiosco')
       await masCercano(page).getByRole('button', { name: 'Buscar el más cercano' }).click()
       await expect(masCercano(page)).toContainText('No hay kioscos o snacks relevados.')
+    })
+
+    test('CP-09.5 el kiosco más cercano: tarjeta y distancia de PostGIS', async ({ page, request }) => {
+      const e = await api<{ properties: PropsEstablecimiento }>(
+        request,
+        `/analisis/mas-cercano/?${desde(PUNTOS.MOD_006)}&categoria=kiosco`,
+      ).then((f) => f.properties)
+      expect(e.categoria).toBe('kiosco')
+
+      await conUbicacion(page)
+      await masCercano(page).getByLabel('Categoría').selectOption('kiosco')
+      await masCercano(page).getByRole('button', { name: 'Buscar el más cercano' }).click()
+      const tarjeta = masCercano(page).getByRole('status')
+      await expect(tarjeta).toContainText(e.nombre ?? 'Sin nombre visible')
+      await expect(tarjeta).toContainText(distancia(e.distancia_m!))
+      await expect(trazos(page, 'mas-cercano')).toHaveCount(1)
+      await mapaQuieto(page)
+      await evidencia(page, 'CP-09.5-kiosco-mas-cercano')
+      await masCercano(page).getByRole('button', { name: 'Ver ficha' }).click()
+      await expect(page.locator('#panel-ficha')).toContainText(e.codigo)
     })
   })
 

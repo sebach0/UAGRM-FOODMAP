@@ -1449,6 +1449,36 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 
 ---
 
+## Levantamiento de kioscos (2026-12-04) ✅
+
+Segundo recorrido del autor, solo de kioscos: 11 nuevos (CAM-001 a CAM-004 y MOD-012 a MOD-018). Con esto todas las zonas y categorías tienen locales.
+
+### Decisiones aprobadas (ADR-66)
+
+- Sin foto de fachada: **aviso** si la categoría es `kiosco` (antes, error en todas). El resto de categorías sigue exigiéndola.
+- Sector: el calculado con las coordenadas cuando no coincide con el anotado (CAM-003, MOD-015, MOD-016, MOD-017), como en MOD-007.
+- Coordenadas marcadas sobre el mapa de Google Maps, no leídas por GPS: `precision_gps_m` = `s/d` y el ±6 m informado queda en la observación; redondeo a 6 decimales.
+- Nombres: "Kiosco Don Saúl", "Tienda Doña Choca" y "Kiosco Chelo's" son nombres del local (confirmado por el autor); los 8 genéricos ("Kiosco 1"…"Kiosco 8") quedan `s/d`, con la etiqueta de campo en la observación (como MOD-001).
+- Mesas, cobertura y atención en vacaciones: `s/d` (no se registraron); oferta `snacks`.
+- `cobertura.csv`: filas nuevas del 2026-12-04 por sector recorrido; las del 2026-12-02 se conservan.
+
+### Implementación
+
+- `gis/scripts/validar_levantamiento.py`: guarda la categoría de cada código y decide error o aviso de la foto faltante. Prueba nueva en `gis/scripts/pruebas/test_validar_levantamiento.py`.
+- Datos: `establecimientos.csv` (+11), `horarios.csv` (+66), `fotografias.csv` (+2), `cobertura.csv` (+6). Fotos de MOD-017 y MOD-018: PNG del autor en `fotos_originales/`, convertidas a JPEG sin EXIF (241 y 133 KB) en `gis/raw/fotos/`. Sin personas en las imágenes.
+- Correcciones de la planilla confirmadas por el autor: coordenada de CAM-001 (la primera caía fuera de los predios), fecha de MOD-017 (5/12 → 2026-12-04) y su cierre del sábado (12:01 → 12:00).
+- e2e: CP-02.2 (zona sin locales) y CP-09.2 (categoría sin locales) pasan a respuesta simulada, porque ya no hay zona ni categoría vacía; CP-09.5 nuevo (kiosco más cercano, real).
+
+### Evidencias
+
+- `validar_levantamiento.py`: 24 establecimientos, 0 errores, 33 avisos (24 sin precisión GPS, 9 kioscos sin foto). Pruebas del validador: 23 OK.
+- Pipeline: `establecimientos_a_geojson` → `exportar_geojson` (24 puntos válidos en PostGIS) → `importar_gis` (11 creados) → `validar_datos`: **0 errores**, 5 avisos (los 4 de ADR-36 y los 9 kioscos sin foto).
+- Backend: 95 pruebas OK. e2e (escritorio y celular): 67 aprobadas, 1 omitida (la misma de antes). Captura `CP-09.5-kiosco-mas-cercano`: kiosco a 84 m del MOD-006.
+- Pendiente: fotos de 9 kioscos; cargar los datos en Railway (`importar_gis` y `validar_datos` en la consola del backend).
+- Aprobación del usuario: plan aprobado; nombres con tilde y ñ confirmados.
+
+---
+
 ## Tarea 8.6 — Desplegar aplicación web ✅
 
 **Fecha:** 2026-12-04 · **Equipo:** PC de escritorio (Docker). Guía: `docs/despliegue_railway.md`.

@@ -90,6 +90,7 @@ class Validador:
         self.predios = predios  # zona -> MultiPolygon (lista de polígonos de anillos [lon, lat])
         self.hallazgos: list[Hallazgo] = []
         self.total_establecimientos = 0
+        self.categorias: dict[str, str] = {}  # código -> categoría (la primera fila con ese código)
         self._archivo = ""
         self._fila: int | None = None
         self._codigo: str | None = None
@@ -194,7 +195,10 @@ class Validador:
             self.fecha(fila, "fecha_levantamiento")
             self.requerido(fila, "responsable")
             self.requerido(fila, "nombre")
-            if self.en_lista(fila, "categoria", CATEGORIAS) == "puesto":
+            categoria = self.en_lista(fila, "categoria", CATEGORIAS)
+            if codigo and categoria:
+                self.categorias.setdefault(codigo, categoria)
+            if categoria == "puesto":
                 self.aviso("categoría 'puesto': se decidió no registrar ambulantes (ver plan de recorrido, sección 1)")
             self.requerido(fila, "referencia_ubicacion")
 
@@ -339,7 +343,12 @@ class Validador:
         self._en("fotografias.csv")
         for codigo in sorted(set(codigos) - con_fachada):
             self._codigo = codigo
-            self.error("el establecimiento no tiene foto de fachada (obligatoria)")
+            # ADR-66: un kiosco puede cargarse sin foto (puestos pequeños, a veces
+            # cerrados); queda como aviso para completarla después.
+            if self.categorias.get(codigo) == "kiosco":
+                self.aviso("el kiosco no tiene foto de fachada (permitido; conviene agregarla)")
+            else:
+                self.error("el establecimiento no tiene foto de fachada (obligatoria)")
 
     def validar_ambientes(self, filas: list[tuple[int, dict]], codigos: dict[str, str]) -> None:
         vistos: dict[tuple[str, int], int] = {}

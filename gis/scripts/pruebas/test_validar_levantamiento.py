@@ -62,8 +62,13 @@ ESPERADOS = [
     ("ERROR", "ambientes.csv", 4, "'tipo_ambiente' = 'bano' no es válido"),
     ("AVISO", "ambientes.csv", 5, "tipo 'otro' sin descripción"),
 ] + [
-    ("ERROR", "fotografias.csv", None, "no tiene foto de fachada")
-    for _ in ("CAM-001", "MOD-005", "MOD-007", "MOD-008")
+    # ADR-66: sin foto de fachada es AVISO para un kiosco (CAM-001, MOD-005) y
+    # ERROR para el resto (MOD-007 tiene categoría inválida; MOD-008 es puesto).
+    ("AVISO", "fotografias.csv", None, "el kiosco no tiene foto de fachada")
+    for _ in ("CAM-001", "MOD-005")
+] + [
+    ("ERROR", "fotografias.csv", None, "el establecimiento no tiene foto de fachada")
+    for _ in ("MOD-007", "MOD-008")
 ]
 
 
@@ -93,6 +98,10 @@ class DatosConErrores(unittest.TestCase):
                 )
                 self.assertIsNotNone(encontrado, f"no se reportó: {nivel} {archivo} fila {fila}: {fragmento}")
                 pendientes.remove(encontrado)
+
+    def test_foto_de_fachada_faltante_es_aviso_solo_en_kioscos(self):
+        niveles = {h.codigo: h.nivel for h in self.hallazgos if "foto de fachada" in h.mensaje}
+        self.assertEqual({"CAM-001": "AVISO", "MOD-005": "AVISO", "MOD-007": "ERROR", "MOD-008": "ERROR"}, niveles)
 
     def test_no_reporta_nada_que_no_este_previsto(self):
         """Evita falsos positivos: todo lo reportado debe estar en ESPERADOS."""

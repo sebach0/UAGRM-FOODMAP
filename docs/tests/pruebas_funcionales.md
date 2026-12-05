@@ -72,8 +72,8 @@ Columna "Esperado": la fuente del valor y el valor obtenido en esta ejecución. 
 
 | CP | Flujo | Pasos | Esperado | Evidencia |
 |---|---|---|---|---|
-| CP-02.1 | Principal | Elegir Vallecitos, Todas y Módulos | Marcadores y lista = API por zona (2, 13 y 11), con los mismos códigos; todos los marcadores dentro del mapa (encuadre) | `CP-02.1-zona-vallecitos` |
-| CP-02.2 | A1 | Elegir Campo y luego "Buscar en todas las zonas" | Campo: 0 en la API; "No hay establecimientos relevados en Campo Universitario." en la lista y en el mapa; el botón pasa a Todas con 13 | `CP-02.2-campo-sin-establecimientos` |
+| CP-02.1 | Principal | Elegir Vallecitos, Todas y Módulos | Marcadores y lista = API por zona (2, 24 y 18 desde el levantamiento de kioscos; antes 2, 13 y 11), con los mismos códigos; todos los marcadores dentro del mapa (encuadre) | `CP-02.1-zona-vallecitos` |
+| CP-02.2 | A1 (simulado) | Elegir Campo, con sus locales quitados de la respuesta real, y luego "Buscar en todas las zonas" | "No hay establecimientos relevados en Campo Universitario." en la lista y en el mapa; el botón pasa a Todas con los de las otras zonas. Simulado desde el levantamiento de kioscos (2026-12-04), que dejó locales en todas las zonas | `CP-02.2-campo-sin-establecimientos` |
 
 ### CU-03 Buscar un establecimiento
 
@@ -129,8 +129,9 @@ El flujo A1 de CU-05 (el local es de otra zona y el selector cambia) se prueba e
 | CP | Flujo | Pasos | Esperado | Evidencia |
 |---|---|---|---|---|
 | CP-09.1 | Principal | Desde MOD-006, categoría Cafetería | Tarjeta = API `mas-cercano`: Cafe Cero (MOD-008) a 155 m; línea en el mapa con "155 m en línea recta"; "Ver ficha" abre MOD-008 | `CP-09.1-cafeteria-mas-cercana` |
-| CP-09.2 | A1 | Categoría Kiosco | API 404; "No hay kioscos o snacks relevados." | — |
+| CP-09.2 | A1 (simulado) | Categoría Kiosco con la API respondiendo 404 | "No hay kioscos o snacks relevados." Simulado desde el levantamiento de kioscos (2026-12-04), que dejó locales en todas las categorías | — |
 | CP-09.3 | A2 | Sin ubicación | "Buscar el más cercano" y "Buscar dentro del radio" desactivados, con "Activa tu ubicación arriba para usar esta herramienta." | — |
+| CP-09.5 | Principal | Desde MOD-006, categoría Kiosco | Tarjeta = API `mas-cercano` (un kiosco a 84 m); línea en el mapa; "Ver ficha" abre su código | `CP-09.5-kiosco-mas-cercano` |
 | CP-09.4 | Principal y CU-05 A1 | Desde VAL-001 con el selector en Vallecitos, categoría Restaurante | API: Chicken Salsa Express (MOD-002) a 9,6 km; el selector pasa a Módulos; el punto de la ubicación y el marcador elegido quedan dentro del mapa | `CP-09.4-mas-cercano-otra-zona` |
 
 ### CU-10 Buscar establecimientos dentro de un radio
@@ -167,7 +168,7 @@ Ver la sección 6.
 | CU-06 | CP-06.1 | A1: CP-06.2, 06.3 · A2: CP-06.4 | Aprobado |
 | CU-07 | CP-07.1 | A1: CP-07.2 · A2: CP-07.4 · A3: CP-07.3 · A4: CP-07.5 | Aprobado (ubicación real de un celular: aprobada en el despliegue, tarea 8.6) |
 | CU-08 | CP-08.1 | A1: CP-07.3 | Aprobado |
-| CU-09 | CP-09.1, 09.4 | A1: CP-09.2 · A2: CP-09.3 | Aprobado |
+| CU-09 | CP-09.1, 09.4, 09.5 | A1: CP-09.2 · A2: CP-09.3 | Aprobado |
 | CU-10 | CP-10.1 | A1: CP-10.2 · A2: CP-10.3 · A3: CP-09.3 | Aprobado |
 | CU-11 | CP-11.1, 11.2 | A1: CP-11.1 · A2: CP-11.3 | Aprobado |
 | CU-12 | CP-12.2, 12.3 (manual) | A1: CP-12.1 · A2: CP-12.4 | Aprobado (manual) |

@@ -29,7 +29,7 @@ export type EstadoMasCercano =
   | { estado: 'inicial' }
   | { estado: 'buscando' }
   | (Resultado & { estado: 'encontrado'; establecimiento: EstablecimientoCercano })
-  // 404 de la API: ningún establecimiento de esa categoría (hoy, los kioscos).
+  // 404 de la API: ningún establecimiento de esa categoría.
   | (Resultado & { estado: 'ninguno' })
   | { estado: 'error'; mensaje: string }
 
