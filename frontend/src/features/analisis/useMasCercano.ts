@@ -7,15 +7,19 @@ import type { Posicion } from '../ubicacion/useUbicacion'
 
 // Establecimiento más cercano a la ubicación del usuario (tarea 7.3, ADR-60).
 //
-// Usa /api/analisis/mas-cercano/ (tarea 5.7): PostGIS ordena por ST_Distance en
-// EPSG:32720 y devuelve el primero. Se podría tomar el primero de la tabla de
-// distancias de la 7.2, pero esta consulta es la operación espacial de la 7.3 y
-// admite filtrar por categoría ("la cafetería más cercana").
+// Usa /api/analisis/mas-cercano/ (tarea 5.7): el más cercano caminando por los
+// senderos (Dijkstra sobre la red, ADR-67), con distancia_red_m; si no se llega
+// por la red, el más cercano en línea recta (ST_Distance en EPSG:32720) y
+// distancia_red_m = null. Admite filtrar por categoría ("la cafetería más cercana").
+// El camino hasta el resultado lo traza useRuta.
 // Busca en las tres zonas, sin importar el selector del encabezado.
 
 export type CategoriaBuscada = CategoriaCodigo | 'todas'
 
-export type EstablecimientoCercano = Feature<Point, EstablecimientoProps & { distancia_m: number }>
+export type EstablecimientoCercano = Feature<
+  Point,
+  EstablecimientoProps & { distancia_m: number; distancia_red_m: number | null }
+>
 
 interface Resultado {
   categoria: CategoriaBuscada

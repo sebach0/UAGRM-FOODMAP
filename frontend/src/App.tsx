@@ -9,6 +9,7 @@ import type { Seleccion } from './features/map/seleccion'
 import { CATEGORIAS, type CategoriaCodigo } from './features/map/symbology'
 import { useMasCercano } from './features/analisis/useMasCercano'
 import { useRadio } from './features/analisis/useRadio'
+import { useRuta } from './features/analisis/useRuta'
 import { useDistancias } from './features/ubicacion/useDistancias'
 import { posicionDe, useUbicacion } from './features/ubicacion/useUbicacion'
 
@@ -66,9 +67,16 @@ function App() {
     setSeleccion((anterior) => ({ codigo, origen, cambioZona, n: (anterior?.n ?? 0) + 1 }))
   }
 
+  // Camino por los senderos hasta un local (ADR-67): lo piden el más cercano y
+  // el botón "Cómo llegar" de la ficha.
+  const ruta = useRuta(posicion)
+
   // Más cercano (tarea 7.3): el resultado pasa a ser el elegido, así queda
-  // resaltado en el mapa.
-  const masCercano = useMasCercano(posicion, (codigo) => elegir(codigo, 'analisis'))
+  // resaltado en el mapa, y se traza el camino hasta él.
+  const masCercano = useMasCercano(posicion, (codigo) => {
+    elegir(codigo, 'analisis')
+    ruta.trazar(codigo)
+  })
 
   // Búsqueda por radio (tarea 7.4). Con un radio de hasta 1 km y los predios a
   // ~10 km entre sí, los resultados son de una sola zona: si el selector está en
@@ -102,6 +110,7 @@ function App() {
           distancias={distancias}
           masCercano={masCercano}
           radio={radio}
+          ruta={ruta}
           establecimientos={establecimientos}
         />
         {/* Leaflet necesita una altura explícita: el mapa ocupa el resto del espacio. */}
@@ -114,7 +123,7 @@ function App() {
             seleccion={seleccion}
             onElegir={(codigo) => elegir(codigo, 'mapa')}
             ubicacion={ubicacion}
-            masCercano={masCercano.masCercano}
+            ruta={ruta.ruta}
             radio={radio.radio}
           />
         </main>

@@ -4,8 +4,8 @@ import { MapContainer, ScaleControl, TileLayer } from 'react-leaflet'
 import './fixLeafletIcons'
 import { CapaEstablecimientos, CapaSenderos, CapaSuperficies, CapaZonas, type InfoEstablecimiento } from './layers/Capas'
 import AjusteTamano from './layers/AjusteTamano'
-import CapaMasCercano from './layers/CapaMasCercano'
 import CapaRadio from './layers/CapaRadio'
+import CapaRuta from './layers/CapaRuta'
 import CapaUbicacion from './layers/CapaUbicacion'
 import EncuadreZona from './layers/EncuadreZona'
 import EnfoqueSeleccion from './layers/EnfoqueSeleccion'
@@ -16,7 +16,7 @@ import MapLegend from './MapLegend'
 import { CAPAS_URL, INITIAL_BOUNDS, OSM_ATTRIBUTION, OSM_MAX_ZOOM, OSM_TILE_URL, ZONAS, type ZonaSeleccion } from './mapConfig'
 import type { Seleccion } from './seleccion'
 import { posicionDe, type Ubicacion } from '../ubicacion/useUbicacion'
-import type { EstadoMasCercano } from '../analisis/useMasCercano'
+import type { EstadoRuta } from '../analisis/useRuta'
 import type { EstadoRadio } from '../analisis/useRadio'
 
 export type Visibilidad = Record<CapaId, boolean>
@@ -67,8 +67,8 @@ interface MapViewProps {
   onElegir: (codigo: string) => void
   // Ubicación del usuario (tarea 7.1), guardada en App.
   ubicacion: Ubicacion
-  // Resultado del más cercano (tarea 7.3): línea hasta el local.
-  masCercano: EstadoMasCercano
+  // Camino hasta un local (ADR-67): lo piden el más cercano y "Cómo llegar".
+  ruta: EstadoRuta
   // Búsqueda por radio (tarea 7.4): círculo alrededor de la ubicación.
   radio: EstadoRadio
 }
@@ -81,7 +81,7 @@ export default function MapView({
   seleccion,
   onElegir,
   ubicacion,
-  masCercano,
+  ruta,
   radio,
 }: MapViewProps) {
   // Capas de la API (tarea 6.3): cada una se pide una vez, completa.
@@ -189,11 +189,11 @@ export default function MapView({
         {posicion && <CapaUbicacion posicion={posicion} />}
         {/* Círculo de la búsqueda por radio; key: cada búsqueda vuelve a encuadrar. */}
         {radio.estado === 'lista' && <CapaRadio key={radio.id} desde={radio.desde} radio={radio.radio} />}
-        {/* Línea del más cercano: solo mientras el resultado siga elegido (elegir
-            otro local o una ubicación nueva la quitan). key: cada búsqueda
-            vuelve a encuadrar, aunque el resultado sea el mismo. */}
-        {masCercano.estado === 'encontrado' && masCercano.establecimiento.properties.codigo === elegido && (
-          <CapaMasCercano key={masCercano.id} desde={masCercano.desde} establecimiento={masCercano.establecimiento} />
+        {/* Camino hasta el local: solo mientras siga elegido (elegir otro local o
+            una ubicación nueva lo quitan). key: cada pedido vuelve a encuadrar,
+            aunque el local sea el mismo. */}
+        {ruta.estado === 'lista' && ruta.codigo === elegido && (
+          <CapaRuta key={ruta.id} desde={ruta.desde} ruta={ruta.ruta} />
         )}
       </MapContainer>
       <MapLegend visibles={visibles} conteos={conteos} onAlternar={alternar} />

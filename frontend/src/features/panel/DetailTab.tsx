@@ -3,9 +3,11 @@ import { CategoryMarker } from '../map/CategoryIcon'
 import { ZONAS } from '../map/mapConfig'
 import { contornoDe, estiloDeCategoria } from '../map/symbology'
 import { distancia, fechaCorta, metrosCuadrados } from '../../lib/formato'
+import { type Ruta, textoRuta } from '../analisis/useRuta'
 import type { EstadoDistancias } from '../ubicacion/useDistancias'
 import type { EstadoUbicacion } from '../ubicacion/useUbicacion'
 import { type FichaProps, type Fotografia, useFicha } from './ficha'
+import { BOTON_SECUNDARIO } from './analisisComun'
 import { agruparHorarios } from './horarios'
 
 // Pestaña "Ficha" (diseño de la tarea 6.1). Desde la tarea 6.3 los datos vienen
@@ -110,15 +112,46 @@ function Distancia({
   return <p className="text-sm text-stone-600">Distancia: {contenido}</p>
 }
 
+// "Cómo llegar" (ADR-67): traza en el mapa el camino por los senderos desde la
+// ubicación del usuario hasta este local. Solo con la ubicación activa.
+function ComoLlegar({ codigo, ruta: { ruta, trazar } }: { codigo: string; ruta: Ruta }) {
+  const deEste = ruta.estado !== 'inicial' && ruta.codigo === codigo ? ruta : null
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <button
+        type="button"
+        onClick={() => trazar(codigo)}
+        disabled={deEste?.estado === 'buscando'}
+        className={BOTON_SECUNDARIO}
+      >
+        {deEste?.estado === 'buscando' ? 'Buscando el camino…' : 'Cómo llegar'}
+      </button>
+      <p role="status" className="text-sm text-stone-600">
+        {deEste?.estado === 'lista' && (
+          <>
+            <span className="font-medium text-stone-900 tabular-nums">
+              {distancia(textoRuta(deEste.ruta.properties).medida)}
+            </span>{' '}
+            {textoRuta(deEste.ruta.properties).detalle}. El camino está en el mapa.
+          </>
+        )}
+        {deEste?.estado === 'error' && <span className="text-red-800">No se pudo trazar el camino: {deEste.mensaje}.</span>}
+      </p>
+    </div>
+  )
+}
+
 interface DetailTabProps {
   codigo: string | null
   // Distancias y ubicación del usuario (tareas 7.1 y 7.2), guardadas en App.
   distancias: EstadoDistancias
   ubicacion: EstadoUbicacion['estado']
   onUbicar: () => void
+  // Camino hasta el local (ADR-67), guardado en App.
+  ruta: Ruta
 }
 
-export default function DetailTab({ codigo, distancias, ubicacion, onUbicar }: DetailTabProps) {
+export default function DetailTab({ codigo, distancias, ubicacion, onUbicar, ruta }: DetailTabProps) {
   const carga = useFicha(codigo)
 
   if (carga.estado === 'vacia') {
@@ -190,6 +223,7 @@ export default function DetailTab({ codigo, distancias, ubicacion, onUbicar }: D
           {zona?.nombre} · sector {e.sector}
         </p>
         <Distancia codigo={e.codigo} distancias={distancias} ubicacion={ubicacion} onUbicar={onUbicar} />
+        {ubicacion === 'activa' && <ComoLlegar codigo={e.codigo} ruta={ruta} />}
       </Seccion>
 
       <Seccion titulo="Horarios">

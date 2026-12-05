@@ -1449,6 +1449,31 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 
 ---
 
+## Camino por los senderos y "Cómo llegar" (2026-12-05) ✅
+
+Propuesta del autor: que el camino hasta un local siga los senderos y no la línea recta. Ampliación del alcance aprobada (decisiones 1–7, opción "a": el más cercano es caminando; con "Cómo llegar" en la ficha). ADR-67.
+
+### Análisis previo (datos reales)
+
+- Red de senderos de OSM: Campus 1 componente (5,9 km), Vallecitos 1 (4,8 km), Módulos 1 principal (14,7 km) + Hábitat (354 m) + 5 pedazos de 19 a 67 m. Los 24 establecimientos están a 0–27 m de un sendero.
+- `ST_Node` de los 349 senderos: 761 tramos en ~20 ms. pgRouting no está disponible en la imagen de PostGIS.
+
+### Implementación
+
+- `backend/apps/spatial/red.py` (nuevo): red desde PostGIS (UTM 20S), anclaje al tramo más cercano (máx. 100 m), Dijkstra con `heapq`, reconstrucción del camino y regla "directo" junto al local.
+- `views.py`: `mas-cercano` ordena por distancia caminando (`distancia_red_m`, null sin camino) y `RutaView` (`/api/analisis/ruta/`, tipos `red`, `directo`, `linea_recta` con `motivo`).
+- Frontend: `useRuta.ts` (pedido del camino, válido mientras no cambie la ubicación), `CapaRuta.tsx` (reemplaza a `CapaMasCercano.tsx`: recorrido continuo, accesos punteados, encuadre), tarjeta del más cercano ("213 m caminando · 155 m en línea recta") y botón "Cómo llegar" en la ficha con la ubicación activa.
+- Pruebas: `test_rutas.py` (14 casos, P-RUTA-01 a 14); e2e CP-09.1, 09.4 y 09.5 actualizados, CP-06.5 y 06.6 nuevos.
+
+### Evidencias
+
+- Datos reales desde la entrada de MOD-006: kiosco más cercano MOD-013, 174 m caminando (84 m en línea recta); cafetería MOD-008, 213 m (155 m); hacia CAM-001: sin camino (línea recta 480 m); desde Vallecitos a Módulos: sin camino.
+- Backend: `Ran 109 tests … OK`. Frontend: `tsc -b`, oxlint y `npm run build` sin errores. e2e: 71 aprobadas, 1 omitida (la de siempre). Capturas nuevas o actualizadas: CP-06.5, CP-09.1, CP-09.4 y CP-09.5.
+- Errores encontrados y corregidos al probar: el camino desde la entrada del propio local daba 9,6 m (ir al sendero y volver) → regla "directo"; un vértice repetido cuando el destino cae justo en un nodo → se quitan los repetidos; la captura de CP-06.5 se tomaba antes del encuadre → espera a que el mapa se detenga.
+- Pendiente: despliegue en Railway (automático con el push; no requiere `importar_gis`).
+
+---
+
 ## Cambio de nombre: "Campo" → "Campus" (2026-12-05) ✅
 
 - Pedido del autor. El código `CAM` y los sectores `CAM-NO`… no cambian. Coincide con el nombre de OpenStreetMap ("Campus Universitario Universidad Autónoma Gabriel René Moreno").

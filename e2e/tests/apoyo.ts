@@ -21,6 +21,16 @@ export interface PropsEstablecimiento {
   categoria: 'comedor' | 'cafeteria' | 'restaurante' | 'kiosco'
   zona: 'MOD' | 'CAM' | 'VAL'
   distancia_m?: number
+  distancia_red_m?: number | null // más cercano: caminando por los senderos (ADR-67)
+}
+
+// Camino por los senderos (/api/analisis/ruta/, ADR-67).
+export interface PropsRuta {
+  codigo: string
+  tipo: 'red' | 'directo' | 'linea_recta'
+  motivo: string | null
+  longitud_m: number
+  distancia_recta_m: number
 }
 
 export interface Coleccion<P> {
@@ -38,6 +48,9 @@ export const establecimientos = (request: APIRequestContext, consulta = '') =>
   api<Coleccion<PropsEstablecimiento>>(request, `/establecimientos/${consulta}`).then((c) => c.features.map((f) => f.properties))
 
 export const desde = (punto: { latitude: number; longitude: number }) => `lat=${punto.latitude}&lon=${punto.longitude}`
+
+export const rutaApi = (request: APIRequestContext, punto: { latitude: number; longitude: number }, codigo: string) =>
+  api<{ properties: PropsRuta }>(request, `/analisis/ruta/?${desde(punto)}&codigo=${codigo}`).then((f) => f.properties)
 
 // --- Formatos de la interfaz (lib/formato.ts del frontend) -----------------
 // Se repiten aquí para comparar el texto que se ve con el valor de la API.

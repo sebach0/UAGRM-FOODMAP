@@ -170,6 +170,27 @@ Datos ficticios importados con `importar_gis` (con su foto). Cada caso siembra u
 | P-VAL-14 | Estado distinto del GeoJSON | Atributo distinto |
 | P-VAL-15 | GPS de campo en las observaciones | Distancia de ~10,6 m (INFO), sin error |
 
+### 4.8 Camino por los senderos (`apps/spatial/test_rutas.py`, ADR-67)
+
+Algoritmo con redes pequeñas en coordenadas planas (sin base) y API con una red FICTICIA de medidas conocidas, en metros desde VAL-001 (esquema en el archivo). Resultado: **OK** (2026-12-05); suite completa `Ran 109 tests … OK`.
+
+| ID | Caso | Verifica |
+|---|---|---|
+| P-RUTA-01 | `subtramo` | Parte de una polilínea entre dos distancias, en los dos sentidos |
+| P-RUTA-02 | Dos ramas | Dijkstra elige la de 14,1 m y no la de 30 m |
+| P-RUTA-03 | Componentes separados | Sin camino |
+| P-RUTA-04 | Lejos de la red | A más de 100 m no se ancla |
+| P-RUTA-05 | Zona del anclaje | El destino se ancla en un tramo de su zona |
+| P-RUTA-06 | Rodeo por la red | `ruta`: 25 + 142 + 12 = 179 m, vértices (60,30) (130,30) (130,−12) (100,−12), `destino` = entrada del local |
+| P-RUTA-07 | Mismo tramo | 5 + 40 + 30 = 75 m, sin pasar por nodos |
+| P-RUTA-08 | Junto al local | Tipo `directo`, 5 m (ir al sendero y volver sería más largo) |
+| P-RUTA-09 | Sin camino | Tipo `linea_recta`, motivo `sin_camino`, longitud = distancia recta |
+| P-RUTA-10 | Punto lejos de la red | Tipo `linea_recta`, motivo `lejos_de_la_red` |
+| P-RUTA-11 | Parámetros | Código inexistente 404; sin lat/lon 400 |
+| P-RUTA-12 | Más cercano caminando | Elige VAL-001 (115 m caminando) aunque VAL-002 esté más cerca en línea recta (40,3 m); igual a la longitud de `ruta` |
+| P-RUTA-13 | Más cercano sin camino | Usa la línea recta; `distancia_red_m` null |
+| P-RUTA-14 | Más cercano lejos de la red | Usa la línea recta; `distancia_red_m` null |
+
 ## 5. Problemas encontrados por las pruebas y corregidos
 
 | Caso | Problema | Corrección |

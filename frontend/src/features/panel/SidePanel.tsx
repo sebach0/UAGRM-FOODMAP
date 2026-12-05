@@ -10,6 +10,7 @@ import type { CategoriaCodigo } from '../map/symbology'
 import type { EstadoDistancias } from '../ubicacion/useDistancias'
 import type { Ubicacion } from '../ubicacion/useUbicacion'
 import type { MasCercano } from '../analisis/useMasCercano'
+import type { Ruta } from '../analisis/useRuta'
 import type { Radio } from '../analisis/useRadio'
 
 // Panel de la aplicación (diseño de la tarea 6.1).
@@ -48,6 +49,8 @@ interface SidePanelProps {
   masCercano: MasCercano
   // Búsqueda por radio (tarea 7.4).
   radio: Radio
+  // Camino hasta un local (ADR-67): "Cómo llegar" en la ficha.
+  ruta: Ruta
   // Todos los establecimientos (los carga App): el detalle de superficies (7.5).
   establecimientos: EstadoCapa<Establecimientos>
 }
@@ -60,6 +63,7 @@ export default function SidePanel({
   distancias,
   masCercano,
   radio,
+  ruta,
   establecimientos,
   ...explorar
 }: SidePanelProps) {
@@ -162,6 +166,7 @@ export default function SidePanel({
               distancias={distancias}
               ubicacion={ubicacion.ubicacion.estado}
               onUbicar={ubicacion.ubicar}
+              ruta={ruta}
             />
           )}
           {pestana === 'analisis' && (

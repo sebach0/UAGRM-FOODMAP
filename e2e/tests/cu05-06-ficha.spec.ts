@@ -1,17 +1,23 @@
 import { type APIRequestContext, expect, type Page, test } from '@playwright/test'
 import {
   abrir,
+  activarUbicacion,
   api,
   cerrarLeyenda,
+  distancia,
   elegirZona,
   esMovil,
   establecimientos,
   evidencia,
   filasExplorar,
   herramienta,
+  mapaQuieto,
   marcadores,
   metrosCuadrados,
   pestana,
+  PUNTOS,
+  rutaApi,
+  trazos,
 } from './apoyo'
 
 // CU-05 — Seleccionar un establecimiento (M01, M02) y CU-06 — Consultar la
@@ -174,5 +180,43 @@ test.describe('CU-06 Consultar la ficha', () => {
     await elegirEnLista(page, e.nombre!)
     await expect(page.locator('#panel-ficha')).toContainText(`No se pudo cargar la ficha de ${e.codigo}: sin conexión con el servidor.`)
     await evidencia(page, 'CP-06.4-ficha-api-caida')
+  })
+})
+
+// "Cómo llegar" (ADR-67): camino por los senderos desde la ubicación hasta el
+// local de la ficha. La ubicación se simula en la entrada del MOD-006.
+test.describe('CU-06 Cómo llegar desde la ficha', () => {
+  test.use({ geolocation: PUNTOS.MOD_006, permissions: ['geolocation'] })
+
+  async function comoLlegar(page: Page, codigo: string) {
+    const e = await ficha(page.request, codigo)
+    await abrir(page)
+    await activarUbicacion(page)
+    await elegirZona(page, 'Todas')
+    await elegirEnLista(page, e.nombre ?? 'Sin nombre visible', codigo)
+    await page.locator('#panel-ficha').getByRole('button', { name: 'Cómo llegar' }).click()
+  }
+
+  test('CP-06.5 traza el camino por los senderos con la distancia del servidor', async ({ page, request }) => {
+    const r = await rutaApi(request, PUNTOS.MOD_006, 'MOD-008')
+    expect(r.tipo).toBe('red')
+    await comoLlegar(page, 'MOD-008')
+    await expect(page.locator('#panel-ficha').getByRole('status')).toContainText(
+      `${distancia(r.longitud_m)} caminando por los senderos. El camino está en el mapa.`,
+    )
+    await expect(trazos(page, 'ruta')).toHaveCount(3)
+    await mapaQuieto(page)
+    await evidencia(page, 'CP-06.5-como-llegar')
+  })
+
+  test('CP-06.6 sin camino por los senderos: lo dice y usa la línea recta', async ({ page, request }) => {
+    // Ningún sendero de OSM cruza la Av. 26 de Febrero entre Módulos y Campus.
+    const r = await rutaApi(request, PUNTOS.MOD_006, 'CAM-001')
+    expect([r.tipo, r.motivo]).toEqual(['linea_recta', 'sin_camino'])
+    await comoLlegar(page, 'CAM-001')
+    await expect(page.locator('#panel-ficha').getByRole('status')).toContainText(
+      `${distancia(r.distancia_recta_m)} en línea recta (sin camino por los senderos)`,
+    )
+    await expect(trazos(page, 'ruta')).toHaveCount(1)
   })
 })

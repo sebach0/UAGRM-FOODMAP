@@ -9,11 +9,12 @@ en EPSG:4326 (ADR-02). SQL que genera el ORM, en esencia:
   superficies  ST_Area(ST_Transform(geom, 32720)) y SUM(ST_Area(ST_Transform(superficie, 32720)))
 
 ST_DWithin usa el índice GiST funcional sobre ST_Transform(ubicacion, 32720) (ADR-52).
-Las distancias son en línea recta, no por los senderos (fuera de alcance).
+Las distancias de cercanos/ son en línea recta. mas-cercano/ elige por la distancia
+caminando por los senderos y ruta/ traza ese camino (ADR-67, apps/spatial/red.py).
 """
 
 from django.contrib.gis.db.models.functions import Area, Distance, Transform
-from django.contrib.gis.geos import Point
+from django.contrib.gis.geos import LineString, Point
 from django.db.models import Count, Sum
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import generics
@@ -23,10 +24,13 @@ from rest_framework.views import APIView
 
 from apps.establishments.filters import EstablecimientoFilter
 from apps.establishments.models import UTM_20S, Establecimiento
+from apps.spatial.red import Red
 from apps.spatial.serializers import (
     EstablecimientoDistanciaSerializer,
+    EstablecimientoMasCercanoSerializer,
     PuntoRadioSerializer,
     PuntoSerializer,
+    RutaParametrosSerializer,
     SuperficiesZonaSerializer,
 )
 from apps.zones.models import ZonaUniversitaria
@@ -70,17 +74,107 @@ class CercanosView(DistanciasMixin, generics.ListAPIView):
     parametros_class = PuntoRadioSerializer
 
 
+def metros(valor: float | None) -> float | None:
+    return None if valor is None else round(valor, 1)
+
+
+def en_utm(punto: Point) -> tuple[float, float]:
+    utm = punto.transform(UTM_20S, clone=True)
+    return (utm.x, utm.y)
+
+
 class MasCercanoView(DistanciasMixin, generics.GenericAPIView):
     """El establecimiento más cercano al punto (?lat=&lon=), como un Feature.
 
     Con filtros: la cafetería más cercana es ?lat=&lon=&categoria=cafeteria.
+
+    "Más cercano" es caminando por los senderos (ADR-67): Dijkstra desde el punto
+    y, entre los que se alcanzan por la red, el de menor recorrido (distancia_red_m).
+    Si el punto está lejos de la red o ninguno se alcanza, el más cercano en línea
+    recta (distancia_red_m = null).
+    """
+
+    serializer_class = EstablecimientoMasCercanoSerializer
+
+    def get(self, request, *args, **kwargs):
+        candidatos = list(self.filter_queryset(self.get_queryset()))  # por línea recta
+        if not candidatos:
+            raise NotFound("Ningún establecimiento cumple los filtros.")
+        datos = self.parametros()
+        red = Red.desde_la_base()
+        origen = red.anclar(en_utm(Point(datos["lon"], datos["lat"], srid=4326)))
+        alcanzados = []
+        if origen is not None:
+            arbol = red.desde(origen)
+            for e in candidatos:
+                destino = red.anclar(en_utm(e.ubicacion), e.zona.codigo)
+                camino = arbol.camino(destino) if destino else None
+                if camino is not None:
+                    e.distancia_red = camino.total
+                    alcanzados.append(e)
+        if alcanzados:
+            elegido = min(alcanzados, key=lambda e: (e.distancia_red, e.distancia.m, e.codigo))
+        else:
+            elegido = candidatos[0]
+        return Response(self.get_serializer(elegido).data)
+
+
+class RutaView(APIView):
+    """Camino desde el punto (?lat=&lon=) hasta un establecimiento (?codigo=), como un
+    Feature LineString en EPSG:4326 (ADR-67).
+
+    tipo "red": la línea va de la proyección del punto sobre el sendero más cercano a
+    la de la entrada del local; los tramos de acceso (en línea recta) los dibuja el
+    cliente. longitud_m = acceso de partida + recorrido por la red + acceso de llegada.
+    tipo "directo": el punto está junto al local (ir directo es más corto que ir al
+    sendero y volver); la línea une los dos puntos.
+    tipo "linea_recta": no hay camino por la red; la línea une los dos puntos y
+    motivo dice por qué (lejos_de_la_red, destino_lejos_de_la_red o sin_camino).
     """
 
     def get(self, request, *args, **kwargs):
-        establecimiento = self.filter_queryset(self.get_queryset()).first()
+        parametros = RutaParametrosSerializer(data=request.query_params)
+        parametros.is_valid(raise_exception=True)
+        datos = parametros.validated_data
+        establecimiento = Establecimiento.objects.select_related("zona").filter(codigo=datos["codigo"]).first()
         if establecimiento is None:
-            raise NotFound("Ningún establecimiento cumple los filtros.")
-        return Response(self.get_serializer(establecimiento).data)
+            raise NotFound("No existe el establecimiento.")
+        punto = Point(datos["lon"], datos["lat"], srid=4326)
+        desde, hasta = en_utm(punto), en_utm(establecimiento.ubicacion)
+        recta = Point(desde, srid=UTM_20S).distance(Point(hasta, srid=UTM_20S))
+
+        red = Red.desde_la_base()
+        origen = red.anclar(desde)
+        destino = red.anclar(hasta, establecimiento.zona.codigo)
+        camino, motivo = None, None
+        if origen is None:
+            motivo = "lejos_de_la_red"
+        elif destino is None:
+            motivo = "destino_lejos_de_la_red"
+        else:
+            camino = red.desde(origen).camino(destino)
+            if camino is None:
+                motivo = "sin_camino"
+
+        coords = camino.coords if camino else [desde, hasta]
+        tipo = "linea_recta" if camino is None else "directo" if camino.directo else "red"
+        linea = LineString(coords, srid=UTM_20S).transform(4326, clone=True)
+        return Response({
+            "type": "Feature",
+            "geometry": {"type": "LineString", "coordinates": [[round(x, 7), round(y, 7)] for x, y in linea.coords]},
+            "properties": {
+                "codigo": establecimiento.codigo,
+                # Entrada del local: el cliente dibuja hasta aquí el tramo de acceso final.
+                "destino": [round(establecimiento.ubicacion.x, 7), round(establecimiento.ubicacion.y, 7)],
+                "tipo": tipo,
+                "motivo": motivo,
+                "longitud_m": metros(camino.total if camino else recta),
+                "distancia_recta_m": metros(recta),
+                "recorrido_m": metros(camino and camino.recorrido),
+                "acceso_origen_m": metros(camino and camino.acceso_origen),
+                "acceso_destino_m": metros(camino and camino.acceso_destino),
+            },
+        })
 
 
 class SuperficiesPorZonaView(APIView):

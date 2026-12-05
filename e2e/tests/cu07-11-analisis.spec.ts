@@ -19,6 +19,7 @@ import {
   type PropsEstablecimiento,
   PUNTOS,
   pestana,
+  rutaApi,
   trazos,
 } from './apoyo'
 
@@ -160,21 +161,26 @@ test.describe('CU-09 Encontrar el establecimiento más cercano', () => {
   test.describe('desde la entrada del MOD-006', () => {
     test.use({ geolocation: PUNTOS.MOD_006, permissions: ['geolocation'] })
 
-    test('CP-09.1 la cafetería más cercana: tarjeta, línea en el mapa y distancia de PostGIS', async ({ page, request }) => {
+    test('CP-09.1 la cafetería más cercana caminando: tarjeta, camino por los senderos y distancias del servidor', async ({ page, request }) => {
       const e = await api<{ properties: PropsEstablecimiento }>(
         request,
         `/analisis/mas-cercano/?${desde(PUNTOS.MOD_006)}&categoria=cafeteria`,
       ).then((f) => f.properties)
+      const r = await rutaApi(request, PUNTOS.MOD_006, e.codigo)
+      expect(r.tipo).toBe('red')
+      expect(r.longitud_m).toBe(e.distancia_red_m) // la misma medida en las dos rutas de la API
 
       await conUbicacion(page)
       await masCercano(page).getByLabel('Categoría').selectOption('cafeteria')
       await masCercano(page).getByRole('button', { name: 'Buscar el más cercano' }).click()
       const tarjeta = masCercano(page).getByRole('status')
       await expect(tarjeta).toContainText(e.nombre ?? 'Sin nombre visible')
-      await expect(tarjeta).toContainText(distancia(e.distancia_m!))
-      await expect(trazos(page, 'mas-cercano')).toHaveCount(1)
-      await expect(page.locator('.leaflet-tooltip').filter({ hasText: 'en línea recta' })).toContainText(
-        `${distancia(e.distancia_m!)} en línea recta`,
+      await expect(tarjeta).toContainText(`${distancia(e.distancia_red_m!)} caminando`)
+      await expect(tarjeta).toContainText(`${distancia(e.distancia_m!)} en línea recta`)
+      // Acceso punteado, recorrido por los senderos y acceso final.
+      await expect(trazos(page, 'ruta')).toHaveCount(3)
+      await expect(page.locator('.leaflet-tooltip').filter({ hasText: 'caminando' })).toContainText(
+        `${distancia(r.longitud_m)} caminando por los senderos`,
       )
       await mapaQuieto(page)
       await evidencia(page, 'CP-09.1-cafeteria-mas-cercana')
@@ -194,7 +200,7 @@ test.describe('CU-09 Encontrar el establecimiento más cercano', () => {
       await expect(masCercano(page)).toContainText('No hay kioscos o snacks relevados.')
     })
 
-    test('CP-09.5 el kiosco más cercano: tarjeta y distancia de PostGIS', async ({ page, request }) => {
+    test('CP-09.5 el kiosco más cercano caminando: tarjeta y camino por los senderos', async ({ page, request }) => {
       const e = await api<{ properties: PropsEstablecimiento }>(
         request,
         `/analisis/mas-cercano/?${desde(PUNTOS.MOD_006)}&categoria=kiosco`,
@@ -206,8 +212,8 @@ test.describe('CU-09 Encontrar el establecimiento más cercano', () => {
       await masCercano(page).getByRole('button', { name: 'Buscar el más cercano' }).click()
       const tarjeta = masCercano(page).getByRole('status')
       await expect(tarjeta).toContainText(e.nombre ?? 'Sin nombre visible')
-      await expect(tarjeta).toContainText(distancia(e.distancia_m!))
-      await expect(trazos(page, 'mas-cercano')).toHaveCount(1)
+      await expect(tarjeta).toContainText(`${distancia(e.distancia_red_m!)} caminando`)
+      await expect(trazos(page, 'ruta')).toHaveCount(3)
       await mapaQuieto(page)
       await evidencia(page, 'CP-09.5-kiosco-mas-cercano')
       await masCercano(page).getByRole('button', { name: 'Ver ficha' }).click()
@@ -224,6 +230,7 @@ test.describe('CU-09 Encontrar el establecimiento más cercano', () => {
         `/analisis/mas-cercano/?${desde(PUNTOS.VAL_001)}&categoria=restaurante`,
       ).then((f) => f.properties)
       expect(e.zona).not.toBe('VAL')
+      expect(e.distancia_red_m).toBeNull() // ningún sendero une Vallecitos con los otros predios
 
       await abrir(page)
       await elegirZona(page, 'Vallecitos')
@@ -232,7 +239,10 @@ test.describe('CU-09 Encontrar el establecimiento más cercano', () => {
       await expect(estadoUbicacion(page)).toContainText('Activa')
       await masCercano(page).getByLabel('Categoría').selectOption('restaurante')
       await masCercano(page).getByRole('button', { name: 'Buscar el más cercano' }).click()
-      await expect(masCercano(page).getByRole('status')).toContainText(distancia(e.distancia_m!))
+      await expect(masCercano(page).getByRole('status')).toContainText(
+        `${distancia(e.distancia_m!)} en línea recta (sin camino por los senderos)`,
+      )
+      await expect(trazos(page, 'ruta')).toHaveCount(1) // una sola línea punteada
       await expect(page.getByRole('radio', { name: e.zona === 'MOD' ? 'Módulos' : 'Campus' })).toBeChecked()
       await mapaQuieto(page)
       // Encuadre: el punto de la ubicación y el marcador elegido a la vista.

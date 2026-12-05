@@ -66,8 +66,8 @@ function TuUbicacion({ ubicacion, ubicar }: Ubicacion) {
 }
 
 // Herramienta "Establecimiento más cercano" (tarea 7.3). Busca en las tres zonas
-// con PostGIS (/api/analisis/mas-cercano/); el resultado queda elegido y
-// resaltado en el mapa con una línea desde tu ubicación.
+// (/api/analisis/mas-cercano/): el más cercano caminando por los senderos (ADR-67).
+// El resultado queda elegido y resaltado en el mapa con el camino desde tu ubicación.
 function MasCercanoHerramienta({
   masCercano: { masCercano, buscar },
   hayUbicacion,
@@ -115,12 +115,22 @@ function MasCercanoHerramienta({
                 {estiloDeCategoria(r.establecimiento.properties.categoria).nombre} ·{' '}
                 {ZONAS.find((z) => z.codigo === r.establecimiento.properties.zona)?.nombreCorto}
               </p>
-              <p className="text-xs text-stone-600">
-                <span className="font-medium text-stone-900 tabular-nums">
-                  {distancia(r.establecimiento.properties.distancia_m, aproximada)}
-                </span>{' '}
-                en línea recta
-              </p>
+              {/* Caminando por los senderos (ADR-67); si no se llega por la red, en línea recta. */}
+              {r.establecimiento.properties.distancia_red_m !== null ? (
+                <p className="text-xs text-stone-600">
+                  <span className="font-medium text-stone-900 tabular-nums">
+                    {distancia(r.establecimiento.properties.distancia_red_m, aproximada)}
+                  </span>{' '}
+                  caminando · {distancia(r.establecimiento.properties.distancia_m, aproximada)} en línea recta
+                </p>
+              ) : (
+                <p className="text-xs text-stone-600">
+                  <span className="font-medium text-stone-900 tabular-nums">
+                    {distancia(r.establecimiento.properties.distancia_m, aproximada)}
+                  </span>{' '}
+                  en línea recta (sin camino por los senderos)
+                </p>
+              )}
             </div>
             <button type="button" onClick={onVerFicha} className={BOTON_SECUNDARIO}>
               Ver ficha

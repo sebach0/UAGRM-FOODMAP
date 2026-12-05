@@ -37,6 +37,24 @@ class EstablecimientoDistanciaSerializer(EstablecimientoListaSerializer):
         return round(establecimiento.distancia.m, 1)
 
 
+class EstablecimientoMasCercanoSerializer(EstablecimientoDistanciaSerializer):
+    """El más cercano (ADR-67): además de la distancia en línea recta, la distancia
+    caminando por los senderos (null si no se llega por la red)."""
+
+    distancia_red_m = serializers.SerializerMethodField()
+
+    class Meta(EstablecimientoDistanciaSerializer.Meta):
+        fields = (*EstablecimientoDistanciaSerializer.Meta.fields, "distancia_red_m")
+
+    def get_distancia_red_m(self, establecimiento) -> float | None:
+        metros = getattr(establecimiento, "distancia_red", None)
+        return None if metros is None else round(metros, 1)
+
+
+class RutaParametrosSerializer(PuntoSerializer):
+    codigo = serializers.CharField(max_length=7)
+
+
 class SuperficiesZonaSerializer(serializers.Serializer):
     """Fila de la tabla de superficies (tarea 7.5)."""
 

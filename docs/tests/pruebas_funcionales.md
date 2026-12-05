@@ -47,9 +47,9 @@ Ejecución final: 2026-12-04, de 10:35 a 10:39, con `npm test` (2 procesos en pa
 | `cu01-mapa.spec.ts` | CU-01 | 4 | 7 (+1 omitida) |
 | `cu02-zonas.spec.ts` | CU-02 | 2 | 4 |
 | `cu03-04-busqueda.spec.ts` | CU-03, CU-04 | 5 | 10 |
-| `cu05-06-ficha.spec.ts` | CU-05, CU-06 | 6 | 12 |
-| `cu07-11-analisis.spec.ts` | CU-07 a CU-11 | 16 | 32 |
-| **Total** | **CU-01 a CU-11** | **33** | **65 aprobadas, 1 omitida** |
+| `cu05-06-ficha.spec.ts` | CU-05, CU-06 | 8 | 16 |
+| `cu07-11-analisis.spec.ts` | CU-07 a CU-11 | 17 | 34 |
+| **Total** | **CU-01 a CU-11** | **36** | **71 aprobadas, 1 omitida** (2026-12-05; 65 en la tarea 8.1) |
 
 La omitida es CP-01.3 en el celular: el tooltip aparece al **pasar el cursor**, que no existe en una pantalla táctil (allí tocar la superficie abre la ficha, lo que prueba CP-05.2).
 
@@ -107,6 +107,8 @@ El flujo A1 de CU-05 (el local es de otra zona y el selector cambia) se prueba e
 | CP-06.2 | A1 | Abrir fichas con datos no registrados (de la API: sin nombre MOD-001; sin precios MOD-001) | "Sin nombre visible" y "No se registraron precios." | `CP-06.2-dato-no-registrado` |
 | CP-06.3 | A1 (simulado) | Abrir MOD-002 con la respuesta sin fotografías ni horarios | "Sin fotografía disponible" y "Horario sin datos." | `CP-06.3-sin-foto-ni-horario` |
 | CP-06.4 | A2 (simulado) | Abrir MOD-002 con su ficha respondiendo 503 | "No se pudo cargar la ficha de MOD-002: sin conexión con el servidor." | `CP-06.4-ficha-api-caida` |
+| CP-06.5 | Cómo llegar (ADR-67) | Con la ubicación en MOD-006, abrir la ficha de MOD-008 y tocar "Cómo llegar" | Texto = API `ruta`: "213 m caminando por los senderos. El camino está en el mapa."; tres trazos en el mapa, encuadrados | `CP-06.5-como-llegar` |
+| CP-06.6 | Cómo llegar sin camino | Lo mismo hacia CAM-001 (ningún sendero cruza la Av. 26 de Febrero) | API `ruta`: `linea_recta`, `sin_camino`; "… en línea recta (sin camino por los senderos)" y una sola línea | — |
 
 ### CU-07 Obtener mi ubicación
 
@@ -128,11 +130,11 @@ El flujo A1 de CU-05 (el local es de otra zona y el selector cambia) se prueba e
 
 | CP | Flujo | Pasos | Esperado | Evidencia |
 |---|---|---|---|---|
-| CP-09.1 | Principal | Desde MOD-006, categoría Cafetería | Tarjeta = API `mas-cercano`: Cafe Cero (MOD-008) a 155 m; línea en el mapa con "155 m en línea recta"; "Ver ficha" abre MOD-008 | `CP-09.1-cafeteria-mas-cercana` |
+| CP-09.1 | Principal | Desde MOD-006, categoría Cafetería | Desde ADR-67: tarjeta = API `mas-cercano`: Cafe Cero (MOD-008), "213 m caminando · 155 m en línea recta"; `ruta` da la misma longitud; en el mapa, tres trazos (acceso, recorrido por los senderos y acceso) con "213 m caminando por los senderos"; "Ver ficha" abre MOD-008 | `CP-09.1-cafeteria-mas-cercana` |
 | CP-09.2 | A1 (simulado) | Categoría Kiosco con la API respondiendo 404 | "No hay kioscos o snacks relevados." Simulado desde el levantamiento de kioscos (2026-12-04), que dejó locales en todas las categorías | — |
 | CP-09.3 | A2 | Sin ubicación | "Buscar el más cercano" y "Buscar dentro del radio" desactivados, con "Activa tu ubicación arriba para usar esta herramienta." | — |
-| CP-09.5 | Principal | Desde MOD-006, categoría Kiosco | Tarjeta = API `mas-cercano` (un kiosco a 84 m); línea en el mapa; "Ver ficha" abre su código | `CP-09.5-kiosco-mas-cercano` |
-| CP-09.4 | Principal y CU-05 A1 | Desde VAL-001 con el selector en Vallecitos, categoría Restaurante | API: Chicken Salsa Express (MOD-002) a 9,6 km; el selector pasa a Módulos; el punto de la ubicación y el marcador elegido quedan dentro del mapa | `CP-09.4-mas-cercano-otra-zona` |
+| CP-09.5 | Principal | Desde MOD-006, categoría Kiosco | Tarjeta = API `mas-cercano` (MOD-013, 174 m caminando, 84 m en línea recta); camino de tres trazos en el mapa; "Ver ficha" abre su código | `CP-09.5-kiosco-mas-cercano` |
+| CP-09.4 | Principal y CU-05 A1 | Desde VAL-001 con el selector en Vallecitos, categoría Restaurante | API: Chicken Salsa Express (MOD-002) a 9,6 km, sin camino por los senderos (`distancia_red_m` null): "en línea recta (sin camino por los senderos)" y una sola línea punteada; el selector pasa a Módulos; el punto de la ubicación y el marcador elegido quedan dentro del mapa | `CP-09.4-mas-cercano-otra-zona` |
 
 ### CU-10 Buscar establecimientos dentro de un radio
 
@@ -165,7 +167,7 @@ Ver la sección 6.
 | CU-03 | CP-03.1 | A1: CP-03.2 · A2: CP-03.3 | Aprobado |
 | CU-04 | CP-04.1 | A1: CP-04.2 | Aprobado |
 | CU-05 | CP-05.1, 05.2 | A1: CP-09.4 | Aprobado |
-| CU-06 | CP-06.1 | A1: CP-06.2, 06.3 · A2: CP-06.4 | Aprobado |
+| CU-06 | CP-06.1, 06.5 (Cómo llegar) | A1: CP-06.2, 06.3 · A2: CP-06.4 · sin camino: CP-06.6 | Aprobado |
 | CU-07 | CP-07.1 | A1: CP-07.2 · A2: CP-07.4 · A3: CP-07.3 · A4: CP-07.5 | Aprobado (ubicación real de un celular: aprobada en el despliegue, tarea 8.6) |
 | CU-08 | CP-08.1 | A1: CP-07.3 | Aprobado |
 | CU-09 | CP-09.1, 09.4, 09.5 | A1: CP-09.2 · A2: CP-09.3 | Aprobado |
