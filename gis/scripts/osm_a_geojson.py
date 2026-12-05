@@ -30,7 +30,7 @@ SALIDA_POR_DEFECTO = RAIZ / "gis" / "processed" / "predios_osm.geojson"
 # Zona del proyecto -> (nombre, vías OSM que la forman, en orden de partes).
 # Correspondencia confirmada por el autor (2026-12-02).
 ZONAS: dict[str, tuple[str, list[int]]] = {
-    "CAM": ("Campo Universitario", [165843591]),
+    "CAM": ("Campus Universitario", [165843591]),  # nombre cambiado el 2026-12-05
     "MOD": ("Módulos universitarios", [326801503, 411738469]),  # Ciudadela + Fac. del Hábitat
     "VAL": ("Vallecitos", [352339564]),
 }

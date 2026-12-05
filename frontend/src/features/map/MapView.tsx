@@ -138,7 +138,7 @@ export default function MapView({
   const alternar = (id: CapaId) => setVisibles((v) => ({ ...v, [id]: !v[id] }))
 
   // Mapa sin marcadores: se avisa para que no parezca un error. Si la zona no
-  // tiene locales relevados (hoy, el Campo Universitario) se dice eso; si los
+  // tiene locales relevados se dice eso; si los
   // tiene pero la búsqueda no deja ninguno, se dice eso otro (tarea 6.6).
   const avisoSinMarcadores =
     !visibles.establecimientos || conteos.establecimientos !== 0 || relevadosEnZona === null

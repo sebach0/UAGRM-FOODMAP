@@ -1449,6 +1449,15 @@ El selector de la maqueta solo cambiaba de aspecto. Al revisar los datos: el **C
 
 ---
 
+## Cambio de nombre: "Campo" → "Campus" (2026-12-05) ✅
+
+- Pedido del autor. El código `CAM` y los sectores `CAM-NO`… no cambian. Coincide con el nombre de OpenStreetMap ("Campus Universitario Universidad Autónoma Gabriel René Moreno").
+- Implementado: `mapConfig.ts` ("Campus" / "Campus Universitario"); etiquetas de `ZonaUniversitaria.Codigo` y de los sectores CAM en los modelos, con migraciones `zones.0002` y `establishments.0004` (solo etiquetas: `sqlmigrate` = no-op); `osm_a_geojson.py` → `predios_osm.geojson` y `zonas.geojson` regenerados (antes se comprobó que el script reproducía el archivo idéntico); e2e (`apoyo.ts`, CP-02.2, CP-09.4, CP-11.x) y catálogo de pruebas.
+- Probado: `importar_gis` (3 zonas actualizadas) y `/api/zonas/` devuelve "Campus Universitario"; `validar_datos` 0 errores; `tsc -b` y oxlint sin errores; backend 95 OK; validador 23 OK; e2e 67 aprobadas y 1 omitida (captura de CP-02.2 con "Campus").
+- Pendiente: en Railway, `importar_gis` para actualizar el nombre guardado en la base (las migraciones se aplican solas en el pre-deploy). La documentación de planificación conserva "Campo Universitario" como registro histórico.
+
+---
+
 ## Levantamiento de kioscos (2026-12-04) ✅
 
 Segundo recorrido del autor, solo de kioscos: 11 nuevos (CAM-001 a CAM-004 y MOD-012 a MOD-018). Con esto todas las zonas y categorías tienen locales.

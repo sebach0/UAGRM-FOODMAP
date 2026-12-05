@@ -233,7 +233,7 @@ test.describe('CU-09 Encontrar el establecimiento más cercano', () => {
       await masCercano(page).getByLabel('Categoría').selectOption('restaurante')
       await masCercano(page).getByRole('button', { name: 'Buscar el más cercano' }).click()
       await expect(masCercano(page).getByRole('status')).toContainText(distancia(e.distancia_m!))
-      await expect(page.getByRole('radio', { name: e.zona === 'MOD' ? 'Módulos' : 'Campo' })).toBeChecked()
+      await expect(page.getByRole('radio', { name: e.zona === 'MOD' ? 'Módulos' : 'Campus' })).toBeChecked()
       await mapaQuieto(page)
       // Encuadre: el punto de la ubicación y el marcador elegido a la vista.
       const mapa = (await page.locator('.leaflet-container').boundingBox())!
@@ -335,7 +335,7 @@ test.describe('CU-11 Consultar la tabla de superficies', () => {
     con_superficie: number
     superficie_establecimientos_m2: number
   }
-  const NOMBRE = { MOD: 'Módulos', CAM: 'Campo', VAL: 'Vallecitos' } as const
+  const NOMBRE = { MOD: 'Módulos', CAM: 'Campus', VAL: 'Vallecitos' } as const
   const filaZona = (page: Page, zona: keyof typeof NOMBRE) =>
     superficies(page).locator('tbody > tr:not([id])').filter({ hasText: NOMBRE[zona] })
 
@@ -353,7 +353,7 @@ test.describe('CU-11 Consultar la tabla de superficies', () => {
         await expect(fila).toContainText(numero(f.superficie_establecimientos_m2))
         await expect(fila).toContainText(porcentaje(f.superficie_establecimientos_m2, f.area_predio_m2))
       } else {
-        // Flujo A1: zona sin establecimientos (Campo).
+        // Flujo A1: zona sin establecimientos.
         await expect(fila).toContainText('Sin establecimientos relevados')
         await expect(fila.getByRole('button')).toHaveCount(0)
       }

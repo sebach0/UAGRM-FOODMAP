@@ -33,7 +33,7 @@ test.describe('CU-02 Cambiar de zona universitaria', () => {
 
   test('CP-02.2 una zona sin establecimientos relevados ofrece buscar en todas las zonas (respuesta simulada)', async ({ page, request }) => {
     // Desde la carga de los kioscos (2026-12-04) todas las zonas tienen locales:
-    // se simula Campo vacío quitando sus locales de las respuestas reales.
+    // se simula Campus vacío quitando sus locales de las respuestas reales.
     const campo = await establecimientos(request, '?zona=CAM')
     const todos = await establecimientos(request)
     expect(campo.length).toBeGreaterThan(0)
@@ -45,10 +45,10 @@ test.describe('CU-02 Cambiar de zona universitaria', () => {
     })
 
     await abrir(page)
-    await elegirZona(page, 'Campo')
+    await elegirZona(page, 'Campus')
     await expect(marcadores(page)).toHaveCount(0)
     await pestana(page, 'Explorar')
-    const aviso = 'No hay establecimientos relevados en Campo Universitario.'
+    const aviso = 'No hay establecimientos relevados en Campus Universitario.'
     await expect(page.locator('#panel-explorar').getByText(aviso)).toBeVisible()
     // El mapa repite el aviso, porque queda sin marcadores.
     await expect(page.locator('.leaflet-container').locator('..').getByRole('status').getByText(aviso)).toBeAttached()

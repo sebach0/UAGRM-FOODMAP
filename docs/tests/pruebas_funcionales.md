@@ -73,7 +73,7 @@ Columna "Esperado": la fuente del valor y el valor obtenido en esta ejecución. 
 | CP | Flujo | Pasos | Esperado | Evidencia |
 |---|---|---|---|---|
 | CP-02.1 | Principal | Elegir Vallecitos, Todas y Módulos | Marcadores y lista = API por zona (2, 24 y 18 desde el levantamiento de kioscos; antes 2, 13 y 11), con los mismos códigos; todos los marcadores dentro del mapa (encuadre) | `CP-02.1-zona-vallecitos` |
-| CP-02.2 | A1 (simulado) | Elegir Campo, con sus locales quitados de la respuesta real, y luego "Buscar en todas las zonas" | "No hay establecimientos relevados en Campo Universitario." en la lista y en el mapa; el botón pasa a Todas con los de las otras zonas. Simulado desde el levantamiento de kioscos (2026-12-04), que dejó locales en todas las zonas | `CP-02.2-campo-sin-establecimientos` |
+| CP-02.2 | A1 (simulado) | Elegir Campus, con sus locales quitados de la respuesta real, y luego "Buscar en todas las zonas" | "No hay establecimientos relevados en Campus Universitario." en la lista y en el mapa; el botón pasa a Todas con los de las otras zonas. Simulado desde el levantamiento de kioscos (2026-12-04), que dejó locales en todas las zonas | `CP-02.2-campo-sin-establecimientos` |
 
 ### CU-03 Buscar un establecimiento
 

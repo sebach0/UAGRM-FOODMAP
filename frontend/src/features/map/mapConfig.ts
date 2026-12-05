@@ -22,7 +22,7 @@ export interface ZonaVista {
 // La usa el selector de zonas (tarea 6.5) para encuadrar el mapa.
 export const ZONAS: readonly ZonaVista[] = [
   { codigo: 'MOD', nombre: 'Módulos universitarios', nombreCorto: 'Módulos', limites: [[-17.7792, -63.1990], [-17.7689, -63.1908]] },
-  { codigo: 'CAM', nombre: 'Campo Universitario', nombreCorto: 'Campo', limites: [[-17.7798, -63.1934], [-17.7750, -63.1900]] },
+  { codigo: 'CAM', nombre: 'Campus Universitario', nombreCorto: 'Campus', limites: [[-17.7798, -63.1934], [-17.7750, -63.1900]] },
   { codigo: 'VAL', nombre: 'Vallecitos', nombreCorto: 'Vallecitos', limites: [[-17.7004, -63.1492], [-17.6950, -63.1409]] },
 ]
 

@@ -111,7 +111,7 @@ export async function codigosEnMapa(page: Page): Promise<string[]> {
 }
 
 // Selector de zona del encabezado (botones de radio con la etiqueta visible).
-export async function elegirZona(page: Page, texto: 'Todas' | 'Módulos' | 'Campo' | 'Vallecitos') {
+export async function elegirZona(page: Page, texto: 'Todas' | 'Módulos' | 'Campus' | 'Vallecitos') {
   await page.locator('label', { has: page.locator('input[name="zona"]') }).filter({ hasText: new RegExp(`^${texto}$`) }).click()
   await expect(page.getByRole('radio', { name: texto })).toBeChecked()
 }

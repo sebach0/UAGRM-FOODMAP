@@ -44,7 +44,7 @@ export default function ExploreTab({
   const { zona, texto, categorias } = filtros
   const filtrosDelPanel = texto.trim() !== '' || categorias.size < CATEGORIAS.length
   const cantidad = resultados.estado === 'lista' ? resultados.datos.features.length : null
-  // Zona sin locales relevados (hoy, el Campo): el vacío no se debe a los
+  // Zona sin locales relevados: el vacío no se debe a los
   // filtros, y limpiarlos no ayudaría.
   const zonaVacia = relevadosEnZona === 0
 

@@ -11,11 +11,11 @@ from django.contrib.gis.db import models
 
 
 class ZonaUniversitaria(models.Model):
-    """Predio universitario del alcance: Módulos, Campo Universitario o Vallecitos."""
+    """Predio universitario del alcance: Módulos, Campus Universitario o Vallecitos."""
 
     class Codigo(models.TextChoices):
         MOD = "MOD", "Módulos universitarios"
-        CAM = "CAM", "Campo Universitario"
+        CAM = "CAM", "Campus Universitario"
         VAL = "VAL", "Vallecitos"
 
     class Estado(models.TextChoices):

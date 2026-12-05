@@ -6,7 +6,7 @@
       "id": "CAM",
       "properties": {
         "zona": "CAM",
-        "nombre_zona": "Campo Universitario",
+        "nombre_zona": "Campus Universitario",
         "partes": 1,
         "fuentes_osm": [
           {
